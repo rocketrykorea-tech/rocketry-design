@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- app_icon_metal.png is rendered by art/EmblemRender.java (see art/README.md) and fills the whole icon. -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/brand" />
+    <foreground android:drawable="@mipmap/app_icon_metal" />
+    <monochrome android:drawable="@drawable/app_icon_mono" />
+</adaptive-icon>

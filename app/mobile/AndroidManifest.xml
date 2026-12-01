@@ -1,0 +1,13 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="rocketry.design.mobile" android:versionCode="16" android:versionName="2.4.0">
+    <uses-sdk android:minSdkVersion="34" android:targetSdkVersion="36" />
+    <application android:label="Rocketry Design" android:icon="@mipmap/app_icon" android:allowBackup="false" android:localeConfig="@xml/languages" android:enableOnBackInvokedCallback="true" android:theme="@style/AppTheme">
+        <activity android:name="rocketry.offline.DesignActivity" android:exported="true"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density" android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

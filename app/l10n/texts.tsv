@@ -1,0 +1,357 @@
+text	ja	zh_CN	es	fr	de	pt	it	ru	ko
+%.1f %% of length  ·  at Mach %.2f	全長の%.1f %%  ·  マッハ%.2f時	长度的 %.1f %%  ·  马赫数 %.2f	%.1f %% de la longitud  ·  a Mach %.2f	%.1f %% de la longueur  ·  à Mach %.2f	%.1f %% der Länge  ·  bei Mach %.2f	%.1f %% do comprimento  ·  a Mach %.2f	%.1f %% della lunghezza  ·  a Mach %.2f	%.1f %% длины  ·  при числе Маха %.2f	
+Add	追加	添加	Añadir	Ajouter	Hinzufügen	Adicionar	Aggiungi	Добавить	
+Advanced settings	詳細設定	高级设置	Ajustes avanzados	Réglages avancés	Erweiterte Einstellungen	Configurações avançadas	Impostazioni avanzate	Расширенные настройки	
+All	すべて	全部	Todos	Tous	Alle	Todos	Tutti	Все	
+Allowed range:	入力範囲:	允许范围:	Intervalo permitido:	Plage autorisée :	Zulässiger Bereich:	Intervalo permitido:	Intervallo consentito:	Допустимый диапазон:	
+Apogee	最高高度	最高高度	Apogeo	Apogée	Apogäum	Apogeu	Apogeo	Апогей	
+Back	後面図	后视图	Trasera	Arrière	Hinten	Traseira	Retro	Сзади	
+Before	前回	之前	Antes	Avant	Vorher	Antes	Prima	Было	
+CG from tip	重心 CG	重心 CG	CG desde la punta	CG depuis la pointe	Schwerpunkt ab Spitze	CG a partir da ponta	CG dalla punta	ЦТ от носа	
+CP from tip	圧力中心 CP	压心 CP	CP desde la punta	CP depuis la pointe	Druckpunkt ab Spitze	CP a partir da ponta	CP dalla punta	ЦД от носа	
+Cannot open this ORK:	このORKを開けません:	无法打开此 ORK 文件:	No se puede abrir este ORK:	Impossible d’ouvrir ce fichier ORK :	Diese ORK-Datei kann nicht geöffnet werden:	Não é possível abrir este ORK:	Impossibile aprire questo ORK:	Не удаётся открыть этот ORK:	
+Cannot read the file.	ファイルを読み込めません。	无法读取文件。	No se puede leer el archivo.	Impossible de lire le fichier.	Die Datei kann nicht gelesen werden.	Não é possível ler o arquivo.	Impossibile leggere il file.	Не удаётся прочитать файл.	
+Cannot write the file.	ファイルを保存できません。	无法写入文件。	No se puede guardar el archivo.	Impossible d’enregistrer le fichier.	Die Datei kann nicht gespeichert werden.	Não é possível gravar o arquivo.	Impossibile salvare il file.	Не удаётся сохранить файл.	
+Changing the language…	言語を変更中…	正在切换语言…	Cambiando el idioma…	Changement de langue…	Sprache wird geändert…	Alterando o idioma…	Cambio della lingua…	Смена языка…	
+Choose motor	モーターを選択	选择发动机	Elegir motor	Choisir un moteur	Motor wählen	Escolher motor	Scegli motore	Выбрать	
+Components	ロケットの構成	火箭组成	Componentes	Composants	Bauteile	Componentes	Componenti	Состав ракеты	
+Could not complete.	完了できませんでした。	未能完成。	No se pudo completar.	Opération impossible.	Vorgang fehlgeschlagen.	Não foi possível concluir.	Operazione non riuscita.	Не удалось выполнить.	
+Delay	遅延	延时	Retardo	Retard	Verzögerung	Atraso	Ritardo	Задержка	
+Delete	削除	删除	Eliminar	Supprimer	Löschen	Excluir	Elimina	Удалить	
+Design	設計	设计	Diseño	Modèle	Entwurf	Projeto	Progetto	Проект	
+Discard	破棄	放弃	Descartar	Abandonner	Verwerfen	Descartar	Scarta	Не сохранять	
+Discard unsaved changes?	保存していない変更を破棄しますか？	放弃未保存的更改？	¿Descartar los cambios sin guardar?	Abandonner les modifications non enregistrées ?	Nicht gespeicherte Änderungen verwerfen?	Descartar as alterações não salvas?	Scartare le modifiche non salvate?	Отменить несохранённые изменения?	
+Down	下へ	下移	Bajar	Descendre	Runter	Descer	Giù	Вниз	
+Engine & license	エンジンとライセンス	引擎与许可	Motor de cálculo y licencia	Moteur de calcul et licence	Rechenkern und Lizenz	Motor de cálculo e licença	Motore di calcolo e licenza	Расчётный модуль и лицензия	
+Enter a number	数値を入力してください	请输入数字	Introduce un número	Saisissez un nombre	Bitte eine Zahl eingeben	Digite um número	Inserisci un numero	Введите число	
+Enter a value	値を入力してください	请输入内容	Introduce un valor	Saisissez une valeur	Bitte einen Wert eingeben	Digite um valor	Inserisci un valore	Введите значение	
+Fins	フィン	稳定翼	Aletas	Ailerons	Leitwerk	Aletas	Pinne	Оперение	
+First %d shown, narrow the filters	最初の%d件を表示中。条件を絞ってください	仅显示前 %d 个，请缩小筛选范围	Se muestran los primeros %d; ajusta los filtros	%d premiers affichés, affinez les filtres	Nur die ersten %d – Filter eingrenzen	Mostrando os primeiros %d; refine os filtros	Mostrati i primi %d, restringi i filtri	Показаны первые %d, уточните фильтры	
+Fit	全体	适合	Ajustar	Ajuster	Einpassen	Ajustar	Adatta	Всё	
+Landing speed	着地速度	着陆速度	Velocidad al aterrizar	Vitesse d’atterrissage	Landegeschwindigkeit	Velocidade de pouso	Velocità d’atterraggio	Скорость приземления	
+Language	言語	语言	Idioma	Langue	Sprache	Idioma	Lingua	Язык	
+Launch	発射	发射	Lanzar	Tir	Start	Lançar	Lancio	Пуск	
+Length	全長	长度	Longitud	Longueur	Länge	Comprimento	Lunghezza	Длина	
+Loading motor data…	モーターデータを読み込み中…	正在加载发动机数据…	Cargando datos de motores…	Chargement des moteurs…	Motordaten werden geladen…	Carregando dados de motores…	Caricamento dei motori…	Загрузка данных о двигателях…	
+Margin is below 1 caliber: consider larger fins or more nose weight.	安定余裕が1 cal未満です。フィンを大きくするか、ノーズ側を重くすることを検討してください。	稳定裕量低于 1 cal，请考虑加大稳定翼或增加头部重量。	El margen es inferior a 1 calibre: considera aletas más grandes o más peso en la ojiva.	Marge inférieure à 1 calibre : envisagez des ailerons plus grands ou plus de poids dans l’ogive.	Die Stabilität liegt unter 1 Kaliber: größere Leitwerke oder mehr Gewicht in der Spitze erwägen.	A margem é inferior a 1 calibre: considere aletas maiores ou mais peso na ogiva.	Il margine è inferiore a 1 calibro: valuta pinne più grandi o più peso nel naso.	Запас меньше 1 калибра: увеличьте оперение или утяжелите носовую часть.	
+Mass with motor	質量（モーター込み）	质量（含发动机）	Masa con motor	Masse avec moteur	Masse mit Motor	Massa com motor	Massa con motore	Масса с двигателем	
+Max diameter	最大直径	最大直径	Diámetro máx.	Diamètre max.	Max. Durchmesser	Diâmetro máx.	Diametro max.	Макс. диаметр	
+Motor	モーター	发动机	Motor	Moteur	Motor	Motor	Motore	Двигатель	
+My rocket	マイロケット	我的火箭	Mi cohete	Ma fusée	Meine Rakete	Meu foguete	Il mio razzo	Моя ракета	
+New	新規	新建	Nuevo	Nouveau	Neu	Novo	Nuovo	Новый	
+None	なし	无	Ninguno	Aucun	Keiner	Nenhum	Nessuno	Нет	
+Not a motor mount yet: choosing a motor makes it one.	まだモーターマウントではありません。モーターを選ぶとマウントになります。	尚未设为发动机座，选择发动机后将自动设置。	Aún no es un soporte de motor; lo será al elegir un motor.	Pas encore un support moteur : il le devient en choisissant un moteur.	Noch keine Motorhalterung; durch die Wahl eines Motors wird sie eine.	Ainda não é um suporte de motor; será ao escolher um motor.	Non è ancora un supporto motore: lo diventa scegliendo un motore.	Пока не крепление двигателя: станет им после выбора двигателя.	
+Not applied:	適用されませんでした:	未应用:	No aplicado:	Non appliqué :	Nicht übernommen:	Não aplicado:	Non applicato:	Не применено:	
+ORK saved.	ORKを保存しました。	已保存 ORK 文件。	ORK guardado.	Fichier ORK enregistré.	ORK-Datei gespeichert.	ORK salvo.	ORK salvato.	ORK сохранён.	
+Only single-stage flights are supported:	対応しているのは単段の飛行のみです:	仅支持单级飞行:	Solo se admiten vuelos de una etapa:	Seuls les vols à un étage sont pris en charge :	Nur einstufige Flüge werden unterstützt:	Apenas voos de um estágio são suportados:	Sono supportati solo voli monostadio:	Поддерживаются только одноступенчатые полёты:	
+Open	開く	打开	Abrir	Ouvrir	Öffnen	Abrir	Apri	Открыть	
+Open ORK	ORKを開く	打开 ORK	Abrir ORK	Ouvrir un ORK	ORK öffnen	Abrir ORK	Apri ORK	Открыть ORK	
+Parts	部品	部件	Piezas	Pièces	Teile	Peças	Parti	Детали	
+Peak speed	最高速度	最高速度	Velocidad máxima	Vitesse maximale	Höchstgeschwindigkeit	Velocidade máxima	Velocità massima	Макс. скорость	
+Preparing ORK…	ORKを準備中…	正在准备 ORK…	Preparando ORK…	Préparation du fichier ORK…	ORK wird vorbereitet…	Preparando ORK…	Preparazione ORK…	Подготовка ORK…	
+Redo	やり直す	重做	Rehacer	Rétablir	Vor	Refazer	Ripeti	Вернуть	
+Remove	取り外す	移除	Quitar	Retirer	Entfernen	Remover	Rimuovi	Убрать	
+Save	保存	保存	Guardar	Enreg.	Sichern	Salvar	Salva	Сохран.	
+Save ORK	ORKを保存	保存 ORK	Guardar ORK	Enregistrer en ORK	ORK speichern	Salvar ORK	Salva ORK	Сохранить ORK	
+Saving ORK…	ORKを保存中…	正在保存 ORK…	Guardando ORK…	Enregistrement du fichier ORK…	ORK wird gespeichert…	Salvando ORK…	Salvataggio ORK…	Сохранение ORK…	
+Side	側面図	侧视图	Lateral	Profil	Seite	Lateral	Lato	Сбоку	
+Simulation aborted:	シミュレーションが中断されました:	模拟已中止:	Simulación interrumpida:	Simulation interrompue :	Simulation abgebrochen:	Simulação interrompida:	Simulazione interrotta:	Расчёт прерван:	
+Simulation extensions are not supported.	シミュレーション拡張機能には対応していません。	不支持模拟扩展。	No se admiten extensiones de simulación.	Les extensions de simulation ne sont pas prises en charge.	Simulationserweiterungen werden nicht unterstützt.	Extensões de simulação não são suportadas.	Le estensioni di simulazione non sono supportate.	Расширения моделирования не поддерживаются.	
+Stability	安定性	稳定性	Estabilidad	Stabilité	Stabilität	Estabilidade	Stabilità	Устойчивость	
+Stability margin	安定余裕	稳定裕量	Margen de estabilidad	Marge de stabilité	Stabilitätsreserve	Margem de estabilidade	Margine di stabilità	Запас устойчивости	
+Tap a motor in the list below.	下の一覧からモーターを選んでください。	请在下方列表中点选发动机。	Toca un motor de la lista.	Touchez un moteur dans la liste ci-dessous.	Tippen Sie unten auf einen Motor.	Toque em um motor na lista abaixo.	Tocca un motore nell’elenco qui sotto.	Выберите двигатель из списка ниже.	
+The ORK file is larger than 8 MB.	ORKファイルが8 MBを超えています。	ORK 文件大于 8 MB。	El archivo ORK supera los 8 MB.	Le fichier ORK dépasse 8 Mo.	Die ORK-Datei ist größer als 8 MB.	O arquivo ORK tem mais de 8 MB.	Il file ORK supera gli 8 MB.	Файл ORK больше 8 МБ.	
+The app restarts to change the language. Your design is kept; results and undo steps are cleared.	言語を変更するとアプリが再起動します。設計は保持されますが、計算結果と元に戻す履歴は消去されます。	更改语言会重新启动应用。设计会保留，计算结果和撤销记录将被清除。	La aplicación se reinicia para cambiar el idioma. El diseño se conserva; se borran los resultados y el historial de cambios.	L’application redémarre pour changer de langue. Le modèle est conservé ; les résultats et l’historique d’annulation sont effacés.	Zum Ändern der Sprache startet die App neu. Der Entwurf bleibt erhalten; Ergebnisse und Rückgängig-Schritte werden gelöscht.	O aplicativo reinicia para mudar o idioma. O projeto é mantido; os resultados e o histórico de desfazer são apagados.	L’app si riavvia per cambiare lingua. Il progetto viene conservato; risultati e cronologia delle modifiche vengono cancellati.	Для смены языка приложение перезапустится. Проект сохранится, результаты и история отмен будут удалены.	
+The current design has changes that are not saved to an ORK file.	現在の設計には、ORKファイルに保存していない変更があります。	当前设计有未保存到 ORK 文件的更改。	El diseño actual tiene cambios sin guardar en un archivo ORK.	Le modèle actuel contient des modifications non enregistrées dans un fichier ORK.	Der aktuelle Entwurf enthält Änderungen, die nicht als ORK-Datei gespeichert sind.	O projeto atual tem alterações não salvas em um arquivo ORK.	Il progetto attuale ha modifiche non salvate in un file ORK.	В проекте есть изменения, не сохранённые в файл ORK.	
+The simulation ended before landing.	着地する前にシミュレーションが終了しました。	模拟在着陆前结束。	La simulación terminó antes del aterrizaje.	La simulation s’est terminée avant l’atterrissage.	Die Simulation endete vor der Landung.	A simulação terminou antes do pouso.	La simulazione è terminata prima dell’atterraggio.	Расчёт закончился до приземления.	
+There is nothing to save.	保存する内容がありません。	没有可保存的内容。	No hay nada que guardar.	Il n’y a rien à enregistrer.	Es gibt nichts zu speichern.	Não há nada para salvar.	Non c’è nulla da salvare.	Нечего сохранять.	
+Undo	元に戻す	撤销	Deshacer	Annuler	Zurück	Desfazer	Annulla	Отменить	
+Up	上へ	上移	Subir	Monter	Hoch	Subir	Su	Вверх	
+Use this motor	このモーターを使う	使用此发动机	Usar este motor	Utiliser ce moteur	Diesen Motor verwenden	Usar este motor	Usa questo motore	Использовать этот двигатель	
+ROCKETRY	ROCKETRY	ROCKETRY	ROCKETRY	ROCKETRY	ROCKETRY	ROCKETRY	ROCKETRY	ROCKETRY	
+Discover ROCKETRY	ROCKETRYについて	了解 ROCKETRY	Descubre ROCKETRY	Découvrir ROCKETRY	ROCKETRY entdecken	Conheça a ROCKETRY	Scopri ROCKETRY	Познакомьтесь с ROCKETRY	
+Kits and launch equipment	キットと発射装置	套件与发射设备	Kits y equipos de lanzamiento	Kits et matériel de tir	Bausätze und Startausrüstung	Kits e equipamentos de lançamento	Kit e attrezzature di lancio	Наборы и пусковое оборудование	
+See rockets you can build and launch	自分で作って打ち上げるロケットを見る	查看可亲手制作并发射的火箭	Cohetes que puedes construir y lanzar	Des fusées à construire et à lancer	Raketen zum Selberbauen und Starten	Foguetes para montar e lançar	Razzi da costruire e lanciare	Ракеты, которые можно собрать и запустить	
+Classes and events	教室とイベント	课程与活动	Talleres y eventos	Ateliers et événements	Kurse und Veranstaltungen	Aulas e eventos	Corsi ed eventi	Занятия и мероприятия	
+See programs with schools and institutions	学校や機関との活動を見る	查看与学校和机构合作的活动	Actividades con escuelas e instituciones	Activités avec des écoles et des établissements	Projekte mit Schulen und Einrichtungen	Atividades com escolas e instituições	Attività con scuole e istituti	Программы со школами и учреждениями	
+About ROCKETRY	会社紹介	公司介绍	Sobre ROCKETRY	À propos de ROCKETRY	Über ROCKETRY	Sobre a ROCKETRY	Chi è ROCKETRY	О компании ROCKETRY	
+Our story and the Rocket in Pocket brand	ROCKETRYとブランド「Rocket in Pocket」	ROCKETRY 与 Rocket in Pocket 品牌故事	Nuestra historia y la marca Rocket in Pocket	Notre histoire et la marque Rocket in Pocket	Unsere Geschichte und die Marke Rocket in Pocket	Nossa história e a marca Rocket in Pocket	La nostra storia e il marchio Rocket in Pocket	Наша история и бренд Rocket in Pocket	
+Contact us	お問い合わせ	联系我们	Contacto	Nous contacter	Kontakt	Fale conosco	Contattaci	Связаться с нами	
+Weekdays 09:00–18:00 (lunch 12:00–13:00), Korea time. Closed on weekends and holidays.	平日9:00～18:00（昼休み12:00～13:00、韓国時間）。土日・韓国の祝日は休業。	工作日 09:00–18:00（午休 12:00–13:00，韩国时间），周末及韩国节假日休息。	De lunes a viernes, 09:00–18:00 (pausa 12:00–13:00), hora de Corea. Cerrado los fines de semana y festivos coreanos.	En semaine, 9 h–18 h (pause 12 h–13 h), heure de Corée. Fermé le week-end et les jours fériés coréens.	Werktags 9–18 Uhr (Pause 12–13 Uhr), koreanische Zeit. An Wochenenden und koreanischen Feiertagen geschlossen.	Dias úteis, 09:00–18:00 (pausa 12:00–13:00), horário da Coreia. Fechado nos fins de semana e feriados coreanos.	Giorni feriali 09:00–18:00 (pausa 12:00–13:00), ora coreana. Chiuso nei fine settimana e nei festivi coreani.	Будни 09:00–18:00 (перерыв 12:00–13:00), корейское время. Выходные и праздники Кореи — нерабочие дни.	
+Call	電話する	拨打电话	Llamar	Appeler	Anrufen	Ligar	Chiama	Позвонить	
+Email	メールを送る	发送邮件	Enviar un correo	Envoyer un e-mail	E-Mail senden	Enviar e-mail	Invia un’e-mail	Написать письмо	
+Classes, partnerships and bulk orders	教室・提携・大量注文のお問い合わせ	课程、合作与批量采购咨询	Talleres, colaboraciones y pedidos grandes	Ateliers, partenariats et commandes groupées	Kurse, Partnerschaften und Großbestellungen	Aulas, parcerias e pedidos em quantidade	Corsi, collaborazioni e ordini all’ingrosso	Занятия, партнёрство и оптовые заказы	
+Open the inquiry page	お問い合わせページを開く	打开咨询页面	Abrir la página de consultas	Ouvrir la page de demande	Anfrageseite öffnen	Abrir a página de contato	Apri la pagina delle richieste	Открыть страницу запросов	
+Follow ROCKETRY	ROCKETRYをフォロー	关注 ROCKETRY	Sigue a ROCKETRY	Suivre ROCKETRY	ROCKETRY folgen	Siga a ROCKETRY	Segui ROCKETRY	ROCKETRY в сети	
+Website	公式サイト	官方网站	Sitio web	Site web	Website	Site	Sito web	Сайт	
+Naver Blog	NAVERブログ	Naver 博客	Blog de Naver	Blog Naver	Naver-Blog	Blog do Naver	Blog Naver	Блог Naver	
+The website is in Korean.	公式サイトは韓国語です。	官方网站为韩语。	El sitio web está en coreano.	Le site web est en coréen.	Die Website ist auf Koreanisch.	O site está em coreano.	Il sito web è in coreano.	Сайт доступен на корейском языке.	
+Links open in your browser, phone or mail app. Your design is not sent.	リンクはブラウザ・電話・メールアプリで開きます。設計データは送信されません。	链接将在浏览器、电话或邮件应用中打开，不会发送您的设计。	Los enlaces se abren en el navegador, el teléfono o el correo. Tu diseño no se envía.	Les liens s’ouvrent dans le navigateur, le téléphone ou la messagerie. Votre modèle n’est pas envoyé.	Links öffnen sich im Browser, in der Telefon- oder Mail-App. Ihr Entwurf wird nicht gesendet.	Os links abrem no navegador, telefone ou e-mail. Seu projeto não é enviado.	I link si aprono nel browser, nel telefono o nell’app di posta. Il progetto non viene inviato.	Ссылки открываются в браузере, телефоне или почте. Ваш проект не отправляется.	
+What is your message about?	お問い合わせの内容は？	您想咨询什么？	¿Sobre qué quieres escribirnos?	Quel est l’objet de votre message ?	Worum geht es in Ihrer Nachricht?	Qual é o assunto da mensagem?	Di cosa vuoi parlarci?	О чём ваше сообщение?	
+Buying a kit	キットの購入	购买套件	Compra de un kit	Achat d’un kit	Bausatz kaufen	Compra de um kit	Acquisto di un kit	Покупка набора	
+School or group classes	学校・団体向け教室	学校或团体课程	Talleres para escuelas o grupos	Ateliers pour écoles ou groupes	Kurse für Schulen oder Gruppen	Aulas para escolas ou grupos	Corsi per scuole o gruppi	Занятия для школ или групп	
+Partnership	提携	合作	Colaboración	Partenariat	Partnerschaft	Parceria	Collaborazione	Партнёрство	
+App problem	アプリの不具合	应用问题	Problema con la aplicación	Problème avec l’application	Problem mit der App	Problema no aplicativo	Problema con l’app	Проблема с приложением	
+App version:	アプリのバージョン:	应用版本:	Versión de la aplicación:	Version de l’application :	App-Version:	Versão do aplicativo:	Versione dell’app:	Версия приложения:	
+No app can open this:	開けるアプリがありません:	没有可打开此内容的应用:	Ninguna aplicación puede abrir esto:	Aucune application ne peut ouvrir ceci :	Keine App kann dies öffnen:	Nenhum aplicativo pode abrir isto:	Nessuna app può aprire questo:	Нет приложения, чтобы открыть:	
+This is an independent app based on OpenRocket, not an official OpenRocket app.	これはOpenRocketを基にした独立したアプリで、OpenRocketの公式アプリではありません。	这是基于 OpenRocket 的独立应用，并非 OpenRocket 官方应用。	Esta es una aplicación independiente basada en OpenRocket, no una aplicación oficial de OpenRocket.	Application indépendante basée sur OpenRocket, et non une application officielle d’OpenRocket.	Dies ist eine unabhängige App auf Basis von OpenRocket, keine offizielle OpenRocket-App.	Este é um aplicativo independente baseado no OpenRocket, não um aplicativo oficial do OpenRocket.	Questa è un’app indipendente basata su OpenRocket, non un’app ufficiale di OpenRocket.	Это независимое приложение на основе OpenRocket, а не официальное приложение OpenRocket.	
+CenteringRing.CenteringRing					Zentrierring		Anello di centraggio		
+EngineBlock.EngineBlock					Motorstopper		Blocco motore		Engine Block
+Streamer.Streamer					Flatterband		Nastro		
+EllipticalFinSet.Ellipticalfinset	楕円フィン								타원형 날개
+RailButton.RailButton	レールボタン	导轨钮	Botón de raíl	Bouton de rail	Schienenführung	Botão de trilho	Bottone per rotaia		
+TubeFinSet.TubeFinSet	チューブフィン		Aletas tubulares	Ailerons tubulaires	Rohrleitwerk	Aletas tubulares	Pinne tubolari		튜브 날개
+Rocket.compname.Rocket	ロケット								
+compaddbuttons.InnerComponent	内部部品	内部部件	Componentes internos	Composants internes	Innere Bauteile	Componentes internos	Componenti interni		
+compaddbuttons.MassComponent	おもり	质量组件	Masa	Poids	Masse	Massa	Zavorra		
+compaddbuttons.MassComponents	質量部品	质量部件	Componentes de masa	Composants de masse	Massenbauteile	Componentes de massa	Componenti di massa		
+compaddbuttons.RailButton	レールボタン	导轨钮	Botón de raíl	Bouton de rail	Schienenführung	Botão de trilho	Bottone per rotaia		
+compaddbuttons.Tubefin	チューブフィン		Tubulares	Tubulaires	Rohrleitwerk	Tubulares	Tubolari		튜브 날개
+FlightDataType.TYPE_AIR_DENSITY	空気密度	空气密度	Densidad del aire	Densité de l’air	Luftdichte	Densidade do ar	Densità dell’aria	Плотность воздуха	
+FlightDataType.TYPE_ALTITUDE_ABOVE_SEA	海抜高度	海拔高度	Altitud sobre el nivel del mar	Altitude au-dessus du niveau de la mer	Höhe über dem Meeresspiegel	Altitude acima do nível do mar	Altitudine sul livello del mare	Высота над уровнем моря	
+FlightDataType.TYPE_GRAVITY					Fallbeschleunigung		Accelerazione di gravità		
+FlightDataType.TYPE_MOTOR_MASS					Motormasse		Massa del motore		
+FlightDataType.TYPE_THRUST_WEIGHT_RATIO	推力重量比	推重比	Relación empuje-peso	Rapport poussée/poids	Schub-Gewicht-Verhältnis	Relação empuxo-peso	Rapporto spinta/peso	Тяговооружённость	
+FlightDataType.TYPE_WIND_DIRECTION	風向	风向	Dirección del viento	Direction du vent	Windrichtung	Direção do vento	Direzione del vento	Направление ветра	
+FlightDataType.TYPE_STABILITY	安定余裕（口径）								안정성 (cal)
+FlightDataType.TYPE_MACH_NUMBER				Nombre de Mach					
+FlightDataType.TYPE_ACCELERATION_XY					Seitliche Beschleunigung				
+FlightDataType.TYPE_AXIAL_DRAG_COEFF					Axialer Widerstandsbeiwert				
+FlightDataType.TYPE_BASE_DRAG_COEFF					Bodenwiderstandsbeiwert				
+FlightDataType.TYPE_LONGITUDINAL_INERTIA					Längsträgheitsmoment				
+FlightDataType.TYPE_NORMAL_FORCE_COEFF					Normalkraftbeiwert				
+FlightDataType.TYPE_ORIENTATION_PHI					Seitliche Ausrichtung (Azimut)				
+FlightDataType.TYPE_ORIENTATION_THETA					Vertikale Ausrichtung (Zenit)				
+FlightDataType.TYPE_PITCH_DAMPING_MOMENT_COEFF					Nickdämpfungsbeiwert		Coefficiente di smorzamento del beccheggio		
+FlightDataType.TYPE_PITCH_MOMENT_COEFF					Nickmomentbeiwert				
+FlightDataType.TYPE_POSITION_DIRECTION					Seitliche Richtung				
+FlightDataType.TYPE_POSITION_X					Position östlich des Startplatzes				
+FlightDataType.TYPE_POSITION_XY					Seitliche Entfernung				
+FlightDataType.TYPE_POSITION_Y					Position nördlich des Startplatzes				
+FlightDataType.TYPE_PRESSURE_DRAG_COEFF					Druckwiderstandsbeiwert				
+FlightDataType.TYPE_REFERENCE_AREA							Area di riferimento		
+FlightDataType.TYPE_REFERENCE_LENGTH							Lunghezza di riferimento		
+FlightDataType.TYPE_ROLL_DAMPING_COEFF					Rolldämpfungsbeiwert		Coefficiente di smorzamento del rollio		
+FlightDataType.TYPE_ROLL_FORCING_COEFF					Rollantriebsbeiwert		Coefficiente di forzamento del rollio		
+FlightDataType.TYPE_ROLL_MOMENT_COEFF					Rollmomentbeiwert				
+FlightDataType.TYPE_ROTATIONAL_INERTIA					Rotationsträgheitsmoment				
+FlightDataType.TYPE_SIDE_FORCE_COEFF					Seitenkraftbeiwert				
+FlightDataType.TYPE_VELOCITY_XY					Seitliche Geschwindigkeit				
+FlightDataType.TYPE_YAW_DAMPING_MOMENT_COEFF					Gierdämpfungsbeiwert		Coefficiente di smorzamento dell’imbardata		
+FlightDataType.TYPE_YAW_MOMENT_COEFF					Giermomentbeiwert				
+FinSetConfig.lbl.Tabheight							Altezza linguetta:		
+FinSetConfig.lbl.Tablength							Lunghezza linguetta:		
+FinSetConfig.lbl.Tabposition							Posizione linguetta:		
+LaunchLugCfg.lbl.Angle	回転角：	旋转角:	Rotación:	Rotation :	Drehung:	Rotação:	Rotazione:		
+MassComponent.Altimeter	高度計		Altímetro	Altimètre	Höhenmesser	Altímetro	Altimetro		
+MassComponent.Battery	バッテリー		Batería	Batterie	Batterie	Bateria	Batteria		
+MassComponent.DeploymentCharge	放出薬		Carga de eyección	Charge d’éjection	Ausstoßladung	Carga de ejeção	Carica di espulsione		
+MassComponent.FlightComputer	フライトコンピューター		Ordenador de vuelo	Ordinateur de vol	Flugcomputer	Computador de voo	Computer di volo		
+MassComponent.Payload	ペイロード		Carga útil	Charge utile	Nutzlast	Carga útil	Carico utile		
+MassComponent.RecoveryHardware	回収装置の金具		Herrajes de recuperación	Matériel de récupération	Bergungsbeschläge	Ferragens de recuperação	Componenti di recupero		
+MassComponent.Tracker	追跡装置		Localizador	Balise	Ortungssender	Rastreador	Localizzatore		
+MassComponentCfg.lbl.type	質量の種類：		Tipo de masa:	Type de masse :	Art der Masse:	Tipo de massa:	Tipo di massa:		
+MotorCfg.lbl.motorLabel	なし								
+material.basswood	シナ材								
+material.delrin	デルリン	聚甲醛 (Delrin)	Delrin	Delrin	Delrin	Delrin	Delrin		
+material.nylon	ナイロン	尼龙	Nailon	Nylon	Nylon	Náilon	Nylon		
+material.braided_nylon_2_mm_1_16_in							Nylon intrecciato (2 mm, 1/16 in)		
+material.braided_nylon_3_mm_1_8_in							Nylon intrecciato (3 mm, 1/8 in)		
+material.polyethylene_heavy							Polietilene (pesante)		
+material.polyethylene_thin							Polietilene (sottile)		
+material.tubular_nylon_11_mm_7_16_in							Nylon tubolare (11 mm, 7/16 in)		
+material.tubular_nylon_14_mm_9_16_in							Nylon tubolare (14 mm, 9/16 in)		
+material.tubular_nylon_25_mm_1_in							Nylon tubolare (25 mm, 1 in)		
+RailBtnCfg.lbl.Angle	回転角：	旋转角:	Rotación:	Rotation :	Drehung:	Rotação:	Rotazione:		
+RailBtnCfg.lbl.BaseHeight	ベース高さ：	底座高度:	Altura de la base:	Hauteur de la base :	Sockelhöhe:	Altura da base:	Altezza base:		
+RailBtnCfg.lbl.FlangeHeight	フランジ高さ：	法兰高度:	Altura de la brida:	Hauteur de la collerette :	Flanschhöhe:	Altura da flange:	Altezza flangia:		
+RailBtnCfg.lbl.InnerDiam	内径：	内径:	Diámetro interior:	Diamètre intérieur :	Innendurchmesser:	Diâmetro interno:	Diametro interno:		
+RailBtnCfg.lbl.OuterDiam	外径：	外径:	Diámetro exterior:	Diamètre extérieur :	Außendurchmesser:	Diâmetro externo:	Diametro esterno:		
+RailBtnCfg.lbl.ScrewHeight	ねじの高さ：	螺钉高度:	Altura del tornillo:	Hauteur de la vis :	Schraubenhöhe:	Altura do parafuso:	Altezza vite:	Высота винта:	
+RailBtnCfg.lbl.TotalHeight	全高（ねじを除く）：	总高度（不含螺钉）:	Altura total (sin tornillo):	Hauteur totale (sans la vis) :	Gesamthöhe (ohne Schraube):	Altura total (sem parafuso):	Altezza totale (senza vite):		
+RecoveryDevice.DeployEvent.NEVER	展開しない								
+RocketComponent.Position.Method.Angle.FIXED	角度を固定	角度固定	Ángulo fijo	Angle fixe	Fester Winkel	Ângulo fixo	Angolo fisso		
+RocketComponent.Position.Method.Angle.MIRROR_XY	ロケットのx-y平面に対して対称	相对于火箭 x-y 平面镜像	Simétrico respecto al plano x-y del cohete	Symétrique par rapport au plan x-y de la fusée	Gespiegelt an der x-y-Ebene der Rakete	Espelhado em relação ao plano x-y do foguete	Speculare rispetto al piano x-y del razzo		
+RocketComponent.Position.Method.Angle.RELATIVE	親部品を基準	相对于父部件	Relativo al componente principal	Par rapport au composant parent	Relativ zum übergeordneten Bauteil	Relativo ao componente pai	Relativo al componente principale		
+RocketComponent.Position.Method.Axial.ABSOLUTE	ロケットの先端	火箭顶端	Punta del cohete	Pointe de la fusée	Raketenspitze	Ponta do foguete	Punta del razzo		
+RocketComponent.Position.Method.Axial.AFTER	前の部品の後ろ	在同级部件之后	Después del componente contiguo	Après le composant voisin	Nach dem benachbarten Bauteil	Após o componente vizinho	Dopo il componente adiacente		
+RocketComponent.Position.Method.Axial.BOTTOM	親部品の後端	父部件底部	Extremo inferior del componente principal	Bas du composant parent	Unterkante des übergeordneten Bauteils	Base do componente pai	Fondo del componente principale		
+RocketComponent.Position.Method.Axial.MIDDLE	親部品の中央	父部件中部	Centro del componente principal	Milieu du composant parent	Mitte des übergeordneten Bauteils	Meio do componente pai	Centro del componente principale		
+RocketComponent.Position.Method.Axial.TOP	親部品の前端	父部件顶部	Extremo superior del componente principal	Haut du composant parent	Oberkante des übergeordneten Bauteils	Topo do componente pai	Cima del componente principale		
+RocketComponent.Position.Method.Radius.COAXIAL	対象部品と同軸	与目标部件同轴	Mismo eje que el componente de referencia	Même axe que le composant cible	Gleiche Achse wie das Zielbauteil	Mesmo eixo do componente de referência	Stesso asse del componente di riferimento		
+RocketComponent.Position.Method.Radius.FREE	親部品の中心	父部件中心	Centro del componente principal	Centre du composant parent	Mitte des übergeordneten Bauteils	Centro do componente pai	Centro del componente principale		
+RocketComponent.Position.Method.Radius.RELATIVE	親部品の表面	父部件表面	Superficie del componente principal	Surface du composant parent	Oberfläche des übergeordneten Bauteils	Superfície do componente pai	Superficie del componente principale		
+RocketComponent.Position.Method.Radius.SURFACE	親部品の表面（オフセットなし）	父部件表面（无偏移）	Superficie del componente principal (sin desplazamiento)	Surface du composant parent (sans décalage)	Oberfläche des übergeordneten Bauteils (ohne Versatz)	Superfície do componente pai (sem deslocamento)	Superficie del componente principale (senza scostamento)		
+Shape.Haackseries	ハーク系列				Haack-Reihe				
+Shape.Parabolicseries	放物線系列				Parabelreihe				
+Shape.Powerseries	べき乗系列				Potenzreihe				
+simedtdlg.checkbox.Intowind	常に風上または風下に向けて発射		Lanzar siempre a favor o en contra del viento	Toujours tirer face au vent ou dos au vent	Immer genau mit dem oder gegen den Wind starten	Lançar sempre a favor ou contra o vento	Lancia sempre controvento o sottovento		
+simedtdlg.lbl.Winddirection	風向：		Dirección del viento:	Direction du vent :	Windrichtung:	Direção do vento:	Direzione del vento:		
+simedtdlg.lbl.WindModelSelection	風モデル：	风模型:	Modelo de viento:	Modèle de vent :	Windmodell:	Modelo de vento:	Modello del vento:	Модель ветра:	
+simpanel.col.OptimumCoastTime	最適な遅延時間		Retardo óptimo	Retard optimal	Optimale Verzögerung	Atraso ideal	Ritardo ottimale		
+simpanel.col.Velocityatdeploy							Velocità all’apertura		
+simpanel.col.Velocityoffrod							Velocità all’uscita dalla rampa		
+SimulationAbort.activeLengthZero	機体の長さが0です	箭体长度为 0	La longitud del fuselaje es 0	La longueur du fuselage est nulle	Die Länge des Rumpfs ist 0	O comprimento da fuselagem é 0	La lunghezza della fusoliera è 0	Длина корпуса равна 0	
+SimulationAbort.activeMassZero	使用する段の合計質量が0です	有效级的总质量为 0	La masa total de las etapas activas es 0	La masse totale des étages actifs est nulle	Die Gesamtmasse der aktiven Stufen ist 0	A massa total dos estágios ativos é 0	La massa totale degli stadi attivi è 0	Общая масса активных ступеней равна 0	
+SimulationAbort.deployUnderThrust					Bergungssystem noch während des Schubs ausgelöst				
+SimulationAbort.noActiveStages	使用する段がありません	没有有效级	No hay etapas activas	Aucun étage actif	Keine aktiven Stufen	Nenhum estágio ativo	Nessuno stadio attivo	Нет активных ступеней	
+SimulationAbort.noConfiguredIgnition	打ち上げ時に点火するモーターがありません	没有设置在起飞时点火的发动机	Ningún motor está configurado para encenderse en el despegue	Aucun moteur n’est configuré pour s’allumer au décollage	Kein Motor ist für die Zündung beim Start eingestellt	Nenhum motor está configurado para acender na decolagem	Nessun motore è impostato per accendersi al decollo	Ни один двигатель не настроен на запуск при старте	
+SimulationAbort.noCP	圧力中心を計算できません	无法计算压心	No se puede calcular el centro de presiones	Impossible de calculer le centre de poussée	Der Druckpunkt kann nicht berechnet werden	Não é possível calcular o centro de pressão	Impossibile calcolare il centro di pressione	Невозможно рассчитать центр давления	
+SimulationAbort.noIgnition	点火したモーターがありません	没有发动机点火	No se encendió ningún motor	Aucun moteur ne s’est allumé	Kein Motor hat gezündet	Nenhum motor acendeu	Nessun motore si è acceso	Ни один двигатель не запустился	
+SimulationAbort.noLiftOff	離陸せずにモーターの燃焼が終わりました。より強力なモーターを使うか、ロケットを軽くしてください。	发动机烧尽但未能起飞。请使用推力更大的发动机或减轻火箭质量。	El motor se apagó sin despegar. Usa motores más potentes o reduce la masa del cohete.	Fin de combustion sans décollage. Utilisez des moteurs plus puissants ou allégez la fusée.	Motorbrennschluss ohne Abheben. Stärkere Motoren verwenden oder die Rakete leichter machen.	O motor queimou sem decolar. Use motores mais potentes ou reduza a massa do foguete.	Il motore si è spento senza decollo. Usa motori più potenti o riduci la massa del razzo.	Двигатель выгорел без отрыва от земли. Используйте более мощный двигатель или облегчите ракету.	
+SimulationAbort.noMotorsDefined	モーターが設定されていません	模拟中未设置发动机	No hay motores definidos en la simulación	Aucun moteur défini dans la simulation	In der Simulation sind keine Motoren festgelegt	Nenhum motor definido na simulação	Nessun motore definito nella simulazione	В расчёте не заданы двигатели	
+SimulationAbort.tumbleUnderThrust	推力発生中に機体が回転し始めました。		La etapa empezó a dar vueltas durante el empuje.	L’étage s’est mis à culbuter pendant la poussée.	Die Stufe begann während des Schubs zu taumeln.	O estágio começou a tombar durante o empuxo.	Lo stadio ha iniziato a ruzzolare durante la spinta.		
+TCMotorSelPan.checkbox.limitdiameter	モーター直径をマウント直径以下に制限				Motordurchmesser auf Halterung begrenzen	Limitar o diâmetro do motor ao do suporte	Limita il diametro del motore a quello del supporto		
+TCMotorSelPan.lbl.Ejectionchargedelay	放出薬の遅延時間：								
+TCMotorSelPan.lbl.Motortype	モーターの種類：	发动机类型:	Tipo de motor:	Type de moteur :	Motortyp:	Tipo de motor:	Tipo di motore:	Тип двигателя:	
+TCMotorSelPan.lbl.nrOfMotors	モーター数：	发动机数量:	Número de motores:	Nombre de moteurs :	Anzahl der Motoren:	Número de motores:	Numero di motori:		
+TCMotorSelPan.lbl.Propinfo	推進薬：	推进剂:	Propelente:	Propergol :	Treibstoff:	Propelente:	Propellente:		
+TCMotorSelPan.MotorMountDimensions	モーターマウント寸法：				Maße der Motorhalterung:	Dimensões do suporte do motor:	Dimensioni del supporto motore:		
+TCurveMotorCol.TOTAL_IMPULSE	全力積				Gesamtimpuls	Impulso total	Impulso totale		
+TransitionCfg.checkbox.Clipped	切り詰める								
+TubeFinSetCfg.lbl.Finrotation	フィンの回転角：		Rotación de las aletas:	Rotation des ailerons :	Drehung des Leitwerks:	Rotação das aletas:	Rotazione delle pinne:		
+TubeFinSetCfg.lbl.Innerdiam	内径：		Diámetro interior:	Diamètre intérieur :	Innendurchmesser:	Diâmetro interno:	Diametro interno:		
+TubeFinSetCfg.lbl.Length	長さ：		Longitud:	Longueur :	Länge:	Comprimento:	Lunghezza:		
+TubeFinSetCfg.lbl.Nbroffins	フィンの枚数：		Número de aletas:	Nombre d’ailerons :	Anzahl der Leitwerke:	Número de aletas:	Numero di pinne:		
+TubeFinSetCfg.lbl.Outerdiam	外径：		Diámetro exterior:	Diamètre extérieur :	Außendurchmesser:	Diâmetro externo:	Diametro esterno:		
+TubeFinSetCfg.lbl.Thickness	厚さ：		Espesor:	Épaisseur :	Wandstärke:	Espessura:	Spessore:		
+Warning.AIRFRAME_GAP	機体に隙間があります	箭体存在间隙	Hay un hueco en el fuselaje	Le fuselage présente un espace vide	Lücke im Rumpf	Há um vão na fuselagem	C’è uno spazio vuoto nella fusoliera	Разрыв в корпусе ракеты	
+Warning.AIRFRAME_OVERLAP	機体部品が重なっています	箭体部件重叠	Hay componentes del fuselaje superpuestos	Des éléments du fuselage se chevauchent	Rumpfbauteile überlappen sich	Há componentes da fuselagem sobrepostos	I componenti della fusoliera si sovrappongono	Детали корпуса перекрываются	
+Warning.EVENT_AFTER_LANDING	着地後に飛行イベントが発生しました:	着陆后发生飞行事件:	Evento de vuelo después del aterrizaje:	Événement de vol après l’atterrissage :	Flugereignis nach der Landung:	Evento de voo após o pouso:	Evento di volo dopo l’atterraggio:		
+Warning.NO_RECOVERY_DEVICE	回収装置が設定されていません。	模拟中未设置回收装置。	No hay ningún sistema de recuperación en la simulación.	Aucun dispositif de récupération défini dans la simulation.	In der Simulation ist kein Bergungssystem festgelegt.	Nenhum dispositivo de recuperação definido na simulação.	Nessun dispositivo di recupero definito nella simulazione.		
+Warning.OPEN_AIRFRAME_FORWARD	機体の前端が開いています（直径 > 0）	箭体前端敞开（直径 > 0）	El extremo delantero está abierto (diámetro > 0)	L’avant du fuselage est ouvert (diamètre > 0)	Der Rumpf ist vorn offen (Durchmesser > 0)	A frente da fuselagem está aberta (diâmetro > 0)	La fusoliera è aperta davanti (diametro > 0)	Корпус открыт спереди (диаметр > 0)	
+Warning.PARALLEL_FINS					Zu viele parallele Leitwerke		Troppe pinne parallele		
+Warning.PODSET_FORWARD	同軸ポッドが親の機体部品より前にあります	同轴吊舱位于父箭体部件之前	Los módulos en línea están por delante del fuselaje principal	Les nacelles en ligne sont en avant du fuselage parent	Koaxialer Außenkörper liegt vor dem übergeordneten Rumpfbauteil	Os módulos em linha estão à frente da fuselagem principal	I moduli in linea sono davanti alla fusoliera principale	Соосный блок находится впереди родительской детали корпуса	
+Warning.PODSET_OVERLAP	同軸ポッドが親の機体部品と重なっています	同轴吊舱与父箭体部件重叠	Los módulos en línea se superponen al fuselaje principal	Les nacelles en ligne chevauchent le fuselage parent	Koaxialer Außenkörper überlappt das übergeordnete Rumpfbauteil	Os módulos em linha se sobrepõem à fuselagem principal	I moduli in linea si sovrappongono alla fusoliera principale	Соосный блок перекрывает родительскую деталь корпуса	
+Warning.RECOVERY_HIGH_SPEED					Bergungssystem bei hoher Geschwindigkeit ausgelöst		Apertura del dispositivo di recupero ad alta velocità		
+Warning.RECOVERY_LAUNCH_ROD					Bergungssystem noch auf der Startführung ausgelöst.		Dispositivo di recupero aperto ancora sulla rampa.		
+Warning.SUPERSONIC					Rumpfberechnungen sind bei Überschall möglicherweise ungenau.		I calcoli sul corpo potrebbero non essere precisi a velocità supersoniche.		
+Warning.TUBE_ISOLATED	離れたチューブフィンは正確に計算できない場合があります	孤立的管状稳定翼可能无法准确模拟	Las aletas tubulares aisladas podrían no simularse con precisión	Les ailerons tubulaires isolés peuvent être mal simulés	Einzelne Rohrleitwerke werden eventuell ungenau simuliert	Aletas tubulares isoladas podem não ser simuladas com precisão	Le pinne tubolari isolate potrebbero non essere simulate con precisione	Отдельные трубчатые стабилизаторы могут рассчитываться неточно	
+Warning.TUBE_OVERLAP	重なったチューブフィンは正確に計算できない場合があります	重叠的管状稳定翼可能无法准确模拟	Las aletas tubulares superpuestas podrían no simularse con precisión	Les ailerons tubulaires qui se chevauchent peuvent être mal simulés	Überlappende Rohrleitwerke werden eventuell ungenau simuliert	Aletas tubulares sobrepostas podem não ser simuladas com precisão	Le pinne tubolari sovrapposte potrebbero non essere simulate con precisione		
+Warning.TUBE_SEPARATION	チューブフィンの間に隙間があると正確に計算できない場合があります	管状稳定翼之间有间隙，可能无法准确模拟	El espacio entre aletas tubulares podría no simularse con precisión	L’espace entre les ailerons tubulaires peut être mal simulé	Abstände zwischen Rohrleitwerken werden eventuell ungenau simuliert	O espaço entre aletas tubulares pode não ser simulado com precisão	Lo spazio tra le pinne tubolari potrebbe non essere simulato con precisione		
+Warning.TUMBLE_UNDER_THRUST	推力発生中に機体が回転し始めました。		La etapa empezó a dar vueltas durante el empuje.	L’étage s’est mis à culbuter pendant la poussée.	Die Stufe begann während des Schubs zu taumeln.	O estágio começou a tombar durante o empuxo.	Lo stadio ha iniziato a ruzzolare durante la spinta.		
+Warning.ZERO_AREA_FIN	面積が0のフィンは空力計算に影響しません	面积为零的稳定翼不影响空气动力	Las aletas sin superficie no afectan a la aerodinámica	Les ailerons de surface nulle n’influencent pas l’aérodynamique	Leitwerke ohne Fläche haben keine aerodynamische Wirkung	Aletas com área zero não afetam a aerodinâmica	Le pinne con area zero non influiscono sull’aerodinamica	Стабилизаторы нулевой площади не влияют на аэродинамику	
+Warning.ZERO_VOLUME_BODY	体積が0の部品は正確に計算できない場合があります	零体积箭体可能无法准确模拟	Los cuerpos sin volumen podrían no simularse con precisión	Les corps de volume nul peuvent être mal simulés	Körper ohne Volumen werden eventuell ungenau simuliert	Corpos com volume zero podem não ser simulados com precisão	I corpi con volume zero potrebbero non essere simulati con precisione		
+Add a body tube first.	先にボディチューブを追加してください。	请先添加箭体。	Primero añade un cuerpo.	Ajoutez d’abord un tube.	Zuerst ein Körperrohr hinzufügen.	Primeiro adicione um tubo do corpo.	Aggiungi prima un corpo.	Сначала добавьте корпусную трубу.	
+Add a part	部品を追加	添加部件	Añadir una pieza	Ajouter une pièce	Bauteil hinzufügen	Adicionar uma peça	Aggiungi una parte	Добавить деталь	
+Add here	中に追加	在此添加	Añadir aquí	Ajouter ici	Hier neu	Adic. aqui	Aggiungi qui	Вставить	
+Added:	追加しました:	已添加:	Añadido:	Ajouté :	Hinzugefügt:	Adicionado:	Aggiunto:	Добавлено:	
+Back to the previous screen	前の画面に戻る	返回上一屏幕	Volver a la pantalla anterior	Retour à l’écran précédent	Zurück zum vorherigen Bildschirm	Voltar à tela anterior	Torna alla schermata precedente	Назад к предыдущему экрану	
+Best delay	最適な遅延時間	最佳延时	Retardo ideal	Retard idéal	Beste Verzögerung	Atraso ideal	Ritardo ideale	Лучшая задержка	
+Body tube	ボディチューブ	箭体	Cuerpo	Tube du corps	Körperrohr	Tubo do corpo	Corpo	Корпусная труба	
+Build your rocket	ロケットを組み立てる	组装火箭	Construye tu cohete	Construisez votre fusée	Rakete bauen	Monte seu foguete	Costruisci il razzo	Соберите ракету	
+Calculating…	計算中…	计算中…	Calculando…	Calcul en cours…	Wird berechnet…	Calculando…	Calcolo…	Расчёт…	
+Change	変更	更换	Cambiar	Changer	Ändern	Alterar	Cambia	Сменить	
+Change launch conditions (optional)	発射条件を変更（任意）	更改发射条件（可选）	Cambiar condiciones de lanzamiento (opcional)	Modifier les conditions de tir (facultatif)	Startbedingungen ändern (optional)	Alterar condições de lançamento (opcional)	Modifica le condizioni di lancio (facoltativo)	Изменить условия пуска (необязательно)	
+Choose the fins	フィンの形を選択	选择稳定翼	Elige las aletas	Choisir les ailerons	Leitwerk wählen	Escolha as aletas	Scegli le pinne	Выберите оперение	
+Choose the recovery device	回収装置を選択	选择回收装置	Elige el sistema de recuperación	Choisir le dispositif de récupération	Bergungssystem wählen	Escolha o dispositivo de recuperação	Scegli il dispositivo di recupero	Выберите систему спасения	
+Choose what to plot. Everything you tick is shown together.	表示するデータを選んでください。選んだデータはまとめて表示されます。	选择要绘制的数据，勾选的项目会一起显示。	Elige qué mostrar. Todo lo que marques aparece a la vez.	Choisissez les données. Tout ce qui est coché s’affiche ensemble.	Daten auswählen. Alles Angekreuzte wird zusammen angezeigt.	Escolha o que mostrar. Tudo o que marcar aparece junto.	Scegli cosa mostrare. Le voci selezionate appaiono insieme.	Выберите данные. Всё отмеченное показывается вместе.	
+done	完了	已完成	hecho	terminé	fertig	concluído	fatto	готово	
+Each part goes where it belongs. Change its size on the Parts tab.	部品は適切な位置に入ります。寸法は「部品」タブで変更できます。	部件会自动放到合适的位置，可在“部件”页更改尺寸。	Cada pieza se coloca en su sitio. Cambia su tamaño en la pestaña Piezas.	Chaque pièce se place au bon endroit. Modifiez sa taille dans l’onglet Pièces.	Jedes Teil kommt an seinen Platz. Die Größe ändern Sie unter „Teile“.	Cada peça vai para o lugar certo. Altere o tamanho na guia Peças.	Ogni parte va al suo posto. Cambia le misure nella scheda Parti.	Каждая деталь встаёт на своё место. Размеры меняются на вкладке «Детали».	
+Edit details	詳細設定	详细设置	Editar detalles	Modifier	Bearbeiten	Editar detalhes	Modifica dettagli	Настроить	
+Example opened. Change anything you like.	サンプルを開きました。自由に変更できます。	已打开示例，可随意修改。	Ejemplo abierto. Cambia lo que quieras.	Exemple ouvert. Modifiez ce que vous voulez.	Beispiel geöffnet. Ändern Sie, was Sie möchten.	Exemplo aberto. Altere o que quiser.	Esempio aperto. Modifica ciò che vuoi.	Пример открыт. Меняйте что угодно.	
+Example rockets	サンプルロケット	示例火箭	Cohetes de ejemplo	Exemples de fusées	Beispielraketen	Foguetes de exemplo	Razzi di esempio	Примеры ракет	
+File opened.	ファイルを開きました。	已打开文件。	Archivo abierto.	Fichier ouvert.	Datei geöffnet.	Arquivo aberto.	File aperto.	Файл открыт.	
+Flight time	飛行時間	飞行时间	Tiempo de vuelo	Durée du vol	Flugzeit	Tempo de voo	Tempo di volo	Время полёта	
+Full-screen plot	グラフを全画面で表示	全屏图表	Gráfico a pantalla completa	Graphique en plein écran	Diagramm im Vollbild	Gráfico em tela cheia	Grafico a schermo intero	График на весь экран	
+Gray: previous run	グレー: 前回の結果	灰色：上次结果	Gris: simulación anterior	Gris : simulation précédente	Grau: vorherige Simulation	Cinza: simulação anterior	Grigio: simulazione precedente	Серый: прошлый расчёт	
+Holds all the other parts	ほかの部品を収める胴体	容纳其他部件的主体	Contiene las demás piezas	Contient les autres pièces	Nimmt alle anderen Teile auf	Contém as demais peças	Contiene le altre parti	В нём размещаются остальные детали	
+Keep the rocket flying straight	ロケットをまっすぐ飛ばす	让火箭保持直线飞行	Mantienen recto el vuelo	Gardent la fusée bien droite	Halten die Rakete auf Kurs	Mantêm o voo reto	Mantengono dritto il volo	Удерживает ракету на курсе	
+Loading the examples…	サンプルを読み込み中…	正在加载示例…	Cargando los ejemplos…	Chargement des exemples…	Beispiele werden geladen…	Carregando os exemplos…	Caricamento degli esempi…	Загрузка примеров…	
+Next part	次の部品	下一个部件	Pieza siguiente	Pièce suivante	Nächstes Teil	Próxima peça	Parte successiva	Следующая деталь	
+No motor yet.	モーターがまだありません。	尚无发动机。	Aún no hay motor.	Pas encore de moteur.	Noch kein Motor.	Ainda sem motor.	Ancora nessun motore.	Двигателя пока нет.	
+Nose cone	ノーズコーン	头锥	Ojiva	Ogive	Spitze	Ogiva	Naso	Головной обтекатель	
+Open this rocket	このロケットを開く	打开此火箭	Abrir este cohete	Ouvrir cette fusée	Diese Rakete öffnen	Abrir este foguete	Apri questo razzo	Открыть эту ракету	
+Opening the example…	サンプルを開いています…	正在打开示例…	Abriendo el ejemplo…	Ouverture de l’exemple…	Beispiel wird geöffnet…	Abrindo o exemplo…	Apertura dell’esempio…	Открытие примера…	
+Opening the file…	ファイルを開いています…	正在打开文件…	Abriendo el archivo…	Ouverture du fichier…	Datei wird geöffnet…	Abrindo o arquivo…	Apertura del file…	Открытие файла…	
+Parachute or streamer	パラシュートまたはストリーマー	降落伞或飘带	Paracaídas o cinta	Parachute ou banderole	Fallschirm oder Flatterband	Paraquedas ou fita	Paracadute o nastro	Парашют или лента	
+Parts list	部品リスト	部件列表	Lista de piezas	Liste des pièces	Teileliste	Lista de peças	Elenco delle parti	Список деталей	
+Pinch to zoom, drag to move, tap to read values.	2本指で拡大、ドラッグで移動、タップで値を表示します。	双指缩放，拖动平移，点按读取数值。	Pellizca para ampliar, arrastra para mover y toca para ver valores.	Pincez pour zoomer, glissez pour déplacer, touchez pour lire les valeurs.	Mit zwei Fingern zoomen, ziehen zum Verschieben, tippen für Werte.	Use dois dedos para ampliar, arraste para mover e toque para ver valores.	Pizzica per ingrandire, trascina per spostare, tocca per leggere i valori.	Разведите пальцы для увеличения, перетащите для сдвига, коснитесь для значений.	
+Plot	グラフ	图表	Gráfico	Graphique	Diagramm	Gráfico	Grafico	График	
+Previous part	前の部品	上一个部件	Pieza anterior	Pièce précédente	Vorheriges Teil	Peça anterior	Parte precedente	Предыдущая деталь	
+Ready: go to Launch	完成！発射タブへ	组装完成，前往发射	Listo: ir a Lanzar	Prêt : aller au tir	Fertig: weiter zum Start	Pronto: ir para Lançar	Pronto: vai al lancio	Готово: к пуску	
+Recovery	回収装置	回收装置	Recuperación	Récupération	Bergung	Recuperação	Recupero	Система спасения	
+Run simulation	シミュレーションを実行	运行模拟	Ejecutar simulación	Lancer la simulation	Simulation starten	Executar simulação	Avvia simulazione	Запустить расчёт	
+Running the simulation…	シミュレーションを実行中…	正在运行模拟…	Ejecutando la simulación…	Simulation en cours…	Simulation läuft…	Executando a simulação…	Simulazione in corso…	Выполняется расчёт…	
+See example rockets	サンプルロケットを見る	查看示例火箭	Ver cohetes de ejemplo	Voir des exemples de fusées	Beispielraketen ansehen	Ver foguetes de exemplo	Vedi razzi di esempio	Посмотреть примеры ракет	
+Show all	全体を表示	显示全部	Ver todo	Tout afficher	Alles zeigen	Mostrar tudo	Mostra tutto	Показать всё	
+Shown once there are fins and a motor.	フィンとモーターを追加すると表示されます。	添加稳定翼和发动机后显示。	Se muestra cuando hay aletas y motor.	Affiché dès qu’il y a des ailerons et un moteur.	Wird mit Leitwerk und Motor angezeigt.	Aparece quando houver aletas e motor.	Appare con pinne e motore.	Появится, когда будут оперение и двигатель.	
+Simulation finished.	シミュレーションが完了しました。	模拟已完成。	Simulación terminada.	Simulation terminée.	Simulation abgeschlossen.	Simulação concluída.	Simulazione completata.	Расчёт завершён.	
+Speed leaving the rod	ロッド離脱速度	离开发射杆速度	Velocidad al salir de la guía	Vitesse en sortie de rampe	Geschwindigkeit am Stabende	Velocidade ao sair da haste	Velocità all’uscita dalla rampa	Скорость схода с направляющей	
+Start with the nose cone and add a body tube.	ノーズコーンから始めて、ボディチューブを追加してください。	从头锥开始，添加箭体。	Empieza con la ojiva y añade un cuerpo.	Commencez par l’ogive et ajoutez un tube.	Beginnen Sie mit der Spitze und fügen Sie ein Körperrohr hinzu.	Comece pela ogiva e adicione um tubo do corpo.	Inizia dal naso e aggiungi un corpo.	Начните с обтекателя и добавьте корпусную трубу.	
+Starting a new design…	新しい設計を作成中…	正在新建设计…	Creando un diseño nuevo…	Création d’un nouveau modèle…	Neuer Entwurf wird erstellt…	Criando um novo projeto…	Creazione di un nuovo progetto…	Создание нового проекта…	
+Still missing:	未追加の部品:	尚缺:	Aún falta:	Il manque encore :	Es fehlt noch:	Ainda falta:	Manca ancora:	Ещё не хватает:	
+Tap a part to open its settings.	部品をタップすると設定が開きます。	点按部件可打开其设置。	Toca una pieza para abrir sus ajustes.	Touchez une pièce pour ouvrir ses réglages.	Tippen Sie auf ein Teil, um seine Einstellungen zu öffnen.	Toque em uma peça para abrir as configurações.	Tocca una parte per aprirne le impostazioni.	Коснитесь детали, чтобы открыть её настройки.	
+Tap a part to see its name	部品をタップすると名前を表示	点按部件查看名称	Toca una pieza para ver su nombre	Touchez une pièce pour voir son nom	Teil antippen, um den Namen zu sehen	Toque em uma peça para ver o nome	Tocca una parte per vederne il nome	Коснитесь детали, чтобы увидеть название	
+The design or conditions have changed. Run the simulation again to update these results.	設計または発射条件が変わりました。以下は変更前の結果です。もう一度実行してください。	设计或发射条件已更改，请重新运行模拟以更新结果。	El diseño o las condiciones han cambiado. Vuelve a ejecutar la simulación.	Le modèle ou les conditions ont changé. Relancez la simulation.	Entwurf oder Bedingungen haben sich geändert. Bitte die Simulation erneut starten.	O projeto ou as condições mudaram. Execute a simulação novamente.	Il progetto o le condizioni sono cambiati. Riavvia la simulazione.	Проект или условия изменились. Запустите расчёт снова.	
+The front of the rocket	ロケットの先端	火箭的最前端	La parte delantera del cohete	L’avant de la fusée	Das vordere Ende der Rakete	A parte da frente do foguete	La parte anteriore del razzo	Передняя часть ракеты	
+This design has no flight to calculate.	この設計には計算できる飛行がありません。	此设计没有可计算的飞行。	Este diseño no tiene ningún vuelo que calcular.	Ce modèle n’a aucun vol à calculer.	Dieser Entwurf enthält keinen Flug zur Berechnung.	Este projeto não tem voo para calcular.	Questo progetto non ha voli da calcolare.	В этом проекте нет полёта для расчёта.	
+Thrust	推力	推力	Empuje	Poussée	Schub	Empuxo	Spinta	Тяга	
+Tick at least one item.	1つ以上選んでください。	请至少勾选一项。	Marca al menos un elemento.	Cochez au moins un élément.	Mindestens ein Element ankreuzen.	Marque pelo menos um item.	Seleziona almeno una voce.	Отметьте хотя бы один пункт.	
+Your design was restored.	設計を復元しました。	已恢复您的设计。	Se ha restaurado tu diseño.	Votre modèle a été restauré.	Ihr Entwurf wurde wiederhergestellt.	Seu projeto foi restaurado.	Il progetto è stato ripristinato.	Проект восстановлен.	
+Classic three-fin rocket	基本の3枚フィンロケット	经典三翼火箭	Cohete clásico de tres aletas	Fusée classique à trois ailerons	Klassische Rakete mit drei Flossen	Foguete clássico de três aletas	Razzo classico a tre pinne	Классическая ракета с тремя стабилизаторами	
+Four elliptical fins	楕円フィン4枚のロケット	四片椭圆翼火箭	Cohete con cuatro aletas elípticas	Fusée à quatre ailerons elliptiques	Rakete mit vier elliptischen Flossen	Foguete com quatro aletas elípticas	Razzo con quattro pinne ellittiche	Ракета с четырьмя эллиптическими стабилизаторами	
+Payload rocket	ペイロードロケット	载荷火箭	Cohete con carga útil	Fusée à charge utile	Nutzlastrakete	Foguete com carga útil	Razzo con carico utile	Ракета с полезной нагрузкой	
+BasicFrame.StageName.Sustainer									Mainstage
+Stage.Stage									Stage
+LaunchLug.Launchlug									Launch Lug
+compaddbuttons.Launchlug									Launch Lug
+ShockCord.ShockCord									Shock Cord
+compaddbuttons.Shockcord									Shock Cord
+Transition.Transition									Transition
+compaddbuttons.Transition									Transition
+TubeCoupler.TubeCoupler									Coupler
+compaddbuttons.Coupler									Coupler
+Bulkhead.Bulkhead									Bulkhead
+compaddbuttons.Bulkhead									Bulkhead
+compaddbuttons.Engineblock									Engine Block
+compaddbuttons.Bodycompandfinsets									동체와 날개
+TrapezoidFinSet.TrapezoidFinSet									사다리꼴 날개
+FreeformFinSet.FreeformFinSet									자유형 날개
+Choose one (default: Estes A3-4T)	選択(標準: Estes A3-4T)	选择发动机（默认：Estes A3-4T）	Elige uno (predeterminado: Estes A3-4T)	À choisir (par défaut : Estes A3-4T)	Auswählen (Standard: Estes A3-4T)				
+Default motor	標準モーター	默认发动机	Motor predeterminado	Moteur par défaut	Standardmotor				
+There is no room for a motor tube in the body tube.	ボディチューブの中にモーターチューブが入る空間がありません。	箭体管内没有安装发动机管的空间。	No hay espacio para un tubo de motor dentro del cuerpo.	Il n’y a pas assez de place pour un tube moteur dans le corps.	Im Körperrohr ist kein Platz für ein Motorrohr.				
+Fin shape	フィンの形	尾翼形状	Forma de la aleta	Forme de l’aileron	Flossenform				
+Edit the points	点を動かして形を変える	移动各点以改变形状	Editar los puntos	Modifier les points	Punkte bearbeiten				
+Drag a point to change the shape, or type its position.	点をドラッグして形を変えるか、位置を入力してください。	拖动点来改变形状，或输入其位置。	Arrastra un punto para cambiar la forma o escribe su posición.	Faites glisser un point pour changer la forme ou saisissez sa position.	Ziehen Sie einen Punkt, um die Form zu ändern, oder geben Sie seine Position ein.				
+From the front	前端から	距前端	Desde el frente	Depuis l’avant	Von vorn				
+Height	高さ	高度	Altura	Hauteur	Höhe				
+Add point	点を追加	添加点	Añadir punto	Ajouter	Hinzufügen				
+Delete point	点を削除	删除点	Borrar punto	Supprimer	Löschen				
+Apply	適用	应用	Aplicar	Appliquer	Anwenden				
+Close without applying the new shape?	新しい形を適用せずに閉じますか？	不应用新形状就关闭吗？	¿Cerrar sin aplicar la nueva forma?	Fermer sans appliquer la nouvelle forme ?	Schließen, ohne die neue Form anzuwenden?				
+Point %d of %d	点 %d / %d	点 %d / %d	Punto %d de %d	Point %d sur %d	Punkt %d von %d				
+fixed	固定	固定	fijo	fixe	fest				
+moves along the body	機体に沿って移動	沿箭体移动	se mueve por el cuerpo	se déplace le long du corps	bewegt sich am Rumpf entlang				
+The lines must not cross or touch each other.	線どうしが交差したり触れたりしないようにしてください。	线条不能相交或接触。	Las líneas no deben cruzarse ni tocarse.	Les lignes ne doivent ni se croiser ni se toucher.	Die Linien dürfen sich nicht kreuzen oder berühren.				
+The last point must be behind the first one.	最後の点は最初の点より後ろに置いてください。	最后一点必须在第一点之后。	El último punto debe estar detrás del primero.	Le dernier point doit être derrière le premier.	Der letzte Punkt muss hinter dem ersten liegen.				
+The points are too close together or too far apart.	点の間隔が近すぎるか、離れすぎています。	各点距离过近或过远。	Los puntos están demasiado juntos o demasiado separados.	Les points sont trop proches ou trop éloignés.	Die Punkte liegen zu nah beieinander oder zu weit auseinander.				
+Rockets,|closer to everyone	ロケットを、|もっと身近に	让火箭|走近每个人	Cohetes,|más cerca de todos	Des fusées|plus proches de tous	Raketen,|näher bei allen				
+From a rocket that fits in your pocket, we make rockets that anyone can build and launch with ease.	ポケットに入るロケットをはじめ、誰でも簡単に作って打ち上げられるロケットを作っています。	从能放进口袋的火箭开始，我们制作人人都能轻松组装和发射的火箭。	Desde un cohete que cabe en el bolsillo, creamos cohetes que cualquiera puede construir y lanzar fácilmente.	À commencer par une fusée qui tient dans la poche, nous créons des fusées faciles à construire et à lancer.	Angefangen bei einer Rakete für die Hosentasche bauen wir Raketen, die alle leicht bauen und starten können.				
+FlightEvent.Type.EJECTION_CHARGE									사출
+RocketCompCfg.lbl.Componentmass									계산 중량
+RocketCompCfg.checkbox.Overridemass									중량 직접 입력
+RocketCompCfg.lbl.Mass									중량
+RocketCompCfg.checkbox.OverrideSubcomponents					Alle Unterkomponenten einschließen				안에 든 부품까지 포함한 중량
+RocketCompCfg.lbl.MassOverriddenBy	質量は%sの設定に含まれます	质量已包含在%s的设定值中	Masa incluida en la de %s	Masse comprise dans celle de %s	Masse ist in der von %s enthalten				%s의 입력 중량에 포함됨
+OpenRocket example designs	OpenRocketのサンプル設計	OpenRocket 示例设计	Diseños de ejemplo de OpenRocket	Exemples de fusées OpenRocket	OpenRocket-Beispielentwürfe				
+Rockets for the Estes A3-4T	Estes A3-4T用ロケット	适用于 Estes A3-4T 的火箭	Cohetes para el Estes A3-4T	Fusées pour l’Estes A3-4T	Raketen für den Estes A3-4T				
+See all	すべて見る	查看全部	Ver todos	Tout voir	Alle ansehen				
+Simple model rocket	シンプルなモデルロケット	简单模型火箭	Cohete sencillo	Fusée simple	Einfache Modellrakete				
+Tube fin rocket	チューブフィンロケット	管翼火箭	Cohete de aletas tubulares	Fusée à ailerons tubulaires	Rakete mit Rohrleitwerk				
+3D-printed nose and fins	3Dプリントのノーズとフィン	3D 打印头锥与尾翼	Ojiva y aletas impresas en 3D	Ogive et ailerons imprimés en 3D	Spitze und Flossen aus dem 3D-Drucker				
+Clustered motors	クラスターモーター	多发动机火箭	Varios motores	Plusieurs moteurs	Mehrere Motoren				
+Pods and winglets	ポッドと補助翼	吊舱与小翼	Módulos y aletas auxiliares	Nacelles et ailettes	Gondeln und Zusatzflossen				
+Short, wide rocket	短くて太いロケット	短粗型火箭	Cohete corto y ancho	Fusée courte et large	Kurze, breite Rakete				
+Chute release	パラシュート解放装置	降落伞释放装置	Liberador de paracaídas	Libération du parachute	Fallschirm-Auslöser				
+Dual parachute deployment	パラシュート2段階展開	双级开伞	Despliegue doble de paracaídas	Double déploiement de parachute	Zweistufige Fallschirmauslösung				
+Airstart motors	空中点火ロケット	空中点火火箭	Encendido en vuelo	Allumage en vol	Zündung im Flug				
+PodSet.PodSet	ポッドセット	吊舱组	Conjunto de módulos	Ensemble de nacelles	Gondelsatz				
+Source code	ソースコード	源代码	Código fuente	Code source	Quellcode				
+This program comes with no warranty. You may share and change it under the GPL.	このプログラムには一切の保証がありません。GPLに従って共有・変更できます。	本程序不提供任何担保。您可以根据 GPL 分享和修改它。	Este programa no tiene ninguna garantía. Puedes compartirlo y modificarlo según la GPL.	Ce programme est fourni sans aucune garantie. Vous pouvez le partager et le modifier selon la GPL.	Für dieses Programm gibt es keine Garantie. Sie dürfen es unter der GPL weitergeben und ändern.				
+Predictions are estimates that depend on the design and launch conditions. They do not show that a launch is safe.	予測値は設計と発射条件によって変わる推定値であり、打ち上げの安全を示すものではありません。	预测值是取决于设计和发射条件的估算值，并不表示发射是安全的。	Las predicciones son estimaciones que dependen del diseño y de las condiciones de lanzamiento. No indican que un lanzamiento sea seguro.	Les prévisions sont des estimations qui dépendent du modèle et des conditions de tir. Elles n’indiquent pas qu’un tir est sûr.	Die Vorhersagen sind Schätzwerte und hängen von Entwurf und Startbedingungen ab. Sie bedeuten nicht, dass ein Start sicher ist.				
+Read the license	ライセンス全文	查看许可证全文	Leer la licencia	Lire la licence	Lizenz lesen				
+Privacy	プライバシー	隐私说明	Privacidad	Confidentialité	Datenschutz				
+This app does not collect or share personal data. It has no internet access, ads or analytics.	このアプリは個人データを収集・共有しません。インターネット接続、広告、利用状況の分析機能はありません。	本应用不收集或共享个人数据，也没有联网、广告或分析功能。	Esta aplicación no recopila ni comparte datos personales. No tiene acceso a internet, anuncios ni análisis de uso.	Cette application ne collecte ni ne partage de données personnelles. Elle n’a ni accès à Internet, ni publicité, ni outil d’analyse.	Diese App erfasst und teilt keine personenbezogenen Daten. Sie hat keinen Internetzugriff, keine Werbung und keine Nutzungsanalyse.				
+Designs stay on your device unless you save them somewhere else. The app reads and saves files only where you choose.	設計は、別の場所に保存しない限り端末内にのみ保管されます。ファイルは選択した場所でのみ読み書きします。	除非您另存到其他位置，否则设计只保存在设备上。应用仅在您选择的位置读取和保存文件。	Los diseños permanecen en tu dispositivo salvo que los guardes en otro lugar. La aplicación solo lee y guarda archivos donde tú elijas.	Les modèles restent sur votre appareil, sauf si vous les enregistrez ailleurs. L’application ne lit et n’enregistre des fichiers qu’aux emplacements choisis.	Entwürfe bleiben auf Ihrem Gerät, sofern Sie sie nicht woanders speichern. Die App liest und speichert Dateien nur dort, wo Sie es wählen.				
+Links, calls and email open in other apps, which follow their own privacy policies. If you contact us, we receive what you send.	リンク、電話、メールは他のアプリで開かれ、それぞれのプライバシーポリシーが適用されます。お問い合わせの際は、送信した内容を当社が受け取ります。	链接、电话和邮件会在其他应用中打开，并遵循其各自的隐私政策。如果您联系我们，我们会收到您发送的内容。	Los enlaces, las llamadas y el correo se abren en otras aplicaciones con sus propias políticas de privacidad. Si nos contactas, recibimos lo que envías.	Les liens, appels et e-mails s’ouvrent dans d’autres applications, qui ont leurs propres règles de confidentialité. Si vous nous contactez, nous recevons ce que vous envoyez.	Links, Anrufe und E-Mails werden in anderen Apps geöffnet, für die deren Datenschutzregeln gelten. Wenn Sie uns kontaktieren, erhalten wir, was Sie senden.				

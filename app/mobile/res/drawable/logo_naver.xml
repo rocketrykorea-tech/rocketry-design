@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Link to the company's Naver Blog. NAVER is a trademark of NAVER Corp. Edited by hand (not by Make-Icons.ps1). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="56dp" android:height="56dp" android:viewportWidth="56" android:viewportHeight="56">
+    <path android:fillColor="#FF03C75A" android:pathData="M16,0H40A16,16 0,0 1,56 16V40A16,16 0,0 1,40 56H16A16,16 0,0 1,0 40V16A16,16 0,0 1,16 0Z" />
+    <group android:translateX="17.2" android:translateY="17.2" android:scaleX="0.9" android:scaleY="0.9">
+        <path android:fillColor="#FFFFFFFF" android:pathData="M16.273,12.845L7.376,0H0V24H7.726V11.156L16.624,24H24V0H16.273Z" />
+    </group>
+</vector>

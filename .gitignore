@@ -1,0 +1,17 @@
+/build/
+/libraries/
+/outputs/
+/app/sdk/
+/app/portable-build/
+/app/keys/
+*.p12
+*.pass
+*.jks
+*.keystore
+*.pem
+*.p8
+key.properties
+.env
+*.apk
+*.aab
+*.apks

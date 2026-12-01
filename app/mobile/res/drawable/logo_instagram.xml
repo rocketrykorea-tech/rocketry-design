@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Link to the company's Instagram account. Instagram is a trademark of Meta Platforms, Inc. Edited by hand (not by Make-Icons.ps1). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="56dp" android:height="56dp" android:viewportWidth="56" android:viewportHeight="56">
+    <path android:pathData="M16,0H40A16,16 0,0 1,56 16V40A16,16 0,0 1,40 56H16A16,16 0,0 1,0 40V16A16,16 0,0 1,16 0Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="radial" android:centerX="15" android:centerY="58" android:gradientRadius="60">
+                <item android:offset="0" android:color="#FFFFD365" />
+                <item android:offset="0.25" android:color="#FFFB8B34" />
+                <item android:offset="0.5" android:color="#FFE93A51" />
+                <item android:offset="0.75" android:color="#FFC32AA3" />
+                <item android:offset="1" android:color="#FF6A45D0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="3"
+        android:pathData="M21,13H35A8,8 0,0 1,43 21V35A8,8 0,0 1,35 43H21A8,8 0,0 1,13 35V21A8,8 0,0 1,21 13Z" />
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="3"
+        android:pathData="M28,20.8A7.2,7.2 0,1 1,28 35.2A7.2,7.2 0,1 1,28 20.8Z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M36.2,17.9A1.9,1.9 0,1 1,36.2 21.7A1.9,1.9 0,1 1,36.2 17.9Z" />
+</vector>

@@ -1,0 +1,16 @@
+-keep class rocketry.offline.SmokeActivity { *; }
+-keep class info.openrocket.core.file.openrocket.savers.** { public static *** getElements(info.openrocket.core.rocketcomponent.RocketComponent); }
+-keepnames class info.openrocket.core.rocketcomponent.**
+-keep class info.openrocket.core.motor.ThrustCurveMotor { *; }
+-keep class info.openrocket.core.motor.Manufacturer** { *; }
+-keep class info.openrocket.core.util.Coordinate { *; }
+-keepattributes InnerClasses,EnclosingMethod,Signature
+-dontobfuscate
+-keepclassmembers enum info.openrocket.core.** { public static **[] values(); }
+-keepclassmembers class info.openrocket.core.rocketcomponent.** { public <init>(); }
+-keepclassmembers class info.openrocket.core.simulation.BasicEventSimulationEngine { public <init>(); }
+-keep class info.openrocket.core.aerodynamics.barrowman.** { public <init>(...); }
+# Component settings use the desktop bean property names (rocketry.offline.ComponentFields).
+-keepclassmembers class info.openrocket.core.rocketcomponent.** { public *** get*(); public boolean is*(); public void set*(***); }
+-keepclassmembers class info.openrocket.core.simulation.SimulationOptions { public *** get*(); public boolean is*(); public void set*(***); }
+-keepclassmembers class info.openrocket.core.models.wind.** { public *** get*(); public boolean is*(); public void set*(***); }

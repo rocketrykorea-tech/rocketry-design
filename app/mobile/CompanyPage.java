@@ -39,7 +39,7 @@ final class CompanyPage {
     static final String BLOG = "https://blog.naver.com/rocketry_korea";
     /** Shown in the app and checked by Build-Release.ps1 -Final. Both pages must be public before the app is distributed. */
     static final String SOURCE = "https://github.com/rocketrykorea-tech/rocketry-design";
-    static final String PRIVACY = "https://github.com/rocketrykorea-tech/rocketry-design/blob/main/PRIVACY.md";
+    static final String PRIVACY = "https://rocketrykorea-tech.github.io/rocketry-design/privacy.html";
     static final String EMAIL = "help@rocketryindustry.com";
     static final String PHONE = "010-2889-3950", PHONE_ABROAD = "+82 10-2889-3950";
     private static final int BRAND = 0xff364592, ORANGE = 0xfff08a1c;
@@ -188,7 +188,7 @@ final class CompanyPage {
         link(parent, address, icon, title, detail, () -> open(address));
     }
 
-    private void open(String address) {
+    void open(String address) {
         opener.accept(new Intent(Intent.ACTION_VIEW, Uri.parse(address)).addCategory(Intent.CATEGORY_BROWSABLE));
     }
 

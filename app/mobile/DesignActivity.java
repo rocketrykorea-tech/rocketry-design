@@ -2204,6 +2204,7 @@ public final class DesignActivity extends Activity {
                         + tr("Links, calls and email open in other apps, which follow their own privacy policies. If you contact us, we receive what you send.",
                         "링크·전화·이메일은 다른 앱에서 열리며, 해당 앱과 서비스의 개인정보 처리방침이 적용됩니다. 문의하시면 보내신 내용이 로켓트리에 전달됩니다.")
                         + "\n\n" + CompanyPage.EMAIL + (CompanyPage.PRIVACY.isEmpty() ? "" : "\n" + CompanyPage.PRIVACY))
+                .setNeutralButton(tr("Privacy policy", "개인정보처리방침"), (dialog, which) -> company.open(CompanyPage.PRIVACY))
                 .setPositiveButton(android.R.string.ok, null).create());
     }
 

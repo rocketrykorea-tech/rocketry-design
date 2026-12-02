@@ -4,16 +4,17 @@
 
 ## English
 
-Effective date: December 1, 2026
+Effective date: December 2, 2026
 
-This policy covers the Rocketry Design app (app ID: `com.rocketryindustry.design`). The app is provided by 로켓트리 (Rocketry) ("ROCKETRY", "we") in the Republic of Korea. It does not cover ROCKETRY's other apps or websites.
+This policy covers the Rocketry Design app for Android, iPhone and iPad (app ID: `com.rocketryindustry.design`). The app is provided by 로켓트리 (Rocketry) ("ROCKETRY", "we") in the Republic of Korea. It does not cover ROCKETRY's other apps or websites.
 
 ### 1. Data collected or shared by the app
-The app does not collect or share personal data. It has no internet permission, login, ads or usage analytics.
+The app does not collect or share personal data. It does not connect to the internet by itself, and it has no login, ads or usage analytics. On Android it has no internet permission.
 
 ### 2. Information stored on your device
 - Rocket designs are processed on your device. When you change the language, or go to another app or the file picker, the app may keep a temporary copy of your design in its private storage so that it can be restored. The copy is deleted once the app shows the design again. If the app closes before that, the copy may remain until you next open the app. Uninstalling the app removes it.
-- The app reads and saves ORK files only where you choose. If you choose a cloud folder, that service's privacy policy applies. ORK files you saved remain after you uninstall the app.
+- On iPhone and iPad, the app also keeps the design you are working on in its private storage, together with the language you chose, so that it is there when you open the app again. It is updated as you work, stays on your device, and is removed when you delete the app.
+- The app reads and saves ORK files only where you choose. If you choose a cloud folder, that service's privacy policy applies. ORK files you saved remain after you uninstall the app. When you open a file from another app on iPhone or iPad, the app reads the copy that iOS gives it and does not keep that copy.
 
 ### 3. Links and contacting us
 - Websites, social media, phone and email open in other apps, only when you tap them. Those apps and services then follow their own privacy policies. KakaoTalk is offered in Korean only.
@@ -23,8 +24,9 @@ The app does not collect or share personal data. It has no internet permission, 
 ### 4. Children
 The app does not collect personal data from anyone, including children. Children should ask a parent or guardian before they contact us. A parent or guardian can ask us to delete information that a child sent.
 
-### 5. Google Play
-Google's privacy policy applies to the information Google handles when you install or use apps from Google Play. Google gives us statistics and error reports, such as the number of installs and app crashes, depending on your device settings.
+### 5. App stores
+- Google Play: Google's privacy policy applies to the information Google handles when you install or use apps from Google Play. Google gives us statistics and error reports, such as the number of installs and app crashes, depending on your device settings.
+- App Store and TestFlight: Apple's privacy policy applies to the information Apple handles when you download or use apps from the App Store or TestFlight. If you chose to share analytics with app developers, Apple gives us statistics and crash reports. If you test the app with TestFlight, Apple also shares with us what its TestFlight terms describe, such as the name or email address you were invited with and the feedback, screenshots and crash reports you send.
 
 ### 6. Your rights and how to contact us
 You can ask to see, correct or delete personal data that you sent us. You may have other rights where you live, including the right to complain to a data protection authority.
@@ -39,16 +41,17 @@ If this policy changes, we will update this page and its effective date. We will
 
 ## 한국어
 
-시행일: 2026년 12월 1일
+시행일: 2026년 12월 2일
 
-이 방침은 로켓트리(Rocketry)(이하 "로켓트리")가 제공하는 Rocketry Design 앱(앱 ID: `com.rocketryindustry.design`)에 적용됩니다. 로켓트리의 다른 앱과 홈페이지에는 적용되지 않습니다.
+이 방침은 로켓트리(Rocketry)(이하 "로켓트리")가 제공하는 Android·iPhone·iPad용 Rocketry Design 앱(앱 ID: `com.rocketryindustry.design`)에 적용됩니다. 로켓트리의 다른 앱과 홈페이지에는 적용되지 않습니다.
 
 ### 1. 앱에서 수집하거나 공유하는 개인정보
-앱은 개인정보를 수집하거나 공유하지 않습니다. 앱에는 인터넷 권한, 로그인, 광고, 사용 분석 기능이 없습니다.
+앱은 개인정보를 수집하거나 공유하지 않습니다. 앱은 스스로 인터넷에 연결하지 않으며, 로그인, 광고, 사용 분석 기능이 없습니다. Android 앱에는 인터넷 권한이 없습니다.
 
 ### 2. 기기에 저장하는 정보
 - 로켓 설계는 기기에서 처리합니다. 언어를 바꾸거나 다른 앱 또는 파일 선택 화면으로 이동할 때, 설계를 되살릴 수 있도록 앱 전용 저장 공간에 임시로 보관할 수 있습니다. 임시 파일은 앱에서 설계를 다시 표시한 뒤 지웁니다. 앱이 그전에 종료되면 다음 실행 때까지 남을 수 있으며, 앱을 삭제하면 함께 지워집니다.
-- ORK 파일은 사용자가 선택한 위치에서만 열고 저장합니다. 클라우드 폴더를 선택하면 해당 서비스의 개인정보처리방침이 적용됩니다. 직접 저장한 ORK 파일은 앱을 삭제해도 남습니다.
+- iPhone·iPad에서는 다음에 앱을 열었을 때 이어서 작업할 수 있도록, 작업 중인 설계와 선택한 언어를 앱 전용 저장 공간에 보관합니다. 작업하는 동안 갱신되고, 기기에만 저장되며, 앱을 삭제하면 함께 지워집니다.
+- ORK 파일은 사용자가 선택한 위치에서만 열고 저장합니다. 클라우드 폴더를 선택하면 해당 서비스의 개인정보처리방침이 적용됩니다. 직접 저장한 ORK 파일은 앱을 삭제해도 남습니다. iPhone·iPad에서 다른 앱의 파일을 열면, 앱은 iOS가 넘겨준 사본을 읽기만 하고 그 사본을 보관하지 않습니다.
 
 ### 3. 외부 링크와 문의
 - 홈페이지, SNS, 전화, 이메일은 사용자가 눌렀을 때 다른 앱에서 열립니다. 이후에는 해당 앱이나 서비스의 개인정보처리방침이 적용됩니다. 카카오톡 상담은 한국어에서만 제공합니다.
@@ -58,8 +61,9 @@ If this policy changes, we will update this page and its effective date. We will
 ### 4. 어린이
 앱은 어린이를 포함한 누구의 개인정보도 수집하지 않습니다. 어린이는 문의하기 전에 보호자에게 물어봐야 합니다. 보호자는 어린이가 보낸 정보의 삭제를 요청할 수 있습니다.
 
-### 5. Google Play
-Google Play에서 앱을 설치하거나 이용할 때 Google이 처리하는 정보에는 Google의 개인정보처리방침이 적용됩니다. Google은 기기 설정에 따라 설치 수, 앱 비정상 종료 등의 통계와 오류 정보를 로켓트리에 제공합니다.
+### 5. 앱 스토어
+- Google Play: Google Play에서 앱을 설치하거나 이용할 때 Google이 처리하는 정보에는 Google의 개인정보처리방침이 적용됩니다. Google은 기기 설정에 따라 설치 수, 앱 비정상 종료 등의 통계와 오류 정보를 로켓트리에 제공합니다.
+- App Store·TestFlight: App Store나 TestFlight에서 앱을 받거나 이용할 때 Apple이 처리하는 정보에는 Apple의 개인정보처리방침이 적용됩니다. 사용자가 앱 개발자와 분석 정보를 공유하도록 선택한 경우, Apple은 통계와 비정상 종료 보고서를 로켓트리에 제공합니다. TestFlight로 앱을 시험하면 Apple은 TestFlight 약관에 따라 초대받은 이름이나 이메일 주소, 사용자가 보낸 의견·스크린샷·비정상 종료 보고서 등도 로켓트리에 제공합니다.
 
 ### 6. 권리 행사와 문의
 문의할 때 보낸 개인정보의 열람, 정정, 삭제를 요청할 수 있습니다. 거주하는 나라에 따라 개인정보 감독기관에 신고하는 등 다른 권리가 있을 수 있습니다.

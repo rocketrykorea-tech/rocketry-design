@@ -1,0 +1,26 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="format-detection" content="telephone=no, email=no, address=no, date=no">
+<!-- Nothing may be loaded from outside the app, and nothing may be sent anywhere. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<title>Rocketry Design</title>
+<meta name="version" content="2.4.2">
+<meta name="description" content="Design model rockets and predict their flights, in your browser. Based on OpenRocket; not an official OpenRocket app.">
+<meta name="theme-color" content="#364592">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app"><div class="starting"><div class="spinner" role="progressbar" aria-label="Rocketry Design"></div></div></div>
+<script src="licenses.js"></script>
+<script src="icons.js"></script>
+<script src="draw.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

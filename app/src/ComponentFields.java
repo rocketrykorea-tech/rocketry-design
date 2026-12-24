@@ -19,7 +19,8 @@ import java.util.Locale;
  * (swing/gui/configdialog/*Config.java): the same bean property names as their
  * DoubleModel/BooleanModel/EnumModel/IntegerModel, the same label keys, the same lower bounds and
  * the same "diameter = 2 × radius" multipliers. Values are shown in mm, g, °, g/cm³, s and m.
- * Out of scope: CG/CD overrides, shoulders, fillets, tab position reference, motor-specific deployment overrides, appearance. Fin points: {@link FinShape}.
+ * A material's density can be typed in: the part then has its own material with the same name.
+ * Out of scope: shoulders, fillets, tab position reference, motor-specific deployment overrides, appearance. Fin points: {@link FinShape}.
  */
 public final class ComponentFields {
     public enum Kind { TEXT, NUMBER, INTEGER, TOGGLE, CHOICE, HEADER, INFO }
@@ -52,7 +53,7 @@ public final class ComponentFields {
     }
 
     /** Where a property lives: the component, its default deployment, the simulation options or their average wind. */
-    private static final int COMPONENT = 0, DEPLOY = 1, OPTIONS = 2, WIND = 3, HEADER = 4, INFO = 5;
+    private static final int COMPONENT = 0, DEPLOY = 1, OPTIONS = 2, WIND = 3, HEADER = 4, INFO = 5, DENSITY_OF = 6;
 
     /** {@code prop} is the desktop bean name on the object chosen by {@code target}. */
     private record Spec(String prop, String label, U unit, double multiplier, double min, double max, int target) {}
@@ -67,7 +68,8 @@ public final class ComponentFields {
     private static Spec info(String prop, String label) { return new Spec(prop, label, U.NONE, 1, 0, 0, INFO); }
 
     private static final String MATERIAL = "Material", LINE_MATERIAL = "LineMaterial", NAME = "Name", DENSITY = "Density";
-    private static final String CALCULATED = "CalculatedMass", OVERRIDDEN = "MassOverridden", OVERRIDDEN_BY = "MassOverriddenBy";
+    private static final String CALCULATED = "CalculatedMass", OVERRIDDEN = "MassOverridden", OVERRIDDEN_BY = "MassOverriddenBy",
+            CG_BY = "CGOverriddenBy", CD_BY = "CDOverriddenBy";
 
     private ComponentFields() {}
 
@@ -82,7 +84,7 @@ public final class ComponentFields {
             }
             result.add(spec);
             if (spec.prop.equals(MATERIAL) || spec.prop.equals(LINE_MATERIAL)) {
-                result.add(info(spec.prop + DENSITY, "custmatdlg.lbl.Materialdensity"));
+                result.add(new Spec(spec.prop + DENSITY, "custmatdlg.lbl.Materialdensity", U.NONE, 1, 0, Double.POSITIVE_INFINITY, DENSITY_OF));
             }
             if (spec.prop.equals(MATERIAL)) {
                 mass(result, c);
@@ -96,12 +98,30 @@ public final class ComponentFields {
     private static void mass(List<Spec> s, RocketComponent c) {
         if (c instanceof Rocket || c instanceof ComponentAssembly) return;
         if (c.getMassOverriddenBy() != null) s.add(info(OVERRIDDEN_BY, "RocketCompCfg.lbl.MassOverriddenBy"));
-        if (c instanceof MassComponent && !c.isMassOverridden()) return; // its own mass is already typed in
-        s.add(info(CALCULATED, "RocketCompCfg.lbl.Componentmass"));
-        s.add(other(OVERRIDDEN, "RocketCompCfg.checkbox.Overridemass"));
-        if (!c.isMassOverridden()) return;
-        s.add(n("OverrideMass", "RocketCompCfg.lbl.Mass", U.MASS));
-        if (c.getChildCount() > 0) s.add(other("SubcomponentsOverriddenMass", "RocketCompCfg.checkbox.OverrideSubcomponents"));
+        if (!(c instanceof MassComponent) || c.isMassOverridden()) { // a mass component's own mass is already typed in
+            s.add(info(CALCULATED, "RocketCompCfg.lbl.Componentmass"));
+            s.add(other(OVERRIDDEN, "RocketCompCfg.checkbox.Overridemass"));
+            if (c.isMassOverridden()) {
+                s.add(n("OverrideMass", "RocketCompCfg.lbl.Mass", U.MASS));
+                subcomponents(s, c, "Mass");
+            }
+        }
+        if (c.getCGOverriddenBy() != null) s.add(info(CG_BY, "RocketCompCfg.lbl.CGOverriddenBy"));
+        s.add(other("CGOverridden", "RocketCompCfg.checkbox.Overridecenterofgrav"));
+        if (c.isCGOverridden()) {
+            s.add(n("OverrideCGX", "FlightDataType.TYPE_CG_LOCATION", U.LENGTH)); // from the part's own front end
+            subcomponents(s, c, "CG");
+        }
+        if (c.getCDOverriddenBy() != null) s.add(info(CD_BY, "RocketCompCfg.lbl.CDOverriddenBy"));
+        s.add(other("CDOverridden", "RocketCompCfg.checkbox.SetDragCoeff"));
+        if (c.isCDOverridden()) {
+            s.add(n("OverrideCD", "FlightDataType.TYPE_DRAG_COEFF", U.COEFFICIENT));
+            subcomponents(s, c, "CD");
+        }
+    }
+
+    private static void subcomponents(List<Spec> s, RocketComponent c, String what) {
+        if (c.getChildCount() > 0) s.add(other("SubcomponentsOverridden" + what, "RocketCompCfg.checkbox.OverrideSubcomponents"));
     }
 
     /** Desktop dialog order for the component's class. */
@@ -331,19 +351,18 @@ public final class ComponentFields {
         if (spec.target == HEADER) return new Field(spec.prop, label, Kind.HEADER, "", "", List.of(), 0);
         if (spec.target == INFO) {
             var part = (RocketComponent) c;
-            if (spec.prop.equals(OVERRIDDEN_BY)) {
-                return new Field(spec.prop, label.replace("%s", part.getMassOverriddenBy().getName()), Kind.INFO, "", "", List.of(), 0);
-            }
+            var by = spec.prop.equals(OVERRIDDEN_BY) ? part.getMassOverriddenBy() : spec.prop.equals(CG_BY) ? part.getCGOverriddenBy()
+                    : spec.prop.equals(CD_BY) ? part.getCDOverriddenBy() : null;
+            if (by != null) return new Field(spec.prop, label.replace("%s", by.getName()), Kind.INFO, "", "", List.of(), 0);
             if (spec.prop.equals(CALCULATED)) {
                 return new Field(spec.prop, label, Kind.INFO, "g", format(Math.round(U.MASS.unit().toUnit(part.getComponentMass()) * 100) / 100.0), List.of(), 0);
             }
-            var material = (Material) getter(c, spec.prop.substring(0, spec.prop.length() - DENSITY.length())).invoke(c);
-            U unit = switch (material.getType()) {
-                case SURFACE -> U.SURFACE;
-                case LINE -> U.LINE;
-                default -> U.DENSITY;
-            };
-            return new Field(spec.prop, label, Kind.INFO, unit.name, format(unit.unit().toUnit(material.getDensity())), List.of(), 0);
+            return null;
+        }
+        if (spec.target == DENSITY_OF) {
+            var material = materialOf(c, spec);
+            U unit = densityUnit(material);
+            return new Field(spec.prop, label, Kind.NUMBER, unit.name, format(unit.unit().toUnit(material.getDensity())), List.of(), 0);
         }
         if (spec.prop.equals(MATERIAL) || spec.prop.equals(LINE_MATERIAL)) {
             Material current = (Material) getter(c, spec.prop).invoke(c);
@@ -356,7 +375,9 @@ public final class ComponentFields {
             }
             if (index < 0) {
                 index = names.size();
-                names.add(current.getName()); // a material from the file, not in the bundled list
+                // A material from the file, or one with a typed density, is not in the bundled list.
+                U unit = densityUnit(current);
+                names.add(current.getName() + " · " + format(unit.unit().toUnit(current.getDensity())) + " " + unit.name);
             }
             return new Field(spec.prop, label, Kind.CHOICE, "", current.getName(), List.copyOf(names), index);
         }
@@ -406,6 +427,18 @@ public final class ComponentFields {
         return null;
     }
 
+    private static Material materialOf(Object c, Spec density) throws ReflectiveOperationException {
+        return (Material) getter(c, density.prop.substring(0, density.prop.length() - DENSITY.length())).invoke(c);
+    }
+
+    private static U densityUnit(Material material) {
+        return switch (material.getType()) {
+            case SURFACE -> U.SURFACE;
+            case LINE -> U.LINE;
+            default -> U.DENSITY;
+        };
+    }
+
     private static List<Material> materials(Material.Type type) {
         var list = new ArrayList<Material>();
         var database = switch (type) {
@@ -443,7 +476,7 @@ public final class ComponentFields {
 
     /** What a phone user changes most; everything else is behind "advanced settings". */
     private static final java.util.Set<String> BASIC = java.util.Set.of(
-            NAME, MATERIAL, MATERIAL + DENSITY, CALCULATED, OVERRIDDEN, OVERRIDDEN_BY, "OverrideMass",
+            MATERIAL, MATERIAL + DENSITY, CALCULATED, OVERRIDDEN, OVERRIDDEN_BY, "OverrideMass",
             "SubcomponentsOverriddenMass", "ShapeType", "Length", "BaseRadius", "OuterRadius", "ForeRadius", "AftRadius", "Thickness",
             "FinCount", "RootChord", "TipChord", "Height", "Sweep", "ComponentMass", "Diameter", "DeployEvent",
             "DeployDelay", "DeployAltitude", "StripLength", "StripWidth", "CordLength", "OuterDiameter", "TotalHeight",
@@ -451,7 +484,29 @@ public final class ComponentFields {
             "Average", "LaunchAltitude", "LaunchRodLength", "LaunchRodAngle");
 
     /** The basic fields in order, with only the section headers that still have fields below them. */
-    static List<Field> basic(List<Field> fields) {
+    static List<Field> basic(List<Field> fields) { return part(fields, true); }
+
+    /** The other ones, likewise. */
+    static List<Field> advanced(List<Field> fields) { return part(fields, false); }
+
+    /** How much one press of a field's minus or plus button changes {@code value}, in the shown unit. */
+    static double step(String key, String unit, double value) {
+        double size = Math.abs(value);
+        if (key.endsWith("Thickness")) return 0.1;
+        return switch (unit) {
+            case "mm" -> size >= 100 ? 5 : size >= 10 || size == 0 ? 1 : 0.5;
+            case "g" -> size >= 20 ? 1 : 0.5;
+            case "g/cm³" -> size >= 1 ? 0.05 : 0.01;
+            case "g/m" -> 0.1;
+            case "m" -> key.equals("LaunchRodLength") ? 0.1 : 10;
+            case "s", "m/s" -> 0.5;
+            case "mbar" -> 5;
+            case "" -> key.equals("FinCount") || key.equals("LineCount") ? 1 : 0.05;
+            default -> 1; // degrees, percent, g/m²
+        };
+    }
+
+    private static List<Field> part(List<Field> fields, boolean basic) {
         var result = new ArrayList<Field>();
         Field header = null;
         for (Field field : fields) {
@@ -461,7 +516,7 @@ public final class ComponentFields {
             }
             // With a multi-level wind model the average wind has no effect, so its choice must be visible.
             boolean otherWind = field.key().equals("WindModelType") && field.choice() != 0;
-            if (!BASIC.contains(field.key()) && !otherWind) continue;
+            if ((BASIC.contains(field.key()) || otherWind) != basic) continue;
             if (header != null) result.add(header);
             header = null;
             result.add(field);
@@ -514,6 +569,18 @@ public final class ComponentFields {
                 apply(apply, setter(root, key, Material.class), root, list.get(index));
                 return null;
             }
+            if (spec.target == DENSITY_OF) {
+                double number = Double.parseDouble(input.trim().replace(',', '.'));
+                if (!Double.isFinite(number)) return "not a number";
+                Material old = materialOf(root, spec);
+                Unit unit = densityUnit(old).unit();
+                if (number < 0) return range(spec, unit);
+                // As a custom material of the desktop, but the name still says what it is made of.
+                var typed = Material.newMaterial(old.getType(), old.getName(), unit.fromUnit(number), old.getGroup(), true, true);
+                for (Material m : materials(old.getType())) if (m.equals(typed)) typed = m;
+                apply(apply, setter(root, key.substring(0, key.length() - DENSITY.length()), Material.class), root, typed);
+                return null;
+            }
             Object target = target(root, spec);
             Class<?> type = getter(target, key).getReturnType();
             if (key.equals("AxialMethod")) {
@@ -527,7 +594,11 @@ public final class ComponentFields {
             }
             if (type == boolean.class) {
                 // Like the desktop, the typed mass starts at the calculated one (the getter copies it).
-                if (apply && key.equals(OVERRIDDEN)) ((RocketComponent) target).getOverrideMass();
+                if (apply && target instanceof RocketComponent part) {
+                    if (key.equals(OVERRIDDEN)) part.getOverrideMass();
+                    if (key.equals("CGOverridden")) part.getOverrideCGX();
+                    if (key.equals("CDOverridden")) part.getOverrideCD();
+                }
                 apply(apply, setter(target, key, boolean.class), target, Boolean.parseBoolean(input.trim()));
                 return null;
             }

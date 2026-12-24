@@ -436,6 +436,45 @@ final class Ui {
             before.setVisibility(View.GONE);
         }
 
+        private Metric(TextView value, TextView before) {
+            this.value = value;
+            this.before = before;
+            before.setVisibility(View.GONE);
+        }
+
+        /** The main result: a large number in the middle. */
+        static Metric hero(LinearLayout parent, String caption) {
+            var label = text(parent, caption, 14, DIM);
+            var value = text(parent, "", 40, INK);
+            bold(value);
+            var before = text(parent, "", 13, DIM);
+            for (var view : List.of(label, value, before)) {
+                view.setGravity(Gravity.CENTER);
+                view.setPadding(0, 0, 0, 0);
+            }
+            return new Metric(value, before);
+        }
+
+        /** A line of a list: caption on the left, values on the right. */
+        static Metric line(LinearLayout parent, String caption) {
+            var context = parent.getContext();
+            var box = new LinearLayout(context);
+            box.setGravity(Gravity.CENTER_VERTICAL);
+            box.setPadding(0, dp(context, 7), 0, dp(context, 7));
+            parent.addView(box, new LinearLayout.LayoutParams(-1, -2));
+            text(box, caption, 14, DIM).setLayoutParams(new LinearLayout.LayoutParams(0, -2, 1));
+            var right = column(context);
+            box.addView(right, new LinearLayout.LayoutParams(-2, -2));
+            var value = text(right, "", 15, INK);
+            bold(value);
+            var before = text(right, "", 12, DIM);
+            for (var view : List.of(value, before)) {
+                view.setGravity(Gravity.END);
+                view.setPadding(0, 0, 0, 0);
+            }
+            return new Metric(value, before);
+        }
+
         void set(String text, String earlier) {
             value.setText(text);
             before.setText(earlier == null ? "" : earlier);
@@ -462,6 +501,217 @@ final class Ui {
         view.setImageDrawable(drawable);
         view.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         parent.addView(view, new LinearLayout.LayoutParams(dp(parent.getContext(), width), dp(parent.getContext(), height)));
+        return view;
+    }
+
+    // ---- Rows, chips and sheets
+
+    /** A tappable row: icon, title over a line of text, then an optional value and a symbol at the end. */
+    static LinearLayout item(LinearLayout parent, String icon, String title, String more, String value, String end, Runnable action) {
+        var context = parent.getContext();
+        var view = new LinearLayout(context);
+        view.setGravity(Gravity.CENTER_VERTICAL);
+        view.setMinimumHeight(dp(context, 56));
+        view.setPadding(dp(context, 8), dp(context, 5), dp(context, 6), dp(context, 5));
+        view.setBackground(ripple(context, rounded(context, 0, 12), 12));
+        boolean part = icon.startsWith("part_");
+        var image = image(view, icon(context, icon, PRIMARY, part ? 40 : 24, part ? 32 : 24), 42, part ? 32 : 24);
+        image.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        var names = column(context);
+        names.setPadding(dp(context, 12), 0, dp(context, 8), 0);
+        var name = text(names, title, 16, INK);
+        name.setPadding(0, 0, 0, 0);
+        bold(name);
+        if (!more.isEmpty()) text(names, more, 13, DIM).setPadding(0, 0, 0, 0);
+        view.addView(names, new LinearLayout.LayoutParams(0, -2, 1));
+        if (!value.isEmpty()) {
+            var right = text(view, value, 13, DIM);
+            right.setLayoutParams(new LinearLayout.LayoutParams(-2, -2));
+            right.setPadding(0, 0, dp(context, 4), 0);
+        }
+        if (end != null) image(view, icon(context, end, DIM, 20, 20), 20, 20);
+        view.setContentDescription(title + (more.isEmpty() ? "" : ", " + more) + (value.isEmpty() ? "" : ", " + value));
+        view.setOnClickListener(v -> action.run());
+        parent.addView(view, new LinearLayout.LayoutParams(-1, -2));
+        return view;
+    }
+
+    private static Drawable chipBack(Context context, int state) {
+        var on = rounded(context, TONE, 18);
+        var off = rounded(context, 0, 18);
+        off.setStroke(dp(context, 1), LINE);
+        var states = new StateListDrawable();
+        states.addState(new int[]{state}, on);
+        states.addState(new int[0], off);
+        return ripple(context, states, 18);
+    }
+
+    private static void chipStyle(Button view, int state) {
+        var context = view.getContext();
+        view.setTextSize(14);
+        view.setSingleLine();
+        view.setTextColor(new ColorStateList(new int[][]{{state}, {}}, new int[]{ON_TONE, DIM}));
+        view.setMinHeight(dp(context, 40));
+        view.setMinimumHeight(dp(context, 40));
+        view.setPadding(dp(context, 14), 0, dp(context, 14), 0);
+        view.setBackground(chipBack(context, state));
+        var params = new LinearLayout.LayoutParams(-2, dp(context, 40));
+        params.setMarginEnd(dp(context, 6));
+        view.setLayoutParams(params);
+    }
+
+    /** One of several choices; the caller marks the chosen one with {@code setSelected}. */
+    static Button chip(LinearLayout parent, String label, Runnable action) {
+        var view = plainButton(parent.getContext(), label, action);
+        chipStyle(view, android.R.attr.state_selected);
+        parent.addView(view);
+        return view;
+    }
+
+    /** A choice that is on or off by itself. */
+    static android.widget.CheckBox checkChip(LinearLayout parent, String label, boolean checked) {
+        var view = new android.widget.CheckBox(parent.getContext());
+        view.setText(label);
+        view.setButtonDrawable(null);
+        view.setGravity(Gravity.CENTER);
+        bold(view);
+        chipStyle(view, android.R.attr.state_checked);
+        view.setChecked(checked);
+        parent.addView(view);
+        return view;
+    }
+
+    /** A line of chips that scrolls sideways when it is too long. */
+    static LinearLayout chips(LinearLayout parent) {
+        var context = parent.getContext();
+        var scroll = new android.widget.HorizontalScrollView(context);
+        scroll.setHorizontalScrollBarEnabled(false);
+        var box = new LinearLayout(context);
+        box.setPadding(0, dp(context, 4), 0, dp(context, 4));
+        scroll.addView(box);
+        parent.addView(scroll, new LinearLayout.LayoutParams(-1, -2));
+        return box;
+    }
+
+    /** A panel at the lower edge of the screen; tapping above it closes it. */
+    static Dialog sheet(android.app.Activity activity, View content) {
+        var dialog = new Dialog(activity);
+        dialog.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
+        var scroll = new android.widget.ScrollView(activity);
+        scroll.addView(content);
+        dialog.setContentView(scroll);
+        dialog.setCanceledOnTouchOutside(true);
+        var window = dialog.getWindow();
+        var shape = new GradientDrawable();
+        shape.setColor(SURFACE);
+        float r = dp(activity, 22);
+        shape.setCornerRadii(new float[]{r, r, r, r, 0, 0, 0, 0});
+        window.setBackgroundDrawable(shape);
+        window.setGravity(Gravity.BOTTOM);
+        window.setLayout(-1, -2);
+        window.setWindowAnimations(android.R.style.Animation_InputMethod);
+        dialog.show();
+        return dialog;
+    }
+
+    // ---- Settings in one line each: label on the left, control on the right
+
+    interface Step {
+        /** One press (-1 or 1); {@code more} while the button stays down. False when it was not applied. */
+        boolean by(int direction, boolean more);
+    }
+
+    private static LinearLayout setting(LinearLayout parent, String label) {
+        var context = parent.getContext();
+        var box = new LinearLayout(context);
+        box.setGravity(Gravity.CENTER_VERTICAL);
+        box.setMinimumHeight(dp(context, 52));
+        parent.addView(box, new LinearLayout.LayoutParams(-1, -2));
+        var view = text(box, label, 15, INK);
+        view.setHyphenationFrequency(android.text.Layout.HYPHENATION_FREQUENCY_FULL);
+        view.setPadding(0, 0, dp(context, 8), 0);
+        view.setLayoutParams(new LinearLayout.LayoutParams(0, -2, 1));
+        return box;
+    }
+
+    private static EditText field(LinearLayout box, String label, String unit) {
+        var context = box.getContext();
+        var view = new EditText(context);
+        view.setBackground(null);
+        view.setPadding(dp(context, 2), 0, dp(context, 2), 0);
+        view.setTextSize(16);
+        view.setTextColor(enabled(INK));
+        view.setSingleLine();
+        view.setMinHeight(dp(context, 44)); // after setSingleLine, which resets it
+        view.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_DONE);
+        view.setSelectAllOnFocus(true);
+        view.setContentDescription(unit.isEmpty() ? label : label + " (" + unit + ")");
+        box.setBackground(fieldBox(context));
+        box.setAddStatesFromChildren(true); // the box shows the input's focus
+        return view;
+    }
+
+    /** A number between a minus and a plus button; holding a button down repeats it. */
+    static EditText stepper(LinearLayout parent, String label, String unit, Step step) {
+        var context = parent.getContext();
+        var line = setting(parent, label);
+        var box = new LinearLayout(context);
+        box.setGravity(Gravity.CENTER_VERTICAL);
+        var view = field(box, label, unit);
+        view.setGravity(Gravity.CENTER);
+        stepButton(box, "ic_remove", label + " −", -1, step);
+        var middle = column(context);
+        middle.setGravity(Gravity.CENTER);
+        middle.setAddStatesFromChildren(true);
+        middle.addView(view, new LinearLayout.LayoutParams(-1, dp(context, unit.isEmpty() ? 44 : 30)));
+        if (!unit.isEmpty()) {
+            view.setMinHeight(0);
+            view.setMinimumHeight(0);
+            var suffix = text(middle, unit, 11, DIM);
+            suffix.setGravity(Gravity.CENTER);
+            suffix.setPadding(0, 0, 0, dp(context, 3));
+            suffix.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            suffix.setOnClickListener(v -> view.requestFocus());
+        }
+        box.addView(middle, new LinearLayout.LayoutParams(dp(context, 76), -2));
+        stepButton(box, "ic_add", label + " +", 1, step);
+        line.addView(box, new LinearLayout.LayoutParams(-2, dp(context, 48)));
+        return view;
+    }
+
+    private static void stepButton(LinearLayout box, String icon, String description, int direction, Step step) {
+        var view = iconButton(box, icon, description, () -> step.by(direction, false));
+        view.setTooltipText(null); // it would take the long press
+        view.setLayoutParams(new LinearLayout.LayoutParams(dp(box.getContext(), 44), -1));
+        view.setOnLongClickListener(v -> {
+            new Runnable() {
+                boolean started;
+                @Override public void run() {
+                    if (!view.isPressed() || !view.isAttachedToWindow()) return;
+                    started |= step.by(direction, started);
+                    view.postDelayed(this, 90);
+                }
+            }.run();
+            return true;
+        });
+    }
+
+    /** A text setting. */
+    static EditText entry(LinearLayout parent, String label) {
+        var context = parent.getContext();
+        var line = setting(parent, label);
+        var box = new LinearLayout(context);
+        var view = field(box, label, "");
+        box.setPadding(dp(context, 10), 0, dp(context, 10), 0);
+        box.addView(view, new LinearLayout.LayoutParams(-1, -2));
+        line.addView(box, new LinearLayout.LayoutParams(dp(context, 190), -2));
+        return view;
+    }
+
+    static Spinner choice(LinearLayout parent, String label) {
+        var view = spinner(setting(parent, label), null);
+        view.setContentDescription(label);
+        view.setLayoutParams(new LinearLayout.LayoutParams(dp(parent.getContext(), 190), dp(parent.getContext(), 46)));
         return view;
     }
 

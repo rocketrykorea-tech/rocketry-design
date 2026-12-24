@@ -125,10 +125,22 @@ public final class MotorChooser {
         var m = motor(digest);
         if (set == null || m == null) return null;
         Motor.Type type = m.getMotorType();
+        String propellant = m.getPropellantInfo() == null ? "" : m.getPropellantInfo().trim();
         return new Detail(row(set), m.getAverageThrustEstimate(), m.getMaxThrustEstimate(), m.getBurnTimeEstimate(),
-                m.getLaunchMass(), m.getBurnoutMass(), type == null ? "" : type.toString(),
-                m.getPropellantInfo() == null ? "" : m.getPropellantInfo(), List.copyOf(set.getDelays()),
+                m.getLaunchMass(), m.getBurnoutMass(), typeName(type),
+                propellant.equalsIgnoreCase("black powder") ? Lang.tr("Black powder", "흑색 화약") : propellant, List.copyOf(set.getDelays()),
                 m.getTimePoints().clone(), m.getThrustPoints().clone());
+    }
+
+    /** The engine has these names in English only. */
+    private static String typeName(Motor.Type type) {
+        if (type == null) return "";
+        return switch (type) {
+            case SINGLE -> Lang.tr("Single-use", "일회용");
+            case RELOAD -> Lang.tr("Reloadable", "재사용 케이스");
+            case HYBRID -> Lang.tr("Hybrid", "하이브리드");
+            default -> "";
+        };
     }
 
     /** Delay text as on the desktop: seconds, or "P" for a plugged motor. */

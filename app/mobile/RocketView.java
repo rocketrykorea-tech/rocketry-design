@@ -32,7 +32,7 @@ final class RocketView extends View {
     private String selectedId;
     private Projection projection;
     private java.util.function.Consumer<String> onPick;
-    private boolean sheet = true, marks = true, gesture, focus, showCp = true;
+    private boolean upright, sheet = true, marks = true, gesture, focus, showCp = true;
     private float downX, downY, lastX, lastY, zoom = 1, panX, panY;
     /** Sheet area inside the rulers, and the "fit" button shown while zoomed in. */
     private final RectF area = new RectF(), fit = new RectF();
@@ -74,6 +74,9 @@ final class RocketView extends View {
     /** Without the sheet only the rocket is drawn, on a transparent background (tests). */
     void setSheet(boolean sheet) { this.sheet = sheet; }
 
+    /** The side view with the nose at the top, for a tall screen. */
+    void setUpright(boolean upright) { this.upright = upright; }
+
     /** Small drawings leave out the CG and CP, which would cover the rocket. */
     void setMarks(boolean marks) { this.marks = marks; }
 
@@ -90,7 +93,7 @@ final class RocketView extends View {
 
     /** View pixel of a model point (tests); null before the first draw. */
     float[] toPixels(double x, double y) {
-        return projection == null ? null : new float[]{projection.x(x), projection.y(y)};
+        return projection == null ? null : new float[]{projection.x(x, y), projection.y(x, y)};
     }
 
     private void clampPan() {
@@ -154,11 +157,11 @@ final class RocketView extends View {
     /** Exact hit first (desktop rule), then a ring of 10 dp for thin parts such as fins and lugs. */
     private String pick(float px, float py) {
         if (projection == null) return null;
-        String id = data.componentAt(view, projection.modelX(px), projection.modelY(py));
+        String id = data.componentAt(view, projection.modelX(px, py), projection.modelY(px, py));
         for (int i = 0; id == null && i < 8; i++) {
             double a = Math.PI * i / 4;
-            id = data.componentAt(view, projection.modelX(px + dp(10) * (float) Math.cos(a)),
-                    projection.modelY(py + dp(10) * (float) Math.sin(a)));
+            float x = px + dp(10) * (float) Math.cos(a), y = py + dp(10) * (float) Math.sin(a);
+            id = data.componentAt(view, projection.modelX(x, y), projection.modelY(x, y));
         }
         return id;
     }
@@ -198,11 +201,13 @@ final class RocketView extends View {
         float width = area.width() - dp(24), height = area.height() - dp(24);
         if (width <= 0 || height <= 0) return;
         clampPan();
-        double scale = Math.min(width / box.getWidth(), height / box.getHeight()) * zoom;
-        // Centre the subject; y flips so the model's +y is up.
-        double originX = area.centerX() + panX - (box.getMinX() + box.getWidth() / 2) * scale;
-        double originY = area.centerY() + panY + (box.getMinY() + box.getHeight() / 2) * scale;
-        var project = new Projection(originX, originY, scale);
+        boolean up = upright && side;
+        double scale = Math.min(width / (up ? box.getHeight() : box.getWidth()), height / (up ? box.getWidth() : box.getHeight())) * zoom;
+        // Centre the subject; y flips so the model's +y is up (or to the right, with the nose at the top).
+        double middleX = (box.getMinX() + box.getWidth() / 2) * scale, middleY = (box.getMinY() + box.getHeight() / 2) * scale;
+        double originX = area.centerX() + panX - (up ? middleY : middleX);
+        double originY = area.centerY() + panY + (up ? -middleX : middleY);
+        var project = new Projection(originX, originY, scale, up);
         projection = project;
 
         double major = Ui.step(dp(52) / scale * 1000, 1); // mm between numbered ticks, at least 52 dp apart
@@ -258,8 +263,7 @@ final class RocketView extends View {
             if (showCp) drawCaret(canvas, project, s.cpX(), s.cpY(), false);
         }
         canvas.restore();
-        if (!sheet) return;
-        rulers(canvas, project, major);
+        if (sheet) rulers(canvas, project, major);
         if (zoom > 1) drawFit(canvas);
     }
 
@@ -292,11 +296,12 @@ final class RocketView extends View {
     private void grid(Canvas canvas, Projection project, double major) {
         pen.setStrokeWidth(Math.max(1, dp(0.5f)));
         pen.setColor(Ui.alpha(Ui.LINE, Ui.dark ? 0x90 : 0xa0));
-        for (double mm = first(project.modelX(area.left), major); project.x(mm / 1000) <= area.right; mm += major) {
-            canvas.drawLine(project.x(mm / 1000), area.top, project.x(mm / 1000), area.bottom, pen);
+        for (double mm = first(project.across(area.left), major); project.column(mm / 1000) <= area.right; mm += major) {
+            canvas.drawLine(project.column(mm / 1000), area.top, project.column(mm / 1000), area.bottom, pen);
         }
-        for (double mm = first(project.modelY(area.bottom), major); project.y(mm / 1000) >= area.top; mm += major) {
-            canvas.drawLine(area.left, project.y(mm / 1000), area.right, project.y(mm / 1000), pen);
+        double end = Math.max(project.down(area.top), project.down(area.bottom)) * 1000;
+        for (double mm = first(Math.min(project.down(area.top), project.down(area.bottom)), major); mm <= end; mm += major) {
+            canvas.drawLine(area.left, project.line(mm / 1000), area.right, project.line(mm / 1000), pen);
         }
     }
 
@@ -315,9 +320,9 @@ final class RocketView extends View {
         pen.setTextAlign(Paint.Align.LEFT);
         canvas.save();
         canvas.clipRect(area.left, 0, getWidth(), area.top);
-        long start = Math.round(first(project.modelX(area.left), major) / minor) - 5;
-        for (long i = start; project.x(i * minor / 1000) <= area.right; i++) {
-            float x = project.x(i * minor / 1000);
+        long start = Math.round(first(project.across(area.left), major) / minor) - 5;
+        for (long i = start; project.column(i * minor / 1000) <= area.right; i++) {
+            float x = project.column(i * minor / 1000);
             boolean big = Math.floorMod(i, 5) == 0;
             canvas.drawLine(x, area.top - dp(big ? 9 : 4), x, area.top, pen);
             if (big && x >= area.left) {
@@ -329,9 +334,10 @@ final class RocketView extends View {
         canvas.restore();
         canvas.save();
         canvas.clipRect(0, area.top, area.left, getHeight());
-        start = Math.round(first(project.modelY(area.bottom), major) / minor) - 5;
-        for (long i = start; project.y(i * minor / 1000) >= area.top; i++) {
-            float y = project.y(i * minor / 1000);
+        double low = Math.min(project.down(area.top), project.down(area.bottom)), high = Math.max(project.down(area.top), project.down(area.bottom));
+        start = Math.round(first(low, major) / minor) - 5;
+        for (long i = start; i * minor / 1000 <= high; i++) {
+            float y = project.line(i * minor / 1000);
             boolean big = Math.floorMod(i, 5) == 0;
             canvas.drawLine(area.left - dp(big ? 9 : 4), y, area.left, y, pen);
             if (big && y <= area.bottom && y > area.top + dp(12)) canvas.drawText(Ui.tick(i * minor, major), dp(3), y - dp(2), pen);
@@ -372,7 +378,7 @@ final class RocketView extends View {
     /** CG: blue/white quartered disc; CP: red ring with a dot (desktop CGCaret/CPCaret). */
     private void drawCaret(Canvas canvas, Projection project, double x, double y, boolean cg) {
         if (!Double.isFinite(x) || !Double.isFinite(y)) return;
-        float cx = project.x(x), cy = project.y(y), r = dp(7);
+        float cx = project.x(x, y), cy = project.y(x, y), r = dp(7);
         var oval = new RectF(cx - r, cy - r, cx + r, cy + r);
         pen.setStyle(Paint.Style.FILL);
         if (cg) {
@@ -400,6 +406,10 @@ final class RocketView extends View {
         pen.setTextSize(dp(12));
         pen.setTextAlign(Paint.Align.CENTER);
         float base = cg ? cy - r - dp(6) : cy + r + dp(15), half = pen.measureText(label) / 2 + dp(3);
+        if (project.up()) { // beside the marker, where the two labels cannot meet
+            base = cy + dp(4);
+            cx += cg ? -(r + half + dp(4)) : r + half + dp(4);
+        }
         pen.setColor(Ui.alpha(Ui.SHEET, 0xd0));
         canvas.drawRoundRect(cx - half, base - dp(11), cx + half, base + dp(3), dp(4), dp(4), pen);
         pen.setColor(cg ? Ui.CG : Ui.CP);
@@ -408,24 +418,34 @@ final class RocketView extends View {
     }
 
     /** Model metres to view pixels, emitting android.graphics.Path. */
-    private record Projection(double ox, double oy, double scale) {
-        float x(double mx) { return (float) (ox + mx * scale); }
+    private record Projection(double ox, double oy, double scale, boolean up) {
+        float x(double mx, double my) { return column(up ? my : mx); }
 
-        float y(double my) { return (float) (oy - my * scale); }
+        float y(double mx, double my) { return line(up ? mx : my); }
 
-        double modelX(float px) { return (px - ox) / scale; }
+        double modelX(float px, float py) { return up ? down(py) : across(px); }
 
-        double modelY(float py) { return (oy - py) / scale; }
+        double modelY(float px, float py) { return up ? across(px) : down(py); }
+
+        /** Pixel column of a value on the horizontal model axis, and back. */
+        float column(double value) { return (float) (ox + value * scale); }
+
+        double across(float px) { return (px - ox) / scale; }
+
+        /** Pixel row of a value on the vertical model axis (counted down from the nose when upright), and back. */
+        float line(double value) { return (float) (up ? oy + value * scale : oy - value * scale); }
+
+        double down(float py) { return up ? (py - oy) / scale : (oy - py) / scale; }
 
         Path path(Shape shape) {
             var path = new Path();
             shape.emit(new PathSink() {
-                @Override public void moveTo(double px, double py) { path.moveTo(x(px), y(py)); }
+                @Override public void moveTo(double px, double py) { path.moveTo(x(px, py), y(px, py)); }
 
-                @Override public void lineTo(double px, double py) { path.lineTo(x(px), y(py)); }
+                @Override public void lineTo(double px, double py) { path.lineTo(x(px, py), y(px, py)); }
 
                 @Override public void cubicTo(double x1, double y1, double x2, double y2, double x3, double y3) {
-                    path.cubicTo(x(x1), y(y1), x(x2), y(y2), x(x3), y(y3));
+                    path.cubicTo(x(x1, y1), y(x1, y1), x(x2, y2), y(x2, y2), x(x3, y3), y(x3, y3));
                 }
 
                 @Override public void close() { path.close(); }

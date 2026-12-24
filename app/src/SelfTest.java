@@ -156,7 +156,7 @@ public final class SelfTest {
         select(session, info.openrocket.core.rocketcomponent.BodyTube.class);
         var s = session.snapshot();
         double all = s.figure().summary.massWithoutMotorsKg(), own = session.selected().getComponentMass();
-        require(field(s, "MaterialDensity").kind() == ComponentFields.Kind.INFO && field(s, "MaterialDensity").unit().equals("g/cm³")
+        require(field(s, "MaterialDensity").kind() == ComponentFields.Kind.NUMBER && field(s, "MaterialDensity").unit().equals("g/cm³")
                 && Double.parseDouble(field(s, "MaterialDensity").value()) > 0.1, "density " + field(s, "MaterialDensity"));
         require(Math.abs(Double.parseDouble(field(s, "CalculatedMass").value()) - own * 1000) < 0.00501, "calculated mass");
         require(ComponentFields.basic(s.fields()).contains(field(s, "CalculatedMass")) && !session.set("CalculatedMass", "5"), "read-only mass");
@@ -171,6 +171,42 @@ public final class SelfTest {
         require(field(again.snapshot(), "OverrideMass").value().equals("20") && again.set("MassOverridden", "false")
                 && Math.abs(again.snapshot().figure().summary.massWithoutMotorsKg() - all) < 1e-9, "saved mass");
         require(session.undo() && session.undo() && Math.abs(session.snapshot().figure().summary.massWithoutMotorsKg() - all) < 1e-12, "undo mass");
+
+        // A typed density: twice as dense, twice the mass, also after saving; back to the listed material.
+        double density = Double.parseDouble(field(session.snapshot(), "MaterialDensity").value());
+        var listed = field(session.snapshot(), "Material");
+        require(!session.set("MaterialDensity", "-1") && session.set("MaterialDensity", String.valueOf(2 * density))
+                && Math.abs(session.snapshot().figure().summary.massWithoutMotorsKg() - all - own) < 1e-9, "typed density");
+        var dense = field(session.snapshot(), "Material");
+        require(dense.choices().size() == listed.choices().size() + 1 && dense.choice() == listed.choices().size()
+                && dense.value().equals(listed.value()), "material with a typed density " + dense.value());
+        var reread = DesignSession.open(session.export());
+        select(reread, info.openrocket.core.rocketcomponent.BodyTube.class);
+        require(Math.abs(Double.parseDouble(field(reread.snapshot(), "MaterialDensity").value()) - 2 * density) < 1e-9
+                && field(reread.snapshot(), "Material").value().equals(listed.value())
+                && Math.abs(reread.snapshot().figure().summary.massWithoutMotorsKg() - all - own) < 1e-9, "saved density");
+        require(reread.set("Material", String.valueOf(listed.choice()))
+                && Math.abs(reread.snapshot().figure().summary.massWithoutMotorsKg() - all) < 1e-9, "back to the listed material");
+        require(session.set("MaterialDensity", String.valueOf(density))
+                && field(session.snapshot(), "Material").choice() == listed.choice(), "the listed density is the listed material");
+        session.undo();
+        require(session.undo() && Math.abs(session.snapshot().figure().summary.massWithoutMotorsKg() - all) < 1e-12, "undo density");
+
+        // Typed CG and CD: advanced settings; the CG starts at the calculated value.
+        var summary = session.snapshot().figure().summary;
+        require(ComponentFields.basic(session.snapshot().fields()).stream().noneMatch(f -> f.key().equals("CGOverridden") || f.key().equals("CDOverridden")),
+                "CG and CD are advanced settings");
+        require(session.set("CGOverridden", "true") && Math.abs(session.snapshot().figure().summary.cgX() - summary.cgX()) < 1e-9, "typed CG starts as calculated");
+        require(session.set("OverrideCGX", "0") && session.snapshot().figure().summary.cgX() < summary.cgX() - 0.005, "typed CG");
+        require(session.set("CDOverridden", "true") && session.set("OverrideCD", "3"), "typed CD");
+        var slow = OfflineFlight.simulate(session.export(), 42, null);
+        require(slow.apogeeMeters() < BUILT_APOGEE - 20, "a CD of 3 flew " + slow.apogeeMeters());
+        var typed = DesignSession.open(slow.ork());
+        select(typed, info.openrocket.core.rocketcomponent.BodyTube.class);
+        require(field(typed.snapshot(), "OverrideCGX").value().equals("0") && field(typed.snapshot(), "OverrideCD").value().equals("3"), "saved CG and CD");
+        for (int i = 0; i < 4; i++) session.undo();
+        require(Math.abs(session.snapshot().figure().summary.cgX() - summary.cgX()) < 1e-12, "undo CG and CD");
+
         select(session, info.openrocket.core.rocketcomponent.Parachute.class);
         s = session.snapshot();
         require(field(s, "MaterialDensity").unit().equals("g/m²") && field(s, "LineMaterialDensity").unit().equals("g/m"), "other densities");
@@ -353,6 +389,9 @@ public final class SelfTest {
                 "error reported once");
         require(!session.set("Length", "200") && session.fieldError() == null, "unchanged value is not an edit");
         require(session.undo() && Math.abs(session.snapshot().figure().summary.lengthMeters() - 0.2) < 1e-9, "undo length");
+        // A held-down plus button: several changes, one undo step.
+        require(session.set("Length", "160") && session.set("Length", "165", true) && session.set("Length", "170", true)
+                && session.undo() && field(session.snapshot(), "Length").value().equals("155"), "merged changes");
         require(session.set("OuterRadius", "30") && Math.abs(session.snapshot().figure().summary.maxDiameterMeters() - 0.030) < 1e-9, "diameter");
         session.undo();
         double before = session.snapshot().figure().summary.massWithoutMotorsKg();

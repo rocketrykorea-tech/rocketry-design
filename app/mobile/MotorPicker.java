@@ -22,27 +22,30 @@ import java.util.Locale;
 import java.util.function.BiConsumer;
 
 /**
- * Motor chooser dialog, after the desktop ThrustCurveMotorSelectionPanel: filters (manufacturer,
- * impulse class, diameter, "limit to mount", search), the motor list, the chosen motor's data and
- * thrust curve, and its ejection delay. Labels are the desktop's translated texts.
+ * Motor chooser: search, manufacturer and class on top, then the list (filters of the desktop's
+ * ThrustCurveMotorSelectionPanel). The tapped motor opens in its place in the list with its thrust
+ * curve, data and ejection delays; the button that uses it stays at the bottom.
  */
 final class MotorPicker {
     static final int LIMIT = 80;
     private final Activity activity;
     private final double mountDiameter;
-    private final BiConsumer<String, Double> onChoose;
-    final Spinner manufacturer, impulse, diameter, delay;
+    final Spinner manufacturer, diameter;
     final CompoundButton fitMount;
     final EditText search;
-    final TextView count, details;
+    final TextView count;
     final LinearLayout rows;
     final Button use;
-    final PlotView curve;
-    private final LinearLayout data, chosenBox;
+    /** Of the open motor: its curve and delay chips. */
+    PlotView curve;
+    final List<Button> delayChips = new ArrayList<>();
+    private final LinearLayout classChips;
     private final List<String> manufacturers;
+    private String impulseClass;
     private List<MotorChooser.Row> shown = List.of();
     private MotorChooser.Detail chosen;
     private List<Double> delays = List.of();
+    private int delayIndex;
     final Dialog dialog;
     private final ScrollView scroll;
 
@@ -51,42 +54,23 @@ final class MotorPicker {
                 BiConsumer<String, Double> onChoose) {
         this.activity = activity;
         this.mountDiameter = mountDiameter;
-        this.onChoose = onChoose;
         dialog = Ui.fullScreen(activity);
-        var content = Ui.screen(dialog, label("TCMotorSelPan.lbl.Selrocketmotor"), dialog::dismiss);
-        var box = Ui.column(activity);
-        box.setPadding(dp(20), dp(4), dp(20), dp(20));
-        box.setBackgroundColor(Ui.SURFACE);
-        scroll = new ScrollView(activity);
-        scroll.addView(box);
-        content.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
-
-        // The chosen motor (data, thrust curve, delay, use) stays on top; the filters and list follow.
-        details = Ui.text(box, tr("Tap a motor in the list below.", "아래 목록에서 모터를 누르세요."), 15, Ui.DIM);
-        chosenBox = Ui.column(activity);
-        chosenBox.setVisibility(View.GONE);
-        box.addView(chosenBox);
-        curve = new PlotView(activity);
-        chosenBox.addView(curve, new LinearLayout.LayoutParams(-1, dp(170)));
-        data = Ui.column(activity);
-        chosenBox.addView(data);
-        delay = Ui.spinner(chosenBox, label("TCMotorSelPan.lbl.Ejectionchargedelay"));
-        delay.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-            @Override public void onItemSelected(AdapterView<?> p, View v, int i, long id) { title(); }
-            @Override public void onNothingSelected(AdapterView<?> p) {}
-        });
-        use = Ui.button(chosenBox, tr("Use this motor", "이 모터 사용"), null, Ui.FILLED, () -> { });
-        use.setEnabled(false);
-        use.setOnClickListener(v -> {
-            if (chosen == null || delay.getSelectedItemPosition() < 0) return;
-            double seconds = delays.get(delay.getSelectedItemPosition());
-            onChoose.accept(chosen.row().digest(), seconds);
-            dialog.dismiss();
-        });
-        var space = new android.widget.Space(activity);
-        box.addView(space, new LinearLayout.LayoutParams(-1, dp(16)));
-
-        search = Ui.input(box, label("TCMotorSelPan.lbl.Search"), "");
+        var content = Ui.screen(dialog, tr("Choose motor", "모터 선택"), dialog::dismiss);
+        content.setBackgroundColor(Ui.SURFACE);
+        var top = Ui.column(activity);
+        top.setPadding(dp(16), 0, dp(16), dp(4));
+        content.addView(top);
+        var line = Ui.row(top);
+        search = new EditText(activity);
+        search.setHint(tr("Search by name", "모터 이름 검색"));
+        search.setHintTextColor(Ui.DIM);
+        search.setTextColor(Ui.INK);
+        search.setTextSize(16);
+        search.setSingleLine();
+        search.setBackground(Ui.rounded(activity, Ui.FIELD, 12));
+        search.setPadding(dp(14), 0, dp(10), 0);
+        search.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH);
+        line.addView(search, new LinearLayout.LayoutParams(0, dp(48), 1));
         search.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
             @Override public void onTextChanged(CharSequence s, int a, int b, int c) {}
@@ -94,31 +78,54 @@ final class MotorPicker {
         });
         manufacturers = MotorChooser.manufacturers();
         var manufacturerNames = new ArrayList<String>();
-        manufacturerNames.add(tr("All", "전체"));
+        manufacturerNames.add(tr("All makers", "모든 제조사"));
         manufacturerNames.addAll(manufacturers);
-        manufacturer = spinner(box, label("TCurveMotorCol.MANUFACTURER"), manufacturerNames);
-        var pair = Ui.row(box);
-        var classes = new ArrayList<String>();
-        classes.add(tr("All", "전체"));
-        classes.addAll(List.of(MotorChooser.CLASSES));
-        impulse = spinner(pair, label("TCurveMotorCol.TOTAL_IMPULSE"), classes);
-        var diameters = new ArrayList<String>();
-        diameters.add(tr("All", "전체"));
-        for (double d : MotorChooser.DIAMETERS) diameters.add(String.format(Locale.ROOT, "%.0f mm", d * 1000));
-        diameter = spinner(pair, label("TCurveMotorCol.DIAMETER"), diameters);
-        fitMount = Ui.toggle(box, label("TCMotorSelPan.checkbox.limitdiameter")
+        manufacturer = spinner(line, label("TCurveMotorCol.MANUFACTURER"), manufacturerNames);
+        manufacturer.setLayoutParams(new LinearLayout.LayoutParams(dp(150), dp(48)));
+        classChips = Ui.chips(top);
+
+        // Off, larger motors are listed too, and then the diameter can be chosen.
+        fitMount = Ui.toggle(top, label("TCMotorSelPan.checkbox.limitdiameter")
                 + String.format(Locale.ROOT, " (%.1f mm)", mountDiameter * 1000));
+        fitMount.setTextSize(14);
         fitMount.setChecked(true);
         if (room) fitMount.setVisibility(View.GONE); // nothing larger can be built
-        fitMount.setOnCheckedChangeListener((v, checked) -> refresh());
-        count = Ui.text(box, "", 13, Ui.DIM);
+        var diameters = new ArrayList<String>();
+        diameters.add(label("TCurveMotorCol.DIAMETER") + ": " + tr("All", "전체"));
+        for (double d : MotorChooser.DIAMETERS) diameters.add(String.format(Locale.ROOT, "%.0f mm", d * 1000));
+        diameter = spinner(top, label("TCurveMotorCol.DIAMETER"), diameters);
+        diameter.setVisibility(View.GONE);
+        fitMount.setOnCheckedChangeListener((v, checked) -> {
+            diameter.setVisibility(checked ? View.GONE : View.VISIBLE);
+            if (checked) diameter.setSelection(0, false);
+            refresh();
+        });
+        count = Ui.text(top, "", 12, Ui.DIM);
+
+        scroll = new ScrollView(activity);
         rows = Ui.column(activity);
-        box.addView(rows);
+        rows.setPadding(dp(8), 0, dp(8), dp(12));
+        scroll.addView(rows);
+        content.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
+        var bottom = Ui.column(activity);
+        bottom.setPadding(dp(16), dp(8), dp(16), dp(10));
+        content.addView(bottom);
+        use = Ui.button(bottom, tr("Tap a motor in the list.", "목록에서 모터를 누르세요."), null, Ui.FILLED, () -> {
+            if (chosen == null) return;
+            onChoose.accept(chosen.row().digest(), delays.get(delayIndex));
+            dialog.dismiss();
+        });
+        use.setEnabled(false);
 
         refresh();
         // An empty mount starts with the default motor when it fits.
         if (currentDigest != null) choose(currentDigest, currentDelay);
         else if (mountDiameter > 0.0125) choose(Builder.MOTOR, Builder.MOTOR_DELAY);
+        scroll.post(() -> {
+            for (int i = 0; i < rows.getChildCount(); i++) {
+                if (rows.getChildAt(i).isSelected()) scroll.scrollTo(0, Math.max(0, rows.getChildAt(i).getTop() - dp(60)));
+            }
+        });
     }
 
     void show() { dialog.show(); }
@@ -133,11 +140,16 @@ final class MotorPicker {
     }
 
     private Spinner spinner(LinearLayout box, String title, List<String> items) {
-        var spinner = Ui.spinner(box, title);
+        var spinner = Ui.spinner(box, null);
+        spinner.setContentDescription(title);
         spinner.setAdapter(Ui.choices(activity, items));
         spinner.setSelection(0, false);
         spinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-            @Override public void onItemSelected(AdapterView<?> p, View v, int i, long id) { refresh(); }
+            private int last;
+            @Override public void onItemSelected(AdapterView<?> p, View v, int i, long id) {
+                if (i != last) refresh();
+                last = i;
+            }
             @Override public void onNothingSelected(AdapterView<?> p) {}
         });
         return spinner;
@@ -147,34 +159,61 @@ final class MotorPicker {
 
     MotorChooser.Detail chosen() { return chosen; }
 
-    /** Re-runs the filter (desktop MotorRowFilter) and lists up to {@link #LIMIT} motors. */
+    /** The filters (desktop MotorRowFilter) with one impulse class, or with all. */
+    private List<MotorChooser.Row> list(String impulse) {
+        int m = manufacturer.getSelectedItemPosition();
+        return MotorChooser.list(new MotorChooser.Filter(m <= 0 ? null : manufacturers.get(m - 1), impulse,
+                diameter.getSelectedItemPosition() - 1, fitMount.isChecked() ? mountDiameter : null, search.getText().toString()));
+    }
+
+    /** Runs the filters again: only classes that have a motor are offered; at most {@link #LIMIT} rows. */
     void refresh() {
-        int m = manufacturer.getSelectedItemPosition(), c = impulse.getSelectedItemPosition(), d = diameter.getSelectedItemPosition();
-        shown = MotorChooser.list(new MotorChooser.Filter(m <= 0 ? null : manufacturers.get(m - 1),
-                c <= 0 ? null : MotorChooser.CLASSES[c - 1], d - 1, fitMount.isChecked() ? mountDiameter : null,
-                search.getText().toString()));
+        var all = list(null);
+        var classes = new java.util.TreeSet<String>();
+        for (var row : all) classes.add(row.impulseClass());
+        if (impulseClass != null && !classes.contains(impulseClass)) impulseClass = null;
+        shown = impulseClass == null ? all : all.stream().filter(r -> r.impulseClass().equals(impulseClass)).toList();
+        classChips.removeAllViews();
+        Ui.chip(classChips, tr("All", "전체"), () -> only(null)).setSelected(impulseClass == null);
+        for (String c : classes) Ui.chip(classChips, c, () -> only(c)).setSelected(c.equals(impulseClass));
         count.setText(label("TCMotorSelPan.lbl.nrOfMotors") + " " + shown.size()
                 + (shown.size() > LIMIT ? "  ·  " + String.format(Locale.ROOT,
                 tr("First %d shown, narrow the filters", "처음 %d개만 표시, 필터를 좁히세요"), LIMIT) : ""));
+        fill();
+    }
+
+    void only(String impulse) {
+        impulseClass = impulse;
+        refresh();
+        scroll.scrollTo(0, 0);
+    }
+
+    private void fill() {
         rows.removeAllViews();
+        curve = null;
+        delayChips.clear();
+        // The mount's present motor may stand further down in a long list.
+        int at = -1;
+        for (int i = LIMIT; chosen != null && i < shown.size(); i++) if (shown.get(i).digest().equals(chosen.row().digest())) at = i;
+        if (at >= 0) addRow(shown.get(at));
         for (int i = 0; i < Math.min(LIMIT, shown.size()); i++) addRow(shown.get(i));
     }
 
-    /** The chosen motor as printed on it, with the chosen delay. */
-    private void title() {
-        int at = delay.getSelectedItemPosition();
-        if (chosen == null || at < 0 || at >= delays.size()) return;
-        details.setText(chosen.row().manufacturer() + " "
-                + rocketry.figure.RocketFigureData.motorName(MotorChooser.motor(chosen.row().digest()), delays.get(at)));
+    /** As printed on the motor, with the chosen delay. */
+    private String name() {
+        return chosen.row().manufacturer() + " "
+                + rocketry.figure.RocketFigureData.motorName(MotorChooser.motor(chosen.row().digest()), delays.get(delayIndex));
     }
 
     /** Impulse class in a badge, then the name over its size and total impulse. */
     private void addRow(MotorChooser.Row row) {
         boolean selected = chosen != null && chosen.row().digest().equals(row.digest());
+        var holder = Ui.column(activity);
+        holder.setBackground(Ui.ripple(activity, Ui.rounded(activity, selected ? Ui.TONE : 0, 14), 14));
+        holder.setPadding(dp(8), dp(8), dp(8), dp(8));
         var view = new LinearLayout(activity);
         view.setGravity(Gravity.CENTER_VERTICAL);
-        view.setPadding(dp(8), dp(8), dp(8), dp(8));
-        view.setBackground(Ui.ripple(activity, Ui.rounded(activity, selected ? Ui.TONE : 0, 14), 14));
+        holder.addView(view);
         var badge = new TextView(activity);
         badge.setText(row.impulseClass());
         badge.setTextSize(16);
@@ -187,51 +226,88 @@ final class MotorPicker {
         names.setPadding(dp(12), 0, 0, 0);
         boolean standard = row.digest().equals(Builder.MOTOR);
         Ui.bold(Ui.text(names, standard ? "Estes A3-4T" : row.manufacturer() + " " + row.designation(), 15, selected ? Ui.ON_TONE : Ui.INK));
-        if (standard) Ui.bold(Ui.text(names, tr("Default motor", "기본 모터"), 13, Ui.ORANGE));
         Ui.text(names, String.format(Locale.ROOT, "%.0f × %.0f mm  ·  %.1f N·s", row.diameter() * 1000,
                 row.length() * 1000, row.totalImpulse()), 13, selected ? Ui.ON_TONE : Ui.DIM);
         view.addView(names, new LinearLayout.LayoutParams(0, -2, 1));
-        view.setSelected(selected);
-        view.setOnClickListener(v -> choose(row.digest(), Double.NaN));
-        rows.addView(view, new LinearLayout.LayoutParams(-1, -2));
+        if (standard) {
+            var mark = Ui.text(view, tr("Default motor", "기본 모터"), 13, Ui.ORANGE);
+            mark.setLayoutParams(new LinearLayout.LayoutParams(-2, -2));
+            Ui.bold(mark);
+        }
+        holder.setSelected(selected);
+        if (selected) open(holder); else holder.setOnClickListener(v -> choose(row.digest(), Double.NaN));
+        rows.addView(holder, new LinearLayout.LayoutParams(-1, -2));
     }
 
-    /** Shows the motor's data (desktop MotorInformationPanel), thrust curve and delays. */
-    void choose(String digest, double preferredDelay) {
-        chosen = MotorChooser.detail(digest);
-        if (chosen == null) return;
-        var r = chosen.row();
-        details.setTextSize(20);
-        details.setTextColor(Ui.INK);
-        Ui.bold(details);
-        chosenBox.setVisibility(View.VISIBLE);
+    /** The chosen motor's thrust curve, data (desktop MotorInformationPanel) and delays. */
+    private void open(LinearLayout holder) {
+        curve = new PlotView(activity);
+        curve.setBackground(Ui.rounded(activity, Ui.SURFACE, 12));
+        var params = new LinearLayout.LayoutParams(-1, dp(150));
+        params.topMargin = dp(8);
+        holder.addView(curve, params);
         curve.set(chosen.time(), new double[0], List.of(new PlotView.Line(tr("Thrust", "추력"), "N", chosen.thrust(), new double[0], 3)), List.of());
-        data.removeAllViews();
-        fact("TCMotorSelPan.lbl.Totalimpulse", "%.2f N·s (" + r.impulseClass() + ")", r.totalImpulse());
-        fact("TCMotorSelPan.lbl.Avgthrust", "%.2f N", chosen.averageThrust());
-        fact("TCMotorSelPan.lbl.Maxthrust", "%.2f N", chosen.maxThrust());
-        fact("TCMotorSelPan.lbl.Burntime", "%.2f s", chosen.burnTime());
-        fact("TCMotorSelPan.lbl.Launchmass", "%.1f g", chosen.launchMass() * 1000);
-        fact("TCMotorSelPan.lbl.Emptymass", "%.1f g", chosen.burnoutMass() * 1000);
-        Ui.pair(data, label("TCMotorSelPan.lbl.Motortype"), chosen.type());
-        if (!chosen.propellant().isEmpty()) Ui.pair(data, label("TCMotorSelPan.lbl.Propinfo"), chosen.propellant());
+        var facts = Ui.row(holder);
+        facts.setPadding(0, dp(8), 0, 0);
+        fact(facts, "TCMotorSelPan.lbl.Avgthrust", "%.1f N", chosen.averageThrust());
+        fact(facts, "TCMotorSelPan.lbl.Maxthrust", "%.1f N", chosen.maxThrust());
+        fact(facts, "TCMotorSelPan.lbl.Burntime", "%.2f s", chosen.burnTime());
+        var more = new ArrayList<String>();
+        more.add(label("TCMotorSelPan.lbl.Launchmass") + String.format(Locale.ROOT, " %.1f g", chosen.launchMass() * 1000));
+        more.add(label("TCMotorSelPan.lbl.Emptymass") + String.format(Locale.ROOT, " %.1f g", chosen.burnoutMass() * 1000));
+        if (!chosen.type().isEmpty()) more.add(chosen.type());
+        if (!chosen.propellant().isEmpty()) more.add(chosen.propellant());
+        Ui.text(holder, String.join("  ·  ", more), 13, Ui.ON_TONE);
+        Ui.text(holder, label("TCMotorSelPan.lbl.Ejectionchargedelay"), 13, Ui.ON_TONE).setPadding(0, dp(6), 0, 0);
+        var chips = Ui.chips(holder);
+        for (int i = 0; i < delays.size(); i++) {
+            int index = i;
+            var chip = Ui.chip(chips, MotorChooser.delay(delays.get(i)) + (Double.isFinite(delays.get(i)) ? " s" : ""), () -> {
+                delayIndex = index;
+                title();
+            });
+            var back = Ui.rounded(activity, Ui.SURFACE, 18);
+            var on = Ui.rounded(activity, Ui.PRIMARY, 18);
+            var states = new android.graphics.drawable.StateListDrawable();
+            states.addState(new int[]{android.R.attr.state_selected}, on);
+            states.addState(new int[0], back);
+            chip.setBackground(Ui.ripple(activity, states, 18));
+            chip.setTextColor(new android.content.res.ColorStateList(new int[][]{{android.R.attr.state_selected}, {}}, new int[]{Ui.ON_PRIMARY, Ui.INK}));
+            delayChips.add(chip);
+        }
+        title();
+    }
+
+    private void fact(LinearLayout box, String key, String format, double value) {
+        var column = Ui.column(activity);
+        box.addView(column, new LinearLayout.LayoutParams(0, -2, 1));
+        Ui.text(column, label(key), 12, Ui.ON_TONE).setPadding(0, 0, 0, 0);
+        var number = Ui.text(column, String.format(Locale.ROOT, format, value), 16, Ui.INK);
+        number.setPadding(0, 0, 0, 0);
+        Ui.bold(number);
+    }
+
+    private void title() {
+        for (int i = 0; i < delayChips.size(); i++) delayChips.get(i).setSelected(i == delayIndex);
+        use.setText(String.format(Locale.ROOT, tr("Use %s", "%s 사용"), name()));
+    }
+
+    /** Opens a motor in the list; the rows above it stay where they are. */
+    void choose(String digest, double preferredDelay) {
+        var next = MotorChooser.detail(digest);
+        if (next == null) return;
+        chosen = next;
         delays = new ArrayList<>(chosen.delays());
         if (delays.isEmpty()) delays.add(info.openrocket.core.motor.Motor.PLUGGED_DELAY);
-        int pick = 0;
-        var names = new ArrayList<String>();
-        for (int i = 0; i < delays.size(); i++) {
-            names.add(MotorChooser.delay(delays.get(i)) + (Double.isFinite(delays.get(i)) ? " s" : ""));
-            if (delays.get(i).equals(preferredDelay)) pick = i;
-        }
-        delay.setAdapter(Ui.choices(activity, names));
-        delay.setSelection(pick, false);
-        title();
+        delayIndex = Math.max(0, delays.indexOf(preferredDelay));
         use.setEnabled(true);
-        refresh();
-        scroll.post(() -> scroll.smoothScrollTo(0, 0));
-    }
-
-    private void fact(String key, String format, double value) {
-        Ui.pair(data, label(key), String.format(Locale.ROOT, format, value));
+        fill();
+        title();
+        scroll.post(() -> { // the row before the opened one may have closed above it
+            for (int i = 0; i < rows.getChildCount(); i++) {
+                var row = rows.getChildAt(i);
+                if (row.isSelected() && row.getTop() < scroll.getScrollY()) scroll.smoothScrollTo(0, row.getTop());
+            }
+        });
     }
 }

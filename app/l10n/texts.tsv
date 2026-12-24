@@ -1,6 +1,5 @@
 text	ja	zh_CN	es	fr	de	pt	it	ru	ko
 %.1f %% of length  ·  at Mach %.2f	全長の%.1f %%  ·  マッハ%.2f時	长度的 %.1f %%  ·  马赫数 %.2f	%.1f %% de la longitud  ·  a Mach %.2f	%.1f %% de la longueur  ·  à Mach %.2f	%.1f %% der Länge  ·  bei Mach %.2f	%.1f %% do comprimento  ·  a Mach %.2f	%.1f %% della lunghezza  ·  a Mach %.2f	%.1f %% длины  ·  при числе Маха %.2f	
-Add	追加	添加	Añadir	Ajouter	Hinzufügen	Adicionar	Aggiungi	Добавить	
 Advanced settings	詳細設定	高级设置	Ajustes avanzados	Réglages avancés	Erweiterte Einstellungen	Configurações avançadas	Impostazioni avanzate	Расширенные настройки	
 All	すべて	全部	Todos	Tous	Alle	Todos	Tutti	Все	
 Allowed range:	入力範囲:	允许范围:	Intervalo permitido:	Plage autorisée :	Zulässiger Bereich:	Intervalo permitido:	Intervallo consentito:	Допустимый диапазон:	
@@ -17,7 +16,6 @@ Choose motor	モーターを選択	选择发动机	Elegir motor	Choisir un moteu
 Components	ロケットの構成	火箭组成	Componentes	Composants	Bauteile	Componentes	Componenti	Состав ракеты	
 Could not complete.	完了できませんでした。	未能完成。	No se pudo completar.	Opération impossible.	Vorgang fehlgeschlagen.	Não foi possível concluir.	Operazione non riuscita.	Не удалось выполнить.	
 Delay	遅延	延时	Retardo	Retard	Verzögerung	Atraso	Ritardo	Задержка	
-Delete	削除	删除	Eliminar	Supprimer	Löschen	Excluir	Elimina	Удалить	
 Design	設計	设计	Diseño	Modèle	Entwurf	Projeto	Progetto	Проект	
 Discard	破棄	放弃	Descartar	Abandonner	Verwerfen	Descartar	Scarta	Не сохранять	
 Discard unsaved changes?	保存していない変更を破棄しますか？	放弃未保存的更改？	¿Descartar los cambios sin guardar?	Abandonner les modifications non enregistrées ?	Nicht gespeicherte Änderungen verwerfen?	Descartar as alterações não salvas?	Scartare le modifiche non salvate?	Отменить несохранённые изменения?	
@@ -38,28 +36,20 @@ Mass with motor	質量（モーター込み）	质量（含发动机）	Masa con
 Max diameter	最大直径	最大直径	Diámetro máx.	Diamètre max.	Max. Durchmesser	Diâmetro máx.	Diametro max.	Макс. диаметр	
 Motor	モーター	发动机	Motor	Moteur	Motor	Motor	Motore	Двигатель	
 My rocket	マイロケット	我的火箭	Mi cohete	Ma fusée	Meine Rakete	Meu foguete	Il mio razzo	Моя ракета	
-New	新規	新建	Nuevo	Nouveau	Neu	Novo	Nuovo	Новый	
 None	なし	无	Ninguno	Aucun	Keiner	Nenhum	Nessuno	Нет	
-Not a motor mount yet: choosing a motor makes it one.	まだモーターマウントではありません。モーターを選ぶとマウントになります。	尚未设为发动机座，选择发动机后将自动设置。	Aún no es un soporte de motor; lo será al elegir un motor.	Pas encore un support moteur : il le devient en choisissant un moteur.	Noch keine Motorhalterung; durch die Wahl eines Motors wird sie eine.	Ainda não é um suporte de motor; será ao escolher um motor.	Non è ancora un supporto motore: lo diventa scegliendo un motore.	Пока не крепление двигателя: станет им после выбора двигателя.	
 Not applied:	適用されませんでした:	未应用:	No aplicado:	Non appliqué :	Nicht übernommen:	Não aplicado:	Non applicato:	Не применено:	
 ORK saved.	ORKを保存しました。	已保存 ORK 文件。	ORK guardado.	Fichier ORK enregistré.	ORK-Datei gespeichert.	ORK salvo.	ORK salvato.	ORK сохранён.	
 Only single-stage flights are supported:	対応しているのは単段の飛行のみです:	仅支持单级飞行:	Solo se admiten vuelos de una etapa:	Seuls les vols à un étage sont pris en charge :	Nur einstufige Flüge werden unterstützt:	Apenas voos de um estágio são suportados:	Sono supportati solo voli monostadio:	Поддерживаются только одноступенчатые полёты:	
-Open	開く	打开	Abrir	Ouvrir	Öffnen	Abrir	Apri	Открыть	
-Open ORK	ORKを開く	打开 ORK	Abrir ORK	Ouvrir un ORK	ORK öffnen	Abrir ORK	Apri ORK	Открыть ORK	
-Parts	部品	部件	Piezas	Pièces	Teile	Peças	Parti	Детали	
 Peak speed	最高速度	最高速度	Velocidad máxima	Vitesse maximale	Höchstgeschwindigkeit	Velocidade máxima	Velocità massima	Макс. скорость	
 Preparing ORK…	ORKを準備中…	正在准备 ORK…	Preparando ORK…	Préparation du fichier ORK…	ORK wird vorbereitet…	Preparando ORK…	Preparazione ORK…	Подготовка ORK…	
 Redo	やり直す	重做	Rehacer	Rétablir	Vor	Refazer	Ripeti	Вернуть	
 Remove	取り外す	移除	Quitar	Retirer	Entfernen	Remover	Rimuovi	Убрать	
-Save	保存	保存	Guardar	Enreg.	Sichern	Salvar	Salva	Сохран.	
 Save ORK	ORKを保存	保存 ORK	Guardar ORK	Enregistrer en ORK	ORK speichern	Salvar ORK	Salva ORK	Сохранить ORK	
 Saving ORK…	ORKを保存中…	正在保存 ORK…	Guardando ORK…	Enregistrement du fichier ORK…	ORK wird gespeichert…	Salvando ORK…	Salvataggio ORK…	Сохранение ORK…	
 Side	側面図	侧视图	Lateral	Profil	Seite	Lateral	Lato	Сбоку	
 Simulation aborted:	シミュレーションが中断されました:	模拟已中止:	Simulación interrumpida:	Simulation interrompue :	Simulation abgebrochen:	Simulação interrompida:	Simulazione interrotta:	Расчёт прерван:	
 Simulation extensions are not supported.	シミュレーション拡張機能には対応していません。	不支持模拟扩展。	No se admiten extensiones de simulación.	Les extensions de simulation ne sont pas prises en charge.	Simulationserweiterungen werden nicht unterstützt.	Extensões de simulação não são suportadas.	Le estensioni di simulazione non sono supportate.	Расширения моделирования не поддерживаются.	
 Stability	安定性	稳定性	Estabilidad	Stabilité	Stabilität	Estabilidade	Stabilità	Устойчивость	
-Stability margin	安定余裕	稳定裕量	Margen de estabilidad	Marge de stabilité	Stabilitätsreserve	Margem de estabilidade	Margine di stabilità	Запас устойчивости	
-Tap a motor in the list below.	下の一覧からモーターを選んでください。	请在下方列表中点选发动机。	Toca un motor de la lista.	Touchez un moteur dans la liste ci-dessous.	Tippen Sie unten auf einen Motor.	Toque em um motor na lista abaixo.	Tocca un motore nell’elenco qui sotto.	Выберите двигатель из списка ниже.	
 The ORK file is larger than 8 MB.	ORKファイルが8 MBを超えています。	ORK 文件大于 8 MB。	El archivo ORK supera los 8 MB.	Le fichier ORK dépasse 8 Mo.	Die ORK-Datei ist größer als 8 MB.	O arquivo ORK tem mais de 8 MB.	Il file ORK supera gli 8 MB.	Файл ORK больше 8 МБ.	
 The app restarts to change the language. Your design is kept; results and undo steps are cleared.	言語を変更するとアプリが再起動します。設計は保持されますが、計算結果と元に戻す履歴は消去されます。	更改语言会重新启动应用。设计会保留，计算结果和撤销记录将被清除。	La aplicación se reinicia para cambiar el idioma. El diseño se conserva; se borran los resultados y el historial de cambios.	L’application redémarre pour changer de langue. Le modèle est conservé ; les résultats et l’historique d’annulation sont effacés.	Zum Ändern der Sprache startet die App neu. Der Entwurf bleibt erhalten; Ergebnisse und Rückgängig-Schritte werden gelöscht.	O aplicativo reinicia para mudar o idioma. O projeto é mantido; os resultados e o histórico de desfazer são apagados.	L’app si riavvia per cambiare lingua. Il progetto viene conservato; risultati e cronologia delle modifiche vengono cancellati.	Для смены языка приложение перезапустится. Проект сохранится, результаты и история отмен будут удалены.	
 The current design has changes that are not saved to an ORK file.	現在の設計には、ORKファイルに保存していない変更があります。	当前设计有未保存到 ORK 文件的更改。	El diseño actual tiene cambios sin guardar en un archivo ORK.	Le modèle actuel contient des modifications non enregistrées dans un fichier ORK.	Der aktuelle Entwurf enthält Änderungen, die nicht als ORK-Datei gespeichert sind.	O projeto atual tem alterações não salvas em um arquivo ORK.	Il progetto attuale ha modifiche non salvate in un file ORK.	В проекте есть изменения, не сохранённые в файл ORK.	
@@ -67,7 +57,6 @@ The simulation ended before landing.	着地する前にシミュレーション�
 There is nothing to save.	保存する内容がありません。	没有可保存的内容。	No hay nada que guardar.	Il n’y a rien à enregistrer.	Es gibt nichts zu speichern.	Não há nada para salvar.	Non c’è nulla da salvare.	Нечего сохранять.	
 Undo	元に戻す	撤销	Deshacer	Annuler	Zurück	Desfazer	Annulla	Отменить	
 Up	上へ	上移	Subir	Monter	Hoch	Subir	Su	Вверх	
-Use this motor	このモーターを使う	使用此发动机	Usar este motor	Utiliser ce moteur	Diesen Motor verwenden	Usar este motor	Usa questo motore	Использовать этот двигатель	
 ROCKETRY	ROCKETRY	ROCKETRY	ROCKETRY	ROCKETRY	ROCKETRY	ROCKETRY	ROCKETRY	ROCKETRY	
 Discover ROCKETRY	ROCKETRYについて	了解 ROCKETRY	Descubre ROCKETRY	Découvrir ROCKETRY	ROCKETRY entdecken	Conheça a ROCKETRY	Scopri ROCKETRY	Познакомьтесь с ROCKETRY	
 Kits and launch equipment	キットと発射装置	套件与发射设备	Kits y equipos de lanzamiento	Kits et matériel de tir	Bausätze und Startausrüstung	Kits e equipamentos de lançamento	Kit e attrezzature di lancio	Наборы и пусковое оборудование	
@@ -234,21 +223,13 @@ Warning.ZERO_AREA_FIN	面積が0のフィンは空力計算に影響しません
 Warning.ZERO_VOLUME_BODY	体積が0の部品は正確に計算できない場合があります	零体积箭体可能无法准确模拟	Los cuerpos sin volumen podrían no simularse con precisión	Les corps de volume nul peuvent être mal simulés	Körper ohne Volumen werden eventuell ungenau simuliert	Corpos com volume zero podem não ser simulados com precisão	I corpi con volume zero potrebbero non essere simulati con precisione		
 Add a body tube first.	先にボディチューブを追加してください。	请先添加箭体。	Primero añade un cuerpo.	Ajoutez d’abord un tube.	Zuerst ein Körperrohr hinzufügen.	Primeiro adicione um tubo do corpo.	Aggiungi prima un corpo.	Сначала добавьте корпусную трубу.	
 Add a part	部品を追加	添加部件	Añadir una pieza	Ajouter une pièce	Bauteil hinzufügen	Adicionar uma peça	Aggiungi una parte	Добавить деталь	
-Add here	中に追加	在此添加	Añadir aquí	Ajouter ici	Hier neu	Adic. aqui	Aggiungi qui	Вставить	
 Added:	追加しました:	已添加:	Añadido:	Ajouté :	Hinzugefügt:	Adicionado:	Aggiunto:	Добавлено:	
 Back to the previous screen	前の画面に戻る	返回上一屏幕	Volver a la pantalla anterior	Retour à l’écran précédent	Zurück zum vorherigen Bildschirm	Voltar à tela anterior	Torna alla schermata precedente	Назад к предыдущему экрану	
 Best delay	最適な遅延時間	最佳延时	Retardo ideal	Retard idéal	Beste Verzögerung	Atraso ideal	Ritardo ideale	Лучшая задержка	
 Body tube	ボディチューブ	箭体	Cuerpo	Tube du corps	Körperrohr	Tubo do corpo	Corpo	Корпусная труба	
-Build your rocket	ロケットを組み立てる	组装火箭	Construye tu cohete	Construisez votre fusée	Rakete bauen	Monte seu foguete	Costruisci il razzo	Соберите ракету	
 Calculating…	計算中…	计算中…	Calculando…	Calcul en cours…	Wird berechnet…	Calculando…	Calcolo…	Расчёт…	
-Change	変更	更换	Cambiar	Changer	Ändern	Alterar	Cambia	Сменить	
-Change launch conditions (optional)	発射条件を変更（任意）	更改发射条件（可选）	Cambiar condiciones de lanzamiento (opcional)	Modifier les conditions de tir (facultatif)	Startbedingungen ändern (optional)	Alterar condições de lançamento (opcional)	Modifica le condizioni di lancio (facoltativo)	Изменить условия пуска (необязательно)	
 Choose the fins	フィンの形を選択	选择稳定翼	Elige las aletas	Choisir les ailerons	Leitwerk wählen	Escolha as aletas	Scegli le pinne	Выберите оперение	
 Choose the recovery device	回収装置を選択	选择回收装置	Elige el sistema de recuperación	Choisir le dispositif de récupération	Bergungssystem wählen	Escolha o dispositivo de recuperação	Scegli il dispositivo di recupero	Выберите систему спасения	
-Choose what to plot. Everything you tick is shown together.	表示するデータを選んでください。選んだデータはまとめて表示されます。	选择要绘制的数据，勾选的项目会一起显示。	Elige qué mostrar. Todo lo que marques aparece a la vez.	Choisissez les données. Tout ce qui est coché s’affiche ensemble.	Daten auswählen. Alles Angekreuzte wird zusammen angezeigt.	Escolha o que mostrar. Tudo o que marcar aparece junto.	Scegli cosa mostrare. Le voci selezionate appaiono insieme.	Выберите данные. Всё отмеченное показывается вместе.	
-done	完了	已完成	hecho	terminé	fertig	concluído	fatto	готово	
-Each part goes where it belongs. Change its size on the Parts tab.	部品は適切な位置に入ります。寸法は「部品」タブで変更できます。	部件会自动放到合适的位置，可在“部件”页更改尺寸。	Cada pieza se coloca en su sitio. Cambia su tamaño en la pestaña Piezas.	Chaque pièce se place au bon endroit. Modifiez sa taille dans l’onglet Pièces.	Jedes Teil kommt an seinen Platz. Die Größe ändern Sie unter „Teile“.	Cada peça vai para o lugar certo. Altere o tamanho na guia Peças.	Ogni parte va al suo posto. Cambia le misure nella scheda Parti.	Каждая деталь встаёт на своё место. Размеры меняются на вкладке «Детали».	
-Edit details	詳細設定	详细设置	Editar detalles	Modifier	Bearbeiten	Editar detalhes	Modifica dettagli	Настроить	
 Example opened. Change anything you like.	サンプルを開きました。自由に変更できます。	已打开示例，可随意修改。	Ejemplo abierto. Cambia lo que quieras.	Exemple ouvert. Modifiez ce que vous voulez.	Beispiel geöffnet. Ändern Sie, was Sie möchten.	Exemplo aberto. Altere o que quiser.	Esempio aperto. Modifica ciò che vuoi.	Пример открыт. Меняйте что угодно.	
 Example rockets	サンプルロケット	示例火箭	Cohetes de ejemplo	Exemples de fusées	Beispielraketen	Foguetes de exemplo	Razzi di esempio	Примеры ракет	
 File opened.	ファイルを開きました。	已打开文件。	Archivo abierto.	Fichier ouvert.	Datei geöffnet.	Arquivo aberto.	File aperto.	Файл открыт.	
@@ -269,11 +250,9 @@ Parts list	部品リスト	部件列表	Lista de piezas	Liste des pièces	Teilel
 Pinch to zoom, drag to move, tap to read values.	2本指で拡大、ドラッグで移動、タップで値を表示します。	双指缩放，拖动平移，点按读取数值。	Pellizca para ampliar, arrastra para mover y toca para ver valores.	Pincez pour zoomer, glissez pour déplacer, touchez pour lire les valeurs.	Mit zwei Fingern zoomen, ziehen zum Verschieben, tippen für Werte.	Use dois dedos para ampliar, arraste para mover e toque para ver valores.	Pizzica per ingrandire, trascina per spostare, tocca per leggere i valori.	Разведите пальцы для увеличения, перетащите для сдвига, коснитесь для значений.	
 Plot	グラフ	图表	Gráfico	Graphique	Diagramm	Gráfico	Grafico	График	
 Previous part	前の部品	上一个部件	Pieza anterior	Pièce précédente	Vorheriges Teil	Peça anterior	Parte precedente	Предыдущая деталь	
-Ready: go to Launch	完成！発射タブへ	组装完成，前往发射	Listo: ir a Lanzar	Prêt : aller au tir	Fertig: weiter zum Start	Pronto: ir para Lançar	Pronto: vai al lancio	Готово: к пуску	
 Recovery	回収装置	回收装置	Recuperación	Récupération	Bergung	Recuperação	Recupero	Система спасения	
 Run simulation	シミュレーションを実行	运行模拟	Ejecutar simulación	Lancer la simulation	Simulation starten	Executar simulação	Avvia simulazione	Запустить расчёт	
 Running the simulation…	シミュレーションを実行中…	正在运行模拟…	Ejecutando la simulación…	Simulation en cours…	Simulation läuft…	Executando a simulação…	Simulazione in corso…	Выполняется расчёт…	
-See example rockets	サンプルロケットを見る	查看示例火箭	Ver cohetes de ejemplo	Voir des exemples de fusées	Beispielraketen ansehen	Ver foguetes de exemplo	Vedi razzi di esempio	Посмотреть примеры ракет	
 Show all	全体を表示	显示全部	Ver todo	Tout afficher	Alles zeigen	Mostrar tudo	Mostra tutto	Показать всё	
 Shown once there are fins and a motor.	フィンとモーターを追加すると表示されます。	添加稳定翼和发动机后显示。	Se muestra cuando hay aletas y motor.	Affiché dès qu’il y a des ailerons et un moteur.	Wird mit Leitwerk und Motor angezeigt.	Aparece quando houver aletas e motor.	Appare con pinne e motore.	Появится, когда будут оперение и двигатель.	
 Simulation finished.	シミュレーションが完了しました。	模拟已完成。	Simulación terminada.	Simulation terminée.	Simulation abgeschlossen.	Simulação concluída.	Simulazione completata.	Расчёт завершён.	
@@ -281,7 +260,6 @@ Speed leaving the rod	ロッド離脱速度	离开发射杆速度	Velocidad al s
 Start with the nose cone and add a body tube.	ノーズコーンから始めて、ボディチューブを追加してください。	从头锥开始，添加箭体。	Empieza con la ojiva y añade un cuerpo.	Commencez par l’ogive et ajoutez un tube.	Beginnen Sie mit der Spitze und fügen Sie ein Körperrohr hinzu.	Comece pela ogiva e adicione um tubo do corpo.	Inizia dal naso e aggiungi un corpo.	Начните с обтекателя и добавьте корпусную трубу.	
 Starting a new design…	新しい設計を作成中…	正在新建设计…	Creando un diseño nuevo…	Création d’un nouveau modèle…	Neuer Entwurf wird erstellt…	Criando um novo projeto…	Creazione di un nuovo progetto…	Создание нового проекта…	
 Still missing:	未追加の部品:	尚缺:	Aún falta:	Il manque encore :	Es fehlt noch:	Ainda falta:	Manca ancora:	Ещё не хватает:	
-Tap a part to open its settings.	部品をタップすると設定が開きます。	点按部件可打开其设置。	Toca una pieza para abrir sus ajustes.	Touchez une pièce pour ouvrir ses réglages.	Tippen Sie auf ein Teil, um seine Einstellungen zu öffnen.	Toque em uma peça para abrir as configurações.	Tocca una parte per aprirne le impostazioni.	Коснитесь детали, чтобы открыть её настройки.	
 Tap a part to see its name	部品をタップすると名前を表示	点按部件查看名称	Toca una pieza para ver su nombre	Touchez une pièce pour voir son nom	Teil antippen, um den Namen zu sehen	Toque em uma peça para ver o nome	Tocca una parte per vederne il nome	Коснитесь детали, чтобы увидеть название	
 The design or conditions have changed. Run the simulation again to update these results.	設計または発射条件が変わりました。以下は変更前の結果です。もう一度実行してください。	设计或发射条件已更改，请重新运行模拟以更新结果。	El diseño o las condiciones han cambiado. Vuelve a ejecutar la simulación.	Le modèle ou les conditions ont changé. Relancez la simulation.	Entwurf oder Bedingungen haben sich geändert. Bitte die Simulation erneut starten.	O projeto ou as condições mudaram. Execute a simulação novamente.	Il progetto o le condizioni sono cambiati. Riavvia la simulazione.	Проект или условия изменились. Запустите расчёт снова.	
 The front of the rocket	ロケットの先端	火箭的最前端	La parte delantera del cohete	L’avant de la fusée	Das vordere Ende der Rakete	A parte da frente do foguete	La parte anteriore del razzo	Передняя часть ракеты	
@@ -329,10 +307,10 @@ The points are too close together or too far apart.	点の間隔が近すぎる�
 Rockets,|closer to everyone	ロケットを、|もっと身近に	让火箭|走近每个人	Cohetes,|más cerca de todos	Des fusées|plus proches de tous	Raketen,|näher bei allen				
 From a rocket that fits in your pocket, we make rockets that anyone can build and launch with ease.	ポケットに入るロケットをはじめ、誰でも簡単に作って打ち上げられるロケットを作っています。	从能放进口袋的火箭开始，我们制作人人都能轻松组装和发射的火箭。	Desde un cohete que cabe en el bolsillo, creamos cohetes que cualquiera puede construir y lanzar fácilmente.	À commencer par une fusée qui tient dans la poche, nous créons des fusées faciles à construire et à lancer.	Angefangen bei einer Rakete für die Hosentasche bauen wir Raketen, die alle leicht bauen und starten können.				
 FlightEvent.Type.EJECTION_CHARGE									사출
-RocketCompCfg.lbl.Componentmass									계산 중량
-RocketCompCfg.checkbox.Overridemass									중량 직접 입력
-RocketCompCfg.lbl.Mass									중량
-RocketCompCfg.checkbox.OverrideSubcomponents					Alle Unterkomponenten einschließen				안에 든 부품까지 포함한 중량
+RocketCompCfg.lbl.Componentmass									계산한 무게
+RocketCompCfg.checkbox.Overridemass									무게 직접 입력 (Override)
+RocketCompCfg.lbl.Mass									무게
+RocketCompCfg.checkbox.OverrideSubcomponents					Alle Unterkomponenten einschließen				안에 든 부품까지 함께 적용
 RocketCompCfg.lbl.MassOverriddenBy	質量は%sの設定に含まれます	质量已包含在%s的设定值中	Masa incluida en la de %s	Masse comprise dans celle de %s	Masse ist in der von %s enthalten				%s의 입력 중량에 포함됨
 OpenRocket example designs	OpenRocketのサンプル設計	OpenRocket 示例设计	Diseños de ejemplo de OpenRocket	Exemples de fusées OpenRocket	OpenRocket-Beispielentwürfe				
 Rockets for the Estes A3-4T	Estes A3-4T用ロケット	适用于 Estes A3-4T 的火箭	Cohetes para el Estes A3-4T	Fusées pour l’Estes A3-4T	Raketen für den Estes A3-4T				
@@ -356,3 +334,42 @@ Privacy policy	プライバシーポリシー	隐私政策	Política de privacid
 This app does not collect or share personal data. It has no internet access, ads or analytics.	このアプリは個人データを収集・共有しません。インターネット接続、広告、利用状況の分析機能はありません。	本应用不收集或共享个人数据，也没有联网、广告或分析功能。	Esta aplicación no recopila ni comparte datos personales. No tiene acceso a internet, anuncios ni análisis de uso.	Cette application ne collecte ni ne partage de données personnelles. Elle n’a ni accès à Internet, ni publicité, ni outil d’analyse.	Diese App erfasst und teilt keine personenbezogenen Daten. Sie hat keinen Internetzugriff, keine Werbung und keine Nutzungsanalyse.				
 Designs stay on your device unless you save them somewhere else. The app reads and saves files only where you choose.	設計は、別の場所に保存しない限り端末内にのみ保管されます。ファイルは選択した場所でのみ読み書きします。	除非您另存到其他位置，否则设计只保存在设备上。应用仅在您选择的位置读取和保存文件。	Los diseños permanecen en tu dispositivo salvo que los guardes en otro lugar. La aplicación solo lee y guarda archivos donde tú elijas.	Les modèles restent sur votre appareil, sauf si vous les enregistrez ailleurs. L’application ne lit et n’enregistre des fichiers qu’aux emplacements choisis.	Entwürfe bleiben auf Ihrem Gerät, sofern Sie sie nicht woanders speichern. Die App liest und speichert Dateien nur dort, wo Sie es wählen.				
 Links, calls and email open in other apps, which follow their own privacy policies. If you contact us, we receive what you send.	リンク、電話、メールは他のアプリで開かれ、それぞれのプライバシーポリシーが適用されます。お問い合わせの際は、送信した内容を当社が受け取ります。	链接、电话和邮件会在其他应用中打开，并遵循其各自的隐私政策。如果您联系我们，我们会收到您发送的内容。	Los enlaces, las llamadas y el correo se abren en otras aplicaciones con sus propias políticas de privacidad. Si nos contactas, recibimos lo que envías.	Les liens, appels et e-mails s’ouvrent dans d’autres applications, qui ont leurs propres règles de confidentialité. Si vous nous contactez, nous recevons ce que vous envoyez.	Links, Anrufe und E-Mails werden in anderen Apps geöffnet, für die deren Datenschutzregeln gelten. Wenn Sie uns kontaktieren, erhalten wir, was Sie senden.				
+RocketCompCfg.checkbox.Overridecenterofgrav									무게중심(CG) 직접 입력 (Override)
+RocketCompCfg.checkbox.SetDragCoeff	抗力係数 (CD) を直接入力	直接输入阻力系数 (CD)	Introducir el coeficiente de resistencia (CD)	Saisir le coefficient de traînée (CD)	Widerstandsbeiwert (CD) selbst eingeben				항력 계수(CD) 직접 입력 (Override)
+RocketCompCfg.lbl.CGOverriddenBy	%s のCG入力値に含まれます	已包含在 %s 的 CG 输入值中	Incluido en el CG introducido en %s	Compris dans le CG saisi pour %s	Im CG-Wert von %s enthalten				%s의 CG 입력값에 포함됨
+RocketCompCfg.lbl.CDOverriddenBy	%s のCD入力値に含まれます	已包含在 %s 的 CD 输入值中	Incluido en el CD introducido en %s	Compris dans le CD saisi pour %s	Im CD-Wert von %s enthalten				%s의 CD 입력값에 포함됨
+TCMotorSelPan.lbl.Maxthrust									최대 추력
+custmatdlg.lbl.Materialdensity									밀도
+Outside parts	外側の部品	外部部件	Piezas exteriores	Pièces extérieures	Außenteile				
+Inside parts	内側の部品	内部部件	Piezas interiores	Pièces intérieures	Innenteile				
+Recovery and mass	回収装置と質量	回收装置与配重	Recuperación y masa	Récupération et masse	Bergung und Masse				
+Black powder	黒色火薬	黑火药	Pólvora negra	Poudre noire	Schwarzpulver				
+Single-use	使い切り	一次性	De un solo uso	Usage unique	Einweg				
+Reloadable	再装填式	可重装	Recargable	Rechargeable	Wiederladbar				
+Hybrid	ハイブリッド	混合式	Híbrido	Hybride	Hybridmotor				
+Menu	メニュー	菜单	Menú	Menu	Menü				
+Open a file (ORK)	ファイルを開く (ORK)	打开文件 (ORK)	Abrir un archivo (ORK)	Ouvrir un fichier (ORK)	Datei öffnen (ORK)				
+Larger drawing	図を大きく表示	放大查看图形	Dibujo más grande	Agrandir le dessin	Zeichnung vergrößern				
+Pinch to zoom, tap a part to open its settings.	2本指で拡大し、部品をタップすると設定が開きます。	双指缩放，点按部件可打开其设置。	Pellizca para ampliar y toca una pieza para abrir sus ajustes.	Pincez pour zoomer, touchez une pièce pour ouvrir ses réglages.	Mit zwei Fingern zoomen, ein Teil antippen, um seine Einstellungen zu öffnen.				
+from the nose tip	ノーズ先端からの距離	距鼻锥尖端	desde la punta del cono	depuis la pointe de l’ogive	ab der Spitze gemessen				
+What is stability?	安定性とは？	什么是稳定性？	¿Qué es la estabilidad?	Qu’est-ce que la stabilité ?	Was ist Stabilität?				
+A rocket flies straight when its center of gravity (CG) is ahead of its center of pressure (CP). The distance between them, divided by the body diameter, is the stability in calibers (cal).	重心(CG)が圧力中心(CP)より前にあると、ロケットはまっすぐ飛びます。その距離を胴体の直径で割った値が安定性(cal)です。	重心 (CG) 位于压力中心 (CP) 之前时，火箭才能直线飞行。两者的距离除以箭体直径，就是稳定性 (cal)。	Un cohete vuela recto cuando su centro de gravedad (CG) está por delante de su centro de presión (CP). La distancia entre ambos, dividida por el diámetro del cuerpo, es la estabilidad en calibres (cal).	Une fusée vole droit lorsque son centre de gravité (CG) est en avant de son centre de pression (CP). La distance entre les deux, divisée par le diamètre du corps, est la stabilité en calibres (cal).	Eine Rakete fliegt gerade, wenn ihr Schwerpunkt (CG) vor ihrem Druckpunkt (CP) liegt. Der Abstand der beiden, geteilt durch den Rumpfdurchmesser, ist die Stabilität in Kalibern (cal).				
+1 cal or more is the usual rule for a stable flight.	一般に1 cal以上あれば安定して飛ぶとされます。	一般认为达到 1 cal 以上即可稳定飞行。	Por regla general, 1 cal o más da un vuelo estable.	En règle générale, 1 cal ou plus donne un vol stable.	Als Faustregel gilt: Ab 1 cal fliegt die Rakete stabil.				
+Mass without motor	質量（モーターなし）	质量（不含发动机）	Masa sin motor	Masse sans moteur	Masse ohne Motor				
+Start from an example rocket	サンプルロケットから始める	从示例火箭开始	Empezar con un cohete de ejemplo	Partir d’une fusée d’exemple	Mit einer Beispielrakete beginnen				
+Add a part inside	この部品の中に追加	在此部件内添加	Añadir una pieza dentro	Ajouter une pièce à l’intérieur	Teil im Inneren hinzufügen				
+Delete this part	この部品を削除	删除此部件	Eliminar esta pieza	Supprimer cette pièce	Dieses Teil löschen				
+Wind by altitude	高度別の風	按高度设定的风	Viento según la altitud	Vent selon l’altitude	Wind nach Höhe				
+No wind	無風	无风	Sin viento	Pas de vent	Kein Wind				
+Wind	風	风	Viento	Vent	Windstärke				
+Rod	ランチロッド	发射杆	Varilla	Tige	Startstab				
+Change launch conditions	打ち上げ条件を変更	更改发射条件	Cambiar las condiciones de lanzamiento	Modifier les conditions de lancement	Startbedingungen ändern				
+Add: %s	追加: %s	添加：%s	Añadir: %s	Ajouter : %s	Hinzufügen: %s				
+Then:	次に:	接下来：	Después:	Ensuite :	Danach:				
+Low stability	安定性が低い	稳定性偏低	Estabilidad baja	Stabilité faible	Geringe Stabilität				
+Change the motor	モーターを変更	更换发动机	Cambiar el motor	Changer de moteur	Motor wechseln				
+Search by name	名前で検索	按名称搜索	Buscar por nombre	Rechercher par nom	Nach Namen suchen				
+All makers	すべてのメーカー	所有制造商	Todos los fabricantes	Tous les fabricants	Alle Hersteller				
+Tap a motor in the list.	リストのモーターをタップしてください。	请点按列表中的发动机。	Toca un motor de la lista.	Touchez un moteur dans la liste.	Einen Motor in der Liste antippen.				
+Use %s	%sを使用	使用 %s	Usar %s	Utiliser %s	%s verwenden				
+New design	新しい設計	新建设计	Diseño nuevo	Nouvelle conception	Neuer Entwurf				

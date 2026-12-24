@@ -48,21 +48,22 @@ public final class DesignActivity extends Activity {
     static final String SELF_TEST = "rocketry.selftest", TAG = "RocketryMobile";
     private static final ExecutorService engine = Executors.newSingleThreadExecutor();
     private static boolean initialized;
-    private static final int DESIGN = 0, PARTS = 1, LAUNCH = 2, COMPANY = 3;
+    private static final int DESIGN = 0, LAUNCH = 1, COMPANY = 2;
+    private static final List<String> SCREENS = List.of("design", "launch", "company");
     /** Building order, as people build in OpenRocket. */
     private static final List<String> STEPS = List.of("nose", "body", "fins", "motor", "recovery");
 
-    private final ScrollView[] pages = new ScrollView[4];
-    private final LinearLayout[] pageBoxes = new LinearLayout[4];
-    private final Button[] tabs = new Button[4];
+    private final ScrollView[] pages = new ScrollView[3];
+    private final LinearLayout[] pageBoxes = new LinearLayout[3];
+    private final Button[] tabs = new Button[3];
     private int tab = DESIGN;
     private boolean keyboard, backRegistered;
     private final android.window.OnBackInvokedCallback goBack = this::goBack;
     private TextView heading, status;
+    private final Runnable hideStatus = () -> status.setVisibility(View.GONE);
     private android.widget.ProgressBar progress;
-    private Button create, open, save, language;
-    private LinearLayout footer;
-    private final List<View> undoButtons = new ArrayList<>(), redoButtons = new ArrayList<>();
+    private LinearLayout header, footer, bottom;
+    private View save, menu, undo, redo;
 
     /** The design being edited; touched only on the engine thread. */
     private DesignSession session;
@@ -70,34 +71,37 @@ public final class DesignActivity extends Activity {
     private DesignSession.Snapshot snapshot;
     /** {@code stale}: the results are older than the design; {@code dirty}: changes not saved to a file. */
     private boolean busy, ready, stale, dirty, binding;
+    /** Changes sent to the engine that have not come back yet. */
+    private int pendingEdits;
     /** Message of a refused value among the edits queued before a calculation or save. */
     private volatile String refused;
     private Uri pendingOpen;
 
-    // Design
-    private LinearLayout figureHost, figureBox, chosenCard, steps, palette;
+    // Design: the drawing, then the parts list or one part's settings
+    private LinearLayout figureHost, figureBox;
     private RocketView rocketView;
-    private Button sideView, backView;
-    private TextView quickInfo, chosenName, chosenSize, stabilityText, stabilityNote, warnings;
-    private Ui.StabilityBar stabilityBar;
-    private Button chosenDetails, examplesButton;
+    private Button stability;
+    private TextView lengthText, massText, warnings;
+    private View expand;
+    private Dialog bigDialog;
+    RocketView bigSide, bigBack;
+    private LinearLayout listBox, tree, nextBox;
+    private View nextStep;
+    private Button addPart;
     /** OpenRocket's examples on the first screen, until the design has more than a nose cone. */
     private LinearLayout examplesCard, exampleRow;
     private final Map<String, RocketView> exampleTiles = new LinkedHashMap<>();
     private boolean tilesStarted;
-    private View chosenDelete;
-    private final Ui.Metric[] facts = new Ui.Metric[6];
-    private final Map<String, View> stepRows = new LinkedHashMap<>(), paletteTiles = new LinkedHashMap<>(),
-            dialogTiles = new LinkedHashMap<>();
-    private AlertDialog tileDialog;
+    private final Map<String, View> dialogTiles = new LinkedHashMap<>(), partRows = new LinkedHashMap<>(), menuRows = new LinkedHashMap<>();
+    private Dialog tileDialog, menuDialog, stabilityDialog;
     private ExamplesScreen examples;
 
-    // Parts
-    /** One part's page is shown instead of the list. */
+    /** One part's settings are shown instead of the list. */
     private boolean detail;
-    private LinearLayout listBox, detailBox, tree, motorBox;
-    private TextView detailName, detailSize, motorText, motorNote;
-    private RocketView detailView;
+    /** Stability (calibers) when that part was opened: the chip shows the change since then. */
+    private double openedStability = Double.NaN;
+    private LinearLayout partBar, detailBox, motorBox;
+    private TextView detailName, detailMass, motorText, motorNote;
     private View previousPart, nextPart;
     private Button addHere, deletePart, moveUp, moveDown, motorChoose, motorRemove;
     private FieldPanel settingsPanel, conditionsPanel;
@@ -106,10 +110,11 @@ public final class DesignActivity extends Activity {
     FinEditor finEditor;
 
     // Launch
-    private LinearLayout motorRows, resultsBox, variableBox, conditionsBox;
+    private LinearLayout motorRows, resultsBox, variableBox, conditionsBox, conditionsHost;
     private TextView missing, staleNote, flightWarnings, previousNote, noVariables;
     private Button calculate, enlarge;
-    private CompoundButton conditionsToggle;
+    private View conditionsRow;
+    private boolean conditionsOpen;
     /** Apogee, peak speed, landing speed, flight time, speed off the rod, best delay. */
     private final Ui.Metric[] headline = new Ui.Metric[6];
     private final Map<String, CheckBox> variables = new LinkedHashMap<>();
@@ -158,13 +163,13 @@ public final class DesignActivity extends Activity {
             started = wanted;
         }
         var root = Ui.column(this);
-        root.setBackgroundColor(Ui.PAGE);
+        root.setBackgroundColor(Ui.SURFACE);
         root.setOnApplyWindowInsetsListener((view, insets) -> {
             var area = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
             boolean typing = insets.isVisible(WindowInsets.Type.ime());
             // The footer reaches the screen edge; while typing it is hidden and the page ends at the keyboard.
             view.setPadding(area.left, area.top, area.right, typing ? area.bottom : 0);
-            footer.setPadding(dp(8), dp(6), dp(8), dp(2) + (typing ? 0 : area.bottom));
+            footer.setPadding(dp(8), dp(4), dp(8), dp(2) + (typing ? 0 : area.bottom));
             if (typing != keyboard) {
                 keyboard = typing;
                 view.post(this::layoutFigure);
@@ -174,6 +179,7 @@ public final class DesignActivity extends Activity {
         setContentView(root);
         addHeader(root);
         addFigure(root);
+        addPartBar(root);
 
         var content = new android.widget.FrameLayout(this);
         root.addView(content, new LinearLayout.LayoutParams(-1, 0, 1));
@@ -184,24 +190,46 @@ public final class DesignActivity extends Activity {
             pages[i].addView(pageBoxes[i]);
             content.addView(pages[i], new android.widget.FrameLayout.LayoutParams(-1, -1));
         }
+        pages[COMPANY].setBackgroundColor(Ui.PAGE);
         addDesignPage(pageBoxes[DESIGN]);
-        addPartsPage(pageBoxes[PARTS]);
+        addPartPage(pageBoxes[DESIGN]);
         addLaunchPage(pageBoxes[LAUNCH]);
         company = new CompanyPage(this, pageBoxes[COMPANY], this::openOutside);
         Ui.button(pageBoxes[COMPANY], tr("Engine & license", "엔진 및 라이선스"), null, Ui.PLAIN, this::license);
         Ui.button(pageBoxes[COMPANY], tr("Privacy", "개인정보 안내"), null, Ui.PLAIN, this::privacy);
 
+        // Messages lie over the page, so nothing moves when one appears.
+        status = new TextView(this);
+        status.setTextSize(14);
+        status.setPadding(dp(16), dp(11), dp(16), dp(11));
+        status.setMaxLines(4);
+        status.setElevation(dp(4));
+        status.setBackground(Ui.rounded(this, Ui.INK, 14));
+        status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        status.setVisibility(View.GONE);
+        status.setOnClickListener(v -> hideStatus.run());
+        var place = new android.widget.FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM);
+        place.setMargins(dp(12), 0, dp(12), dp(8));
+        content.addView(status, place);
+
+        // The page's main action stays in reach.
+        bottom = Ui.column(this);
+        bottom.setPadding(dp(16), dp(6), dp(16), dp(6));
+        root.addView(bottom);
+        addPart = Ui.button(bottom, tr("Add a part", "부품 추가"), "ic_add", Ui.TONAL, this::chooseAnyPart);
+        calculate = Ui.button(bottom, tr("Run simulation", "시뮬레이션 실행"), "ic_play", Ui.FILLED, this::calculateFlight);
+
         footer = new LinearLayout(this);
-        footer.setPadding(dp(8), dp(6), dp(8), dp(2));
-        footer.setBackgroundColor(Ui.SURFACE);
+        footer.setPadding(dp(8), dp(4), dp(8), dp(2));
+        footer.setBackgroundColor(Ui.FIELD);
         root.addView(footer);
-        String[] names = {tr("Design", "설계"), tr("Parts", "부품"), tr("Launch", "발사"), tr("ROCKETRY", "로켓트리")};
-        String[] icons = {"ic_design", "ic_parts", "ic_launchpad", "ic_brand"};
+        String[] names = {tr("Design", "설계"), tr("Launch", "발사"), tr("ROCKETRY", "로켓트리")};
+        String[] icons = {"ic_design", "ic_launchpad", "ic_brand"};
         for (int i = 0; i < tabs.length; i++) {
             int index = i;
             tabs[i] = Ui.tool(footer, names[i], icons[i], true, 0, () -> {
-                // The parts tab itself always leads to the list.
-                if (index == PARTS) detail = false;
+                // The design tab itself always leads to the list.
+                if (index == DESIGN) detail = false;
                 showTab(index);
             });
             tabs[i].setTextSize(12);
@@ -246,137 +274,177 @@ public final class DesignActivity extends Activity {
 
     private static String tr(String en, String ko) { return Lang.tr(en, ko); }
     private int dp(int n) { return Math.round(n * getResources().getDisplayMetrics().density); }
-    private void say(String message) {
-        status.setTextColor(Ui.DIM);
+    /** A message over the page: gone after a moment, unless work is going on. */
+    private void say(String message) { message(message, Ui.SURFACE); }
+    private void message(String message, int color) {
+        status.setTextColor(color);
         status.setText(message);
+        status.setVisibility(View.VISIBLE);
+        status.removeCallbacks(hideStatus);
+        if (!busy) status.postDelayed(hideStatus, color == Ui.SURFACE ? 3500 : 8000);
     }
+    private int errorColor() { return Ui.dark ? 0xffb3261e : 0xffffb4ab; } // on the message's dark (light) back
+    private void refuse(String message) { message(message, errorColor()); }
     private void fail(Throwable e) {
-        status.setTextColor(Ui.ERROR);
-        status.setText(tr("Could not complete. ", "완료하지 못했습니다. ")
+        refuse(tr("Could not complete. ", "완료하지 못했습니다. ")
                 + (e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage()));
     }
 
     // ---- Layout
 
+    /** One line: the design's name, undo, redo, save, and everything else in a menu. */
     private void addHeader(LinearLayout root) {
-        var header = new LinearLayout(this);
+        header = new LinearLayout(this);
         header.setGravity(Gravity.CENTER_VERTICAL);
-        header.setPadding(dp(18), dp(4), dp(8), 0);
+        header.setPadding(dp(14), dp(2), dp(4), 0);
         root.addView(header);
-        var brand = Ui.column(this);
-        header.addView(brand, new LinearLayout.LayoutParams(0, -2, 1));
-        var logo = Ui.image(brand, Ui.icon(this, "brand_logo"), 103, 24);
-        logo.setContentDescription("ROCKETRY");
-        logo.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
-        heading = Ui.text(brand, "Rocketry Design", 16, Ui.INK);
+        Ui.image(header, Ui.icon(this, "ic_brand", Ui.PRIMARY, 26, 26), 26, 26);
+        heading = Ui.text(header, "Rocketry Design", 17, Ui.INK);
+        heading.setLayoutParams(new LinearLayout.LayoutParams(0, -2, 1));
+        heading.setPadding(dp(10), dp(8), dp(4), dp(8));
         heading.setSingleLine();
         heading.setEllipsize(android.text.TextUtils.TruncateAt.END);
         heading.setAccessibilityHeading(true);
+        heading.setOnClickListener(v -> { if (snapshot != null) openPart(snapshot.rows().get(0).id()); }); // the rocket's own name
         Ui.bold(heading);
-        create = Ui.tool(header, tr("New", "새 설계"), "ic_new", false, 52, () -> confirmDiscard(this::newDesign));
-        open = Ui.tool(header, tr("Open", "열기"), "ic_open", false, 52, () -> confirmDiscard(() -> choose(OPEN)));
-        save = Ui.tool(header, tr("Save", "저장"), "ic_save", false, 52, () -> choose(SAVE));
-        language = Ui.tool(header, Lang.current().name(), "ic_language", false, 60, this::chooseLanguage);
-        language.setContentDescription("Language: " + Lang.current().name());
-        open.setContentDescription(tr("Open ORK", "ORK 열기"));
-        save.setContentDescription(tr("Save ORK", "ORK 저장"));
-        status = Ui.text(root, "", 13, Ui.DIM);
-        status.setPadding(dp(18), 0, dp(18), dp(4));
-        status.setMaxLines(3);
-        status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        undo = Ui.iconButton(header, "ic_undo", tr("Undo", "실행 취소"), () -> edit(DesignSession::undo));
+        redo = Ui.iconButton(header, "ic_redo", tr("Redo", "다시 실행"), () -> edit(DesignSession::redo));
+        save = Ui.iconButton(header, "ic_save", tr("Save ORK", "ORK 저장"), () -> choose(SAVE));
+        menu = Ui.iconButton(header, "ic_more", tr("Menu", "메뉴"), this::showMenu);
         progress = new android.widget.ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         progress.setIndeterminate(true);
         progress.setVisibility(View.INVISIBLE);
-        root.addView(progress, new LinearLayout.LayoutParams(-1, dp(6)));
+        root.addView(progress, new LinearLayout.LayoutParams(-1, dp(3)));
     }
 
+    private void showMenu() {
+        if (busy) return;
+        var box = sheetBox(null);
+        menuRows.clear();
+        menuRow(box, "new", "ic_new", tr("New design", "새 설계"), () -> confirmDiscard(this::newDesign));
+        menuRow(box, "open", "ic_open", tr("Open a file (ORK)", "파일 열기 (ORK)"), () -> confirmDiscard(() -> choose(OPEN)));
+        menuRow(box, "examples", "ic_design", tr("Example rockets", "예시 로켓"), () -> showExamples(null));
+        menuRow(box, "language", "ic_language", tr("Language", "언어") + ": " + Lang.current().name(), this::chooseLanguage);
+        menuDialog = Ui.sheet(this, box);
+    }
+    private void menuRow(LinearLayout box, String key, String icon, String title, Runnable action) {
+        menuRows.put(key, Ui.item(box, icon, title, "", "", null, () -> {
+            menuDialog.dismiss();
+            action.run();
+        }));
+    }
+    private LinearLayout sheetBox(String title) {
+        var box = Ui.column(this);
+        box.setPadding(dp(18), dp(18), dp(18), dp(18));
+        if (title != null) Ui.section(box, title, null).setTextSize(18);
+        return box;
+    }
+
+    /** The rocket with its main numbers; it stays above the parts list and a part's settings. */
     private void addFigure(LinearLayout root) {
         figureHost = Ui.column(this);
-        figureHost.setPadding(dp(12), dp(2), dp(12), 0);
         root.addView(figureHost);
-        figureBox = Ui.card(figureHost);
-        figureBox.setPadding(dp(10), dp(10), dp(10), dp(10));
-        var bar = new LinearLayout(this);
-        bar.setGravity(Gravity.CENTER_VERTICAL);
-        bar.setPadding(0, 0, 0, dp(8));
-        figureBox.addView(bar);
-        var views = Ui.segments(bar);
-        sideView = Ui.segment(views, tr("Side", "측면도"), () -> showView(RocketFigureData.View.SIDE));
-        backView = Ui.segment(views, tr("Back", "후면도"), () -> showView(RocketFigureData.View.BACK));
-        quickInfo = Ui.text(bar, "", 13, Ui.INK);
-        quickInfo.setLayoutParams(new LinearLayout.LayoutParams(0, -2, 1));
-        quickInfo.setGravity(Gravity.END);
-        quickInfo.setPadding(dp(8), 0, dp(4), 0);
-        Ui.bold(quickInfo);
+        figureBox = Ui.column(this);
+        figureHost.addView(figureBox);
         rocketView = new RocketView(this);
-        figureBox.addView(rocketView, new LinearLayout.LayoutParams(-1, dp(210)));
-        rocketView.setOnPick(this::pick);
-        showView(RocketFigureData.View.SIDE);
+        rocketView.setSheet(false);
+        rocketView.setOnPick(id -> { if (id != null) openPart(id); });
+        figureBox.addView(rocketView, new LinearLayout.LayoutParams(-1, dp(138)));
+        var facts = new LinearLayout(this);
+        facts.setGravity(Gravity.CENTER_VERTICAL);
+        facts.setPadding(dp(14), 0, dp(4), 0);
+        figureBox.addView(facts, new LinearLayout.LayoutParams(-1, dp(44)));
+        stability = Ui.chip(facts, "", this::showStability);
+        ((LinearLayout.LayoutParams) stability.getLayoutParams()).height = dp(36);
+        stability.setMinHeight(dp(36));
+        stability.setMinimumHeight(dp(36));
+        lengthText = Ui.text(facts, "", 14, Ui.DIM);
+        massText = Ui.text(facts, "", 14, Ui.DIM);
+        for (var view : List.of(lengthText, massText)) {
+            view.setLayoutParams(new LinearLayout.LayoutParams(0, -2, 1));
+            view.setGravity(Gravity.CENTER);
+            view.setSingleLine();
+        }
+        expand = Ui.iconButton(facts, "ic_expand", tr("Larger drawing", "그림 크게 보기"), this::showBig);
+        var line = new View(this);
+        line.setBackgroundColor(Ui.LINE);
+        figureBox.addView(line, new LinearLayout.LayoutParams(-1, Math.max(1, dp(1))));
     }
 
-    /** A card heading with undo and redo at its end. */
-    private TextView headingWithUndo(LinearLayout card, String title) {
+    /** Side view with the nose at the top, and the view from behind. Tapping a part opens its settings. */
+    private void showBig() {
+        if (snapshot == null) return;
+        bigDialog = Ui.fullScreen(this);
+        var content = Ui.screen(bigDialog, snapshot.figure().summary.name(), bigDialog::dismiss);
+        content.setBackgroundColor(Ui.SURFACE);
+        Ui.text(content, tr("Pinch to zoom, tap a part to open its settings.", "두 손가락으로 확대하고, 부품을 누르면 설정이 열립니다."), 13, Ui.DIM)
+                .setPadding(dp(18), 0, dp(18), dp(6));
         var row = new LinearLayout(this);
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        card.addView(row);
-        var text = Ui.section(row, title, null);
-        text.setLayoutParams(new LinearLayout.LayoutParams(0, -2, 1));
-        text.setPadding(0, 0, 0, 0);
-        undoButtons.add(Ui.iconButton(row, "ic_undo", tr("Undo", "실행 취소"), () -> edit(DesignSession::undo)));
-        redoButtons.add(Ui.iconButton(row, "ic_redo", tr("Redo", "다시 실행"), () -> edit(DesignSession::redo)));
-        return text;
+        row.setPadding(dp(12), 0, dp(12), dp(12));
+        content.addView(row, new LinearLayout.LayoutParams(-1, 0, 1));
+        bigSide = new RocketView(this);
+        bigSide.setUpright(true);
+        bigBack = new RocketView(this);
+        bigBack.setView(RocketFigureData.View.BACK);
+        row.addView(bigSide, new LinearLayout.LayoutParams(0, -1, 3));
+        var right = Ui.column(this);
+        right.setPadding(dp(10), 0, 0, 0);
+        row.addView(right, new LinearLayout.LayoutParams(0, -1, 2));
+        Ui.text(right, tr("Back", "후면도"), 13, Ui.DIM);
+        right.addView(bigBack, new LinearLayout.LayoutParams(-1, dp(170)));
+        var s = snapshot.figure().summary;
+        Ui.text(right, "CG " + millimeters(s.cgX()), 14, Ui.CG).setPadding(0, dp(12), 0, 0);
+        if (judged(snapshot)) Ui.text(right, "CP " + millimeters(s.cpX()), 14, Ui.CP);
+        Ui.text(right, tr("from the nose tip", "노즈콘 끝에서 잰 거리"), 12, Ui.DIM);
+        for (var view : List.of(bigSide, bigBack)) {
+            view.setData(snapshot.figure());
+            view.setShowCp(judged(snapshot));
+            view.setOnPick(id -> {
+                if (id == null) return;
+                bigDialog.dismiss();
+                openPart(id);
+            });
+        }
+        bigDialog.show();
+    }
+
+    private void showStability() {
+        if (snapshot == null) return;
+        var s = snapshot.figure().summary;
+        boolean judged = judged(snapshot);
+        var box = sheetBox(tr("What is stability?", "안정성이란?"));
+        Ui.text(box, tr("A rocket flies straight when its center of gravity (CG) is ahead of its center of pressure (CP). The distance between them, divided by the body diameter, is the stability in calibers (cal).",
+                "무게중심(CG)이 압력중심(CP)보다 앞에 있어야 로켓이 똑바로 납니다. 그 거리를 동체 지름으로 나눈 값이 안정성(cal)입니다."), 15, Ui.INK);
+        var bar = new Ui.StabilityBar(this);
+        bar.set(judged ? s.stabilityCalibers() : Double.NaN);
+        var size = new LinearLayout.LayoutParams(-1, Math.round(dp(26) + Ui.sp(this, 12)));
+        size.topMargin = dp(12);
+        box.addView(bar, size);
+        Ui.text(box, !judged ? tr("Shown once there are fins and a motor.", "날개와 모터를 추가하면 표시됩니다.")
+                : s.stabilityCalibers() < 1 ? tr("Margin is below 1 caliber: consider larger fins or more nose weight.",
+                "안정성 여유가 1 cal 미만입니다. 날개를 키우거나 노즈 쪽 무게를 늘리는 것을 검토하세요.")
+                : tr("1 cal or more is the usual rule for a stable flight.", "보통 1 cal 이상이면 안정적으로 난다고 봅니다."), 14, Ui.DIM);
+        if (judged) {
+            Ui.text(box, String.format(Locale.ROOT, tr("%.1f %% of length  ·  at Mach %.2f", "길이의 %.1f %%  ·  Mach %.2f 기준"),
+                    s.stabilityPercent(), s.mach()), 13, Ui.DIM);
+        }
+        String[][] values = {{tr("CG from tip", "무게중심 CG"), millimeters(s.cgX())}, {tr("CP from tip", "압력중심 CP"), judged ? millimeters(s.cpX()) : "–"},
+                {tr("Max diameter", "최대 지름"), millimeters(s.maxDiameterMeters())},
+                {tr("Mass with motor", "무게 (모터 포함)"), String.format(Locale.ROOT, "%.1f g", s.massWithMotorsKg() * 1000)},
+                {tr("Mass without motor", "무게 (모터 제외)"), String.format(Locale.ROOT, "%.1f g", s.massWithoutMotorsKg() * 1000)}};
+        for (var pair : values) Ui.pair(box, pair[0], pair[1]);
+        stabilityDialog = Ui.sheet(this, box);
     }
 
     private void addDesignPage(LinearLayout page) {
-        chosenCard = Ui.card(page);
-        chosenCard.setPadding(dp(14), dp(8), dp(4), dp(8));
-        chosenCard.setOrientation(LinearLayout.HORIZONTAL);
-        chosenCard.setGravity(Gravity.CENTER_VERTICAL);
-        var chosenTexts = Ui.column(this);
-        chosenCard.addView(chosenTexts, new LinearLayout.LayoutParams(0, -2, 1));
-        chosenName = Ui.section(chosenTexts, "", null);
-        chosenName.setPadding(0, 0, 0, 0);
-        chosenSize = Ui.text(chosenTexts, "", 13, Ui.DIM);
-        chosenSize.setPadding(0, 0, 0, 0);
-        chosenDetails = Ui.button(chosenCard, tr("Edit details", "세부 설정"), null, Ui.TONAL,
-                () -> { if (snapshot != null) openPart(snapshot.selectedId()); });
-        chosenDetails.setLayoutParams(new LinearLayout.LayoutParams(-2, -2));
-        chosenDelete = Ui.iconButton(chosenCard, "ic_delete", tr("Delete", "삭제"), () -> edit(DesignSession::delete));
-        chosenCard.setVisibility(View.GONE);
-
-        addExamples(page);
-        examplesButton = Ui.button(page, tr("See example rockets", "예시 로켓 보기"), "ic_design", Ui.TONAL, () -> showExamples(null));
-        ((LinearLayout.LayoutParams) examplesButton.getLayoutParams()).bottomMargin = dp(12);
-
-        var order = Ui.card(page);
-        order.setPadding(dp(16), dp(6), dp(8), dp(10));
-        headingWithUndo(order, tr("Build your rocket", "로켓 조립 순서"));
-        steps = Ui.column(this);
-        order.addView(steps);
-
-        var parts = Ui.card(page);
-        Ui.section(parts, tr("Add a part", "부품 추가"), null).setPadding(0, 0, 0, 0);
-        Ui.text(parts, tr("Each part goes where it belongs. Change its size on the Parts tab.",
-                "부품은 알맞은 위치에 들어갑니다. 크기는 부품 탭에서 바꾸세요."), 13, Ui.DIM);
-        palette = Ui.column(this);
-        parts.addView(palette);
-
-        warnings = Ui.note(page);
-        var stability = Ui.card(page);
-        Ui.text(stability, tr("Stability margin", "안정성 여유"), 13, Ui.DIM);
-        stabilityText = Ui.text(stability, "", 28, Ui.INK);
-        Ui.bold(stabilityText);
-        stabilityBar = new Ui.StabilityBar(this);
-        stability.addView(stabilityBar, new LinearLayout.LayoutParams(-1, Math.round(dp(26) + Ui.sp(this, 12))));
-        stabilityNote = Ui.text(stability, "", 13, Ui.DIM);
-        stabilityNote.setPadding(0, 0, 0, dp(10));
-        String[] names = {tr("CG from tip", "무게중심 CG"), tr("CP from tip", "압력중심 CP"), tr("Length", "길이"),
-                tr("Max diameter", "최대 지름"), tr("Mass with motor", "질량 (모터 포함)"), tr("Motor", "모터")};
-        LinearLayout pair = null;
-        for (int i = 0; i < facts.length; i++) {
-            if (i % 2 == 0) pair = Ui.row(stability);
-            facts[i] = new Ui.Metric(pair, names[i], 17);
-        }
+        listBox = Ui.column(this);
+        page.addView(listBox);
+        warnings = Ui.note(listBox);
+        tree = Ui.column(this);
+        listBox.addView(tree);
+        nextBox = Ui.column(this);
+        listBox.addView(nextBox);
+        addExamples(listBox);
     }
 
     private static List<Builder.Example> bundledExamples() {
@@ -385,21 +453,20 @@ public final class DesignActivity extends Activity {
 
     /** A strip to swipe through; a tile opens that rocket's page. Its drawings follow one by one. */
     private void addExamples(LinearLayout page) {
-        examplesCard = Ui.card(page);
-        examplesCard.setPadding(0, dp(6), 0, dp(14));
+        examplesCard = Ui.column(this);
+        examplesCard.setPadding(0, dp(14), 0, 0);
+        page.addView(examplesCard);
         var bar = new LinearLayout(this);
         bar.setGravity(Gravity.CENTER_VERTICAL);
-        bar.setPadding(dp(16), 0, dp(4), dp(2));
+        bar.setPadding(dp(8), 0, 0, dp(2));
         examplesCard.addView(bar);
-        var title = Ui.section(bar, tr("OpenRocket example designs", "OpenRocket 예시 설계"), null);
+        var title = Ui.section(bar, tr("Start from an example rocket", "예시 로켓으로 시작"), null);
         title.setLayoutParams(new LinearLayout.LayoutParams(0, -2, 1));
         title.setPadding(0, 0, 0, 0);
         Ui.button(bar, tr("See all", "모두 보기"), null, Ui.PLAIN, () -> showExamples(null))
                 .setLayoutParams(new LinearLayout.LayoutParams(-2, -2));
         var strip = new android.widget.HorizontalScrollView(this);
         strip.setHorizontalScrollBarEnabled(false);
-        strip.setClipToPadding(false);
-        strip.setPadding(dp(16), 0, dp(16), 0);
         examplesCard.addView(strip, new LinearLayout.LayoutParams(-1, -2));
         exampleRow = new LinearLayout(this);
         exampleRow.setBaselineAligned(false);
@@ -447,122 +514,120 @@ public final class DesignActivity extends Activity {
         });
     }
 
-    private void addPartsPage(LinearLayout page) {
-        listBox = Ui.column(this);
-        page.addView(listBox);
-        var card = Ui.card(listBox);
-        card.setPadding(dp(8), dp(6), dp(8), dp(8));
-        headingWithUndo(card, tr("Parts list", "부품 목록")).setPadding(dp(8), 0, 0, 0);
-        Ui.text(card, tr("Tap a part to open its settings.", "부품을 누르면 세부 설정이 열립니다."), 13, Ui.DIM)
-                .setPadding(dp(8), 0, 0, dp(6));
-        tree = Ui.column(this);
-        card.addView(tree);
-
-        detailBox = Ui.column(this);
-        page.addView(detailBox);
-        var top = Ui.card(detailBox);
-        top.setPadding(dp(8), dp(4), dp(8), dp(8));
-        var bar = new LinearLayout(this);
-        bar.setGravity(Gravity.CENTER_VERTICAL);
-        top.addView(bar);
-        Ui.iconButton(bar, "ic_back", tr("Parts list", "부품 목록"), this::showPartsList);
-        var label = Ui.text(bar, tr("Parts list", "부품 목록"), 15, Ui.PRIMARY);
-        label.setLayoutParams(new LinearLayout.LayoutParams(0, -2, 1));
-        label.setOnClickListener(v -> showPartsList());
-        previousPart = Ui.iconButton(bar, "ic_previous", tr("Previous part", "이전 부품"), () -> step(-1));
-        nextPart = Ui.iconButton(bar, "ic_next", tr("Next part", "다음 부품"), () -> step(1));
-        detailName = Ui.text(top, "", 22, Ui.INK);
-        detailName.setGravity(Gravity.CENTER_VERTICAL);
-        detailName.setPadding(dp(8), dp(4), dp(8), 0);
+    /** Under the drawing while a part is open: back to the list, its name and mass, and its neighbours. */
+    private void addPartBar(LinearLayout root) {
+        partBar = new LinearLayout(this);
+        partBar.setGravity(Gravity.CENTER_VERTICAL);
+        partBar.setPadding(dp(4), 0, dp(4), 0);
+        root.addView(partBar);
+        Ui.iconButton(partBar, "ic_back", tr("Parts list", "부품 목록"), this::showPartsList);
+        detailName = Ui.text(partBar, "", 18, Ui.INK);
+        detailName.setLayoutParams(new LinearLayout.LayoutParams(0, -2, 1));
+        detailName.setPadding(dp(2), 0, dp(6), 0);
+        detailName.setMaxLines(2);
+        detailName.setEllipsize(android.text.TextUtils.TruncateAt.END);
         detailName.setAccessibilityHeading(true);
         Ui.bold(detailName);
-        detailSize = Ui.text(top, "", 14, Ui.DIM);
-        detailSize.setPadding(dp(8), dp(2), dp(8), dp(8));
-        detailView = new RocketView(this);
-        detailView.setFocus(true);
-        detailView.setOnPick(id -> { if (id != null) openPart(id); });
-        top.addView(detailView, new LinearLayout.LayoutParams(-1, dp(230)));
-        var tools = new LinearLayout(this);
-        tools.setPadding(0, dp(6), 0, 0);
-        top.addView(tools);
-        addHere = Ui.tool(tools, tr("Add here", "안에 추가"), "ic_add", false, 0, this::chooseComponent);
-        deletePart = Ui.tool(tools, tr("Delete", "삭제"), "ic_delete", false, 0, () -> {
-            detail = false;
-            edit(DesignSession::delete);
-        });
-        moveUp = Ui.tool(tools, tr("Up", "위로"), "ic_up", false, 0, () -> edit(DesignSession::moveUp));
-        moveDown = Ui.tool(tools, tr("Down", "아래로"), "ic_down", false, 0, () -> edit(DesignSession::moveDown));
-        undoButtons.add(Ui.tool(tools, tr("Undo", "실행 취소"), "ic_undo", false, 0, () -> edit(DesignSession::undo)));
-        var shape = Ui.card(detailBox);
-        Ui.section(shape, tr("Fin shape", "날개 모양"), "part_freeformfin");
-        Ui.button(shape, tr("Edit the points", "점을 옮겨 모양 바꾸기"), null, Ui.FILLED, this::editFin);
+        detailMass = Ui.text(partBar, "", 14, Ui.DIM);
+        detailMass.setLayoutParams(new LinearLayout.LayoutParams(-2, -2));
+        previousPart = Ui.iconButton(partBar, "ic_previous", tr("Previous part", "이전 부품"), () -> step(-1));
+        nextPart = Ui.iconButton(partBar, "ic_next", tr("Next part", "다음 부품"), () -> step(1));
+        partBar.setVisibility(View.GONE);
+    }
+
+    private void addPartPage(LinearLayout page) {
+        detailBox = Ui.column(this);
+        detailBox.setPadding(dp(6), 0, dp(6), 0);
+        page.addView(detailBox);
+        var shape = Ui.column(this);
+        shape.setPadding(0, dp(4), 0, dp(8));
+        detailBox.addView(shape);
+        Ui.button(shape, tr("Edit the points", "점을 옮겨 모양 바꾸기"), "ic_design", Ui.TONAL, this::editFin);
         finBox = shape;
-        motorBox = Ui.card(detailBox);
-        Ui.section(motorBox, tr("Motor", "모터"), "ic_motor");
-        motorText = Ui.text(motorBox, "", 18, Ui.INK);
+        motorBox = Ui.column(this);
+        motorBox.setPadding(dp(14), dp(10), dp(14), dp(12));
+        motorBox.setBackground(Ui.rounded(this, Ui.FIELD, 16));
+        detailBox.addView(motorBox);
+        Ui.text(motorBox, tr("Motor", "모터"), 13, Ui.DIM);
+        motorText = Ui.text(motorBox, "", 17, Ui.INK);
         Ui.bold(motorText);
         motorNote = Ui.text(motorBox, "", 13, Ui.DIM);
-        motorNote.setPadding(0, 0, 0, dp(10));
+        motorNote.setPadding(0, 0, 0, dp(8));
         var motorRow = Ui.row(motorBox);
         motorChoose = Ui.button(motorRow, tr("Choose motor", "모터 선택"), null, Ui.TONAL,
                 () -> { if (snapshot != null) chooseMotor(snapshot.selectedId(), snapshot.motor()); });
         motorRemove = Ui.button(motorRow, tr("Remove", "모터 제거"), null, Ui.PLAIN, () -> edit(DesignSession::removeMotor));
-        settingsPanel = new FieldPanel(detailBox, (key, value) -> edit(s -> s.set(key, value)));
+        settingsPanel = new FieldPanel(detailBox, (key, value, more) -> edit(s -> s.set(key, value, more)));
+        addHere = Ui.button(settingsPanel.extras, tr("Add a part inside", "이 부품 안에 추가"), "ic_add", Ui.TONAL, this::chooseComponent);
+        ((LinearLayout.LayoutParams) addHere.getLayoutParams()).topMargin = dp(8);
+        var order = Ui.row(settingsPanel.extras);
+        order.setPadding(0, dp(8), 0, 0);
+        moveUp = Ui.button(order, tr("Up", "위로"), "ic_up", Ui.TONAL, () -> edit(DesignSession::moveUp));
+        moveDown = Ui.button(order, tr("Down", "아래로"), "ic_down", Ui.TONAL, () -> edit(DesignSession::moveDown));
+        deletePart = Ui.button(detailBox, tr("Delete this part", "이 부품 삭제"), null, Ui.PLAIN, () -> {
+            detail = false;
+            edit(DesignSession::delete);
+        });
+        deletePart.setTextColor(Ui.ERROR);
+        ((LinearLayout.LayoutParams) deletePart.getLayoutParams()).topMargin = dp(20);
         detailBox.setVisibility(View.GONE);
     }
 
     private void addLaunchPage(LinearLayout page) {
-        var motor = Ui.card(page);
-        Ui.section(motor, tr("Motor", "모터"), "ic_motor");
         motorRows = Ui.column(this);
-        motor.addView(motorRows);
+        page.addView(motorRows);
+        conditionsHost = Ui.column(this);
+        page.addView(conditionsHost);
+        // Rarely needed, so closed at first: the rod, wind, site and atmosphere.
+        conditionsBox = Ui.column(this);
+        conditionsBox.setPadding(dp(14), dp(4), dp(14), dp(10));
+        conditionsBox.setBackground(Ui.rounded(this, Ui.FIELD, 16));
+        page.addView(conditionsBox);
+        conditionsPanel = new FieldPanel(conditionsBox, (key, value, more) -> edit(s -> s.setCondition(key, value)));
+        conditionsBox.setVisibility(View.GONE);
         missing = Ui.note(page);
-        calculate = Ui.button(page, tr("Run simulation", "시뮬레이션 실행"), "ic_play", Ui.FILLED, this::calculateFlight);
-        ((LinearLayout.LayoutParams) calculate.getLayoutParams()).bottomMargin = dp(12);
 
         resultsBox = Ui.column(this);
+        resultsBox.setPadding(dp(6), dp(8), dp(6), 0);
         page.addView(resultsBox);
         staleNote = Ui.note(resultsBox);
         staleNote.setText(tr("The design or conditions have changed. Run the simulation again to update these results.",
                 "설계나 발사 조건이 바뀌었습니다. 아래는 바뀌기 전 결과이니 다시 실행하세요."));
         flightWarnings = Ui.note(resultsBox);
-        var top = Ui.card(resultsBox);
-        top.setPadding(dp(16), dp(16), dp(16), dp(8));
-        headline[0] = new Ui.Metric(top, tr("Apogee", "최고 고도"), 34);
+        headline[0] = Ui.Metric.hero(resultsBox, tr("Apogee", "최고 고도"));
+        variableBox = Ui.chips(resultsBox);
+        noVariables = Ui.text(resultsBox, tr("Tick at least one item.", "하나 이상 선택하세요."), 14, Ui.DIM);
+        plot = new PlotView(this);
+        resultsBox.addView(plot, new LinearLayout.LayoutParams(-1, dp(260)));
+        previousNote = Ui.text(resultsBox, tr("Gray: previous run", "회색: 이전 계산"), 12, Ui.DIM);
+        Ui.text(resultsBox, tr("Pinch to zoom, drag to move, tap to read values.", "두 손가락으로 확대하고, 끌어서 이동하고, 누르면 값이 나옵니다."),
+                12, Ui.DIM).setPadding(0, dp(2), 0, dp(6));
+        enlarge = Ui.button(resultsBox, tr("Full-screen plot", "그래프 크게 보기"), "ic_expand", Ui.TONAL, this::showFullPlot);
+        ((LinearLayout.LayoutParams) enlarge.getLayoutParams()).bottomMargin = dp(8);
         String[] names = {tr("Peak speed", "최고 속력"), tr("Landing speed", "지면 도달 속력"), tr("Flight time", "비행 시간"),
                 tr("Speed leaving the rod", "발사봉 이탈 속력"), tr("Best delay", "권장 지연 시간")};
-        LinearLayout pair = null;
-        for (int i = 0; i < names.length; i++) {
-            if (i % 2 == 0) pair = Ui.row(top);
-            headline[i + 1] = new Ui.Metric(pair, names[i], 18);
-        }
-        var card = Ui.card(resultsBox);
-        Ui.section(card, tr("Plot", "그래프"), "ic_results").setPadding(0, 0, 0, 0);
-        Ui.text(card, tr("Choose what to plot. Everything you tick is shown together.", "볼 데이터를 모두 선택하세요. 선택한 데이터가 한 번에 표시됩니다."),
-                13, Ui.DIM);
-        variableBox = Ui.column(this);
-        card.addView(variableBox);
-        previousNote = Ui.text(card, tr("Gray: previous run", "회색: 이전 계산"), 12, Ui.DIM);
-        noVariables = Ui.text(card, tr("Tick at least one item.", "하나 이상 선택하세요."), 14, Ui.DIM);
-        plot = new PlotView(this);
-        card.addView(plot, new LinearLayout.LayoutParams(-1, dp(260)));
-        Ui.text(card, tr("Pinch to zoom, drag to move, tap to read values.", "두 손가락으로 확대하고, 끌어서 이동하고, 누르면 값이 나옵니다."),
-                12, Ui.DIM).setPadding(0, dp(4), 0, dp(8));
-        enlarge = Ui.button(card, tr("Full-screen plot", "그래프 크게 보기"), "ic_expand", Ui.TONAL, this::showFullPlot);
+        for (int i = 0; i < names.length; i++) headline[i + 1] = Ui.Metric.line(resultsBox, names[i]);
         resultsBox.setVisibility(View.GONE);
+    }
 
-        // Rarely needed, so closed at first: the rod, wind, site and atmosphere.
-        var more = Ui.card(page);
-        more.setPadding(dp(16), dp(4), dp(16), dp(4));
-        conditionsToggle = Ui.toggle(more, tr("Change launch conditions (optional)", "발사 조건 바꾸기 (선택)"));
-        conditionsBox = Ui.column(this);
-        page.addView(conditionsBox);
-        conditionsPanel = new FieldPanel(conditionsBox, (key, value) -> edit(s -> s.setCondition(key, value)));
-        conditionsBox.setVisibility(View.GONE);
-        conditionsToggle.setOnCheckedChangeListener((v, checked) -> {
-            commitPendingSetting();
-            conditionsBox.setVisibility(checked ? View.VISIBLE : View.GONE);
-        });
+    private void openConditions(boolean open) {
+        commitPendingSetting();
+        conditionsOpen = open;
+        conditionsBox.setVisibility(open ? View.VISIBLE : View.GONE);
+        if (snapshot != null) bindConditions(snapshot);
+    }
+    /** The launch conditions in one line; tapping it opens them below. */
+    private void bindConditions(DesignSession.Snapshot next) {
+        var values = new java.util.HashMap<String, String>();
+        for (var field : next.conditions()) values.put(field.key(), field.kind() == ComponentFields.Kind.CHOICE ? "" + field.choice() : field.value());
+        String wind = !"0".equals(values.getOrDefault("WindModelType", "0")) ? tr("Wind by altitude", "고도별 바람")
+                : "0".equals(values.get("Average")) ? tr("No wind", "바람 없음") : tr("Wind", "바람") + " " + values.get("Average") + "\u00a0m/s";
+        String text = wind + "  ·  " + tr("Rod", "발사봉") + "\u00a0" + values.get("LaunchRodLength") + "\u00a0m, " + values.get("LaunchRodAngle") + "°";
+        conditionsHost.removeAllViews();
+        conditionsRow = Ui.item(conditionsHost, "ic_launchpad", text, tr("Change launch conditions", "발사 조건 바꾸기"), "",
+                "ic_chevron", () -> openConditions(!conditionsOpen));
+        var row = (LinearLayout) conditionsRow;
+        row.getChildAt(row.getChildCount() - 1).setRotation(conditionsOpen ? 180 : 0);
     }
 
     // ---- Language, and the design kept while the app restarts for it
@@ -631,7 +696,7 @@ public final class DesignActivity extends Activity {
         Files.write(keptDesign().toPath(), kept.session().export());
         var state = new java.util.Properties();
         state.setProperty("dirty", String.valueOf(kept.dirty()));
-        state.setProperty("tab", String.valueOf(kept.tab()));
+        state.setProperty("screen", SCREENS.get(kept.tab()));
         state.setProperty("language", Lang.current().tag());
         try (var out = Files.newOutputStream(keptState().toPath())) { state.store(out, null); }
     }
@@ -661,12 +726,21 @@ public final class DesignActivity extends Activity {
                 Log.e(TAG, "Names not translated", e);
                 design = DesignSession.open(ork); // the design matters more than its names
             }
-            int page = Integer.parseInt(state.getProperty("tab"));
-            return new Kept(design, Boolean.parseBoolean(state.getProperty("dirty")), page >= 0 && page < tabs.length ? page : DESIGN);
+            return new Kept(design, Boolean.parseBoolean(state.getProperty("dirty")), screen(state));
         } catch (Exception e) {
             Log.e(TAG, "Design not restored", e);
             return null;
         }
+    }
+
+    /** Up to 2.4.2 the tab was a number, with the parts list as a tab of its own. */
+    private static int screen(java.util.Properties state) {
+        int now = SCREENS.indexOf(state.getProperty("screen", ""));
+        return now >= 0 ? now : switch (state.getProperty("tab", "")) {
+            case "2" -> LAUNCH;
+            case "3" -> COMPANY;
+            default -> DESIGN;
+        };
     }
 
     // ---- Other apps: links and the file picker
@@ -681,8 +755,7 @@ public final class DesignActivity extends Activity {
             outside.accept(intent);
         } catch (android.content.ActivityNotFoundException | SecurityException e) {
             backFromOutside();
-            status.setTextColor(Ui.ERROR);
-            status.setText(tr("No app can open this: ", "열 수 있는 앱이 없습니다: ")
+            refuse(tr("No app can open this: ", "열 수 있는 앱이 없습니다: ")
                     + intent.getDataString().replaceAll("^(tel|mailto):|[?]subject=.*", ""));
         }
     }
@@ -719,8 +792,42 @@ public final class DesignActivity extends Activity {
         for (int i = 0; i < pages.length; i++) pages[i].setVisibility(i == index ? View.VISIBLE : View.GONE);
         for (int i = 0; i < tabs.length; i++) tabs[i].setSelected(i == index);
         layoutFigure();
-        layoutParts();
-        boolean inside = index != DESIGN;
+    }
+    /** A part's page leads back to the list, every tab to the design, and the design out of the app. */
+    private void goBack() {
+        if (tab == DESIGN) showPartsList(); else showTab(DESIGN);
+    }
+    private boolean partOpen() { return detail && snapshot != null && snapshot.selectedRow() >= 0; }
+    /**
+     * The drawing stays above the design page. On short windows (landscape, split screen) it
+     * scrolls with the page instead. While typing, only the drawing and the page are left.
+     */
+    private void layoutFigure() {
+        boolean pinned = getResources().getConfiguration().screenHeightDp >= 600, open = partOpen();
+        LinearLayout target = pinned ? figureHost : pageBoxes[DESIGN];
+        if (figureBox.getParent() != target) {
+            ((android.view.ViewGroup) figureBox.getParent()).removeView(figureBox);
+            target.addView(figureBox, 0);
+        }
+        // There, the main action also stands beside the tabs instead of above them.
+        var root = (LinearLayout) footer.getParent();
+        LinearLayout place = pinned ? root : footer;
+        if (bottom.getParent() != place) {
+            ((android.view.ViewGroup) bottom.getParent()).removeView(bottom);
+            if (pinned) root.addView(bottom, root.indexOfChild(footer), new LinearLayout.LayoutParams(-1, -2));
+            else footer.addView(bottom, new LinearLayout.LayoutParams(0, -2, 1.5f));
+        }
+        figureBox.setVisibility(snapshot != null && tab == DESIGN ? View.VISIBLE : View.GONE);
+        partBar.setVisibility(tab == DESIGN && open ? View.VISIBLE : View.GONE);
+        listBox.setVisibility(open ? View.GONE : View.VISIBLE);
+        detailBox.setVisibility(open ? View.VISIBLE : View.GONE);
+        rocketView.setSelectedId(open ? snapshot.selectedId() : null);
+        header.setVisibility(keyboard ? View.GONE : View.VISIBLE);
+        footer.setVisibility(keyboard ? View.GONE : View.VISIBLE);
+        addPart.setVisibility(tab == DESIGN ? View.VISIBLE : View.GONE);
+        calculate.setVisibility(tab == LAUNCH ? View.VISIBLE : View.GONE);
+        bottom.setVisibility(keyboard || tab == COMPANY || tab == DESIGN && open ? View.GONE : View.VISIBLE);
+        boolean inside = tab != DESIGN || open;
         if (inside && !backRegistered) {
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
                     android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, goBack);
@@ -729,34 +836,13 @@ public final class DesignActivity extends Activity {
         }
         backRegistered = inside;
     }
-    /** A part's page leads back to the list, every tab to the design, and the design out of the app. */
-    private void goBack() {
-        if (tab == PARTS && detail) showPartsList(); else showTab(DESIGN);
-    }
-    /**
-     * The drawing stays above the design page. On short windows (landscape, split screen) it
-     * scrolls with the page instead.
-     */
-    private void layoutFigure() {
-        boolean pinned = getResources().getConfiguration().screenHeightDp >= 600;
-        LinearLayout target = pinned ? figureHost : pageBoxes[DESIGN];
-        if (figureBox.getParent() != target) {
-            ((android.view.ViewGroup) figureBox.getParent()).removeView(figureBox);
-            target.addView(figureBox, 0);
-        }
-        figureBox.setVisibility(snapshot != null && tab == DESIGN ? View.VISIBLE : View.GONE);
-        footer.setVisibility(keyboard ? View.GONE : View.VISIBLE);
-    }
-    private void layoutParts() {
-        boolean page = detail && snapshot != null && snapshot.selectedRow() >= 0;
-        listBox.setVisibility(page ? View.GONE : View.VISIBLE);
-        detailBox.setVisibility(page ? View.VISIBLE : View.GONE);
-    }
     private void showPartsList() {
         commitPendingSetting();
         detail = false;
-        layoutParts();
-        pages[PARTS].scrollTo(0, 0);
+        openedStability = Double.NaN;
+        if (snapshot != null) bindSummary(snapshot);
+        layoutFigure();
+        pages[DESIGN].scrollTo(0, 0);
     }
     @Override public void onConfigurationChanged(android.content.res.Configuration config) {
         super.onConfigurationChanged(config);
@@ -827,48 +913,46 @@ public final class DesignActivity extends Activity {
     private void edit(java.util.function.Function<DesignSession, Boolean> action, Runnable changed) {
         if (busy || snapshot == null) return;
         commitPendingSetting();
+        pendingEdits++;
         engine.execute(() -> {
             try {
-                if (session == null) return;
                 boolean done = action.apply(session);
                 var next = session.snapshot();
                 if (next.fieldError() != null) refused = next.fieldError();
                 runOnUiThread(() -> {
                     if (isDestroyed()) return;
+                    pendingEdits--;
                     if (done) designChanged();
                     applySnapshot(next);
                     if (!done && next.fieldError() != null && next.fieldError().startsWith("FinPoints: ")) {
-                        say(FinEditor.message(next.fieldError().substring(11)));
-                        status.setTextColor(Ui.ERROR);
+                        refuse(FinEditor.message(next.fieldError().substring(11)));
                     }
                     if (done && changed != null) changed.run();
                 });
             } catch (Exception | LinkageError e) {
-                runOnUiThread(() -> { if (!isDestroyed()) fail(e); });
+                runOnUiThread(() -> {
+                    if (isDestroyed()) return;
+                    pendingEdits--;
+                    fail(e);
+                });
             }
         });
     }
-    private void pick(String id) {
-        edit(s -> {
-            s.select(id);
-            return false;
-        });
-    }
 
-    // ---- Design: steps and palette
+    // ---- Building
 
-    /** Adds a part where it belongs (see {@link Builder}). */
+    /** Adds a part where it belongs (see {@link Builder}) and opens its settings. */
     private void build(String key) {
         if (snapshot == null || busy) return;
         for (var option : snapshot.add()) {
             if (!option.key().equals(key)) continue;
             if (option.place() == null) {
-                say(tr("Add a body tube first.", "먼저 동체를 추가하세요."));
-                status.setTextColor(Ui.ERROR);
+                refuse(tr("Add a body tube first.", "먼저 동체를 추가하세요."));
                 return;
             }
             edit(s -> s.build(key), () -> {
                 added();
+                openPart(snapshot.selectedId());
                 if (key.equals("Freeform")) editFin();
             });
         }
@@ -884,8 +968,7 @@ public final class DesignActivity extends Activity {
         // Motor data is nominal: half a millimetre less keeps motors that only just exceed the space out.
         double room = snapshot.motorRoom() - 0.0005;
         if (room < 0.0055) {
-            say(tr("There is no room for a motor tube in the body tube.", "동체 안에 모터 튜브가 들어갈 공간이 없습니다."));
-            status.setTextColor(Ui.ERROR);
+            refuse(tr("There is no room for a motor tube in the body tube.", "동체 안에 모터 튜브가 들어갈 공간이 없습니다."));
             return;
         }
         commitPendingSetting();
@@ -905,13 +988,9 @@ public final class DesignActivity extends Activity {
         finEditor.show();
     }
 
+    /** Adds what is missing for a building step. */
     private void doStep(String step) {
         if (snapshot == null || busy) return;
-        String part = snapshot.built().get(step);
-        if (part != null) {
-            openPart(part);
-            return;
-        }
         boolean body = snapshot.built().containsKey("body");
         switch (step) {
             case "nose" -> build("Nosecone");
@@ -932,69 +1011,35 @@ public final class DesignActivity extends Activity {
         }
     }
 
+    /** What to add next, and what follows; nothing once the rocket is complete. */
     private void bindSteps(DesignSession.Snapshot next) {
-        steps.removeAllViews();
-        stepRows.clear();
+        nextBox.removeAllViews();
+        nextStep = null;
         Map<String, String[]> texts = Map.of(
                 "nose", new String[]{tr("Nose cone", "노즈콘"), tr("The front of the rocket", "로켓의 맨 앞부분"), "part_nosecone"},
                 "body", new String[]{tr("Body tube", "동체"), tr("Holds all the other parts", "다른 부품이 들어가는 몸통"), "part_bodytube"},
                 "fins", new String[]{tr("Fins", "날개"), tr("Keep the rocket flying straight", "로켓이 똑바로 날게 함"), "part_trapezoidfin"},
-                "motor", new String[]{tr("Motor", "모터"), tr("Choose one (default: Estes A3-4T)", "모터 고르기 (기본: Estes A3-4T)"), "part_innertube"},
+                "motor", new String[]{tr("Motor", "모터"), tr("Choose one (default: Estes A3-4T)", "모터 고르기 (기본: Estes A3-4T)"), "ic_motor"},
                 "recovery", new String[]{tr("Recovery", "회수 장치"), tr("Parachute or streamer", "낙하산 또는 스트리머"), "part_parachute"});
-        boolean nextFound = false;
-        for (int i = 0; i < STEPS.size(); i++) {
-            String step = STEPS.get(i), part = next.built().get(step);
-            boolean now = part == null && !nextFound;
-            nextFound |= now;
-            String detailText = texts.get(step)[1], icon = texts.get(step)[2];
-            for (var row : next.rows()) if (row.id().equals(part)) {
-                icon = "part_" + row.icon();
-                boolean same = row.name().equals(texts.get(step)[0]);
-                detailText = (same ? "" : row.name() + (row.size().isEmpty() ? "" : "  ·  ")) + row.size();
-            }
-            if (step.equals("motor")) {
-                for (var mount : next.mounts()) {
-                    if (mount.id().equals(part)) detailText = mount.motor().manufacturer() + " " + mount.motor().designation();
-                }
-            }
-            var row = new LinearLayout(this);
-            row.setGravity(Gravity.CENTER_VERTICAL);
-            row.setMinimumHeight(dp(60));
-            row.setPadding(dp(8), dp(6), dp(8), dp(6));
-            row.setBackground(Ui.ripple(this, Ui.rounded(this, now ? Ui.TONE : 0, 14), 14));
-            var badge = new TextView(this);
-            badge.setGravity(Gravity.CENTER);
-            badge.setTextSize(14);
-            badge.setBackground(Ui.rounded(this, part != null ? Ui.alpha(Ui.GOOD, 0x30) : now ? Ui.PRIMARY : Ui.FIELD, 14));
-            badge.setTextColor(part != null ? Ui.GOOD : now ? Ui.ON_PRIMARY : Ui.DIM);
-            badge.setText(part != null ? "✓" : String.valueOf(i + 1));
-            Ui.bold(badge);
-            row.addView(badge, new LinearLayout.LayoutParams(dp(28), dp(28)));
-            var image = Ui.image(row, Ui.icon(this, icon, now ? Ui.ON_TONE : Ui.PRIMARY, 40, 32), 48, 32);
-            image.setPadding(dp(8), 0, 0, 0);
-            var names = Ui.column(this);
-            names.setPadding(dp(12), 0, dp(8), 0);
-            var name = Ui.text(names, texts.get(step)[0], 16, now ? Ui.ON_TONE : Ui.INK);
-            name.setPadding(0, 0, 0, 0);
-            Ui.bold(name);
-            Ui.text(names, detailText, 13, now ? Ui.ON_TONE : Ui.DIM).setPadding(0, 0, 0, 0);
-            row.addView(names, new LinearLayout.LayoutParams(0, -2, 1));
-            Ui.image(row, Ui.icon(this, part != null ? "ic_next" : "ic_add", now ? Ui.ON_TONE : Ui.DIM, 22, 22), 22, 22);
-            row.setContentDescription(texts.get(step)[0] + ", " + (part != null ? tr("done", "완료") : tr("Add", "추가")) + ", " + detailText);
-            row.setOnClickListener(v -> doStep(step));
-            steps.addView(row, new LinearLayout.LayoutParams(-1, -2));
-            stepRows.put(step, row);
-        }
-        if (!nextFound) {
-            var done = Ui.button(steps, tr("Ready: go to Launch", "조립 완료! 발사 탭으로"), "ic_check", Ui.TONAL, () -> showTab(LAUNCH));
-            ((LinearLayout.LayoutParams) done.getLayoutParams()).topMargin = dp(6);
+        var left = STEPS.stream().filter(step -> !next.built().containsKey(step)).toList();
+        if (left.isEmpty()) return;
+        String step = left.get(0);
+        var row = Ui.item(nextBox, texts.get(step)[2], String.format(Locale.ROOT, tr("Add: %s", "%s 추가"), texts.get(step)[0]),
+                texts.get(step)[1], "", "ic_add", () -> doStep(step));
+        row.setBackground(Ui.ripple(this, Ui.rounded(this, Ui.TONE, 16), 16));
+        row.setMinimumHeight(dp(66));
+        ((LinearLayout.LayoutParams) row.getLayoutParams()).topMargin = dp(8);
+        nextStep = row;
+        if (left.size() > 1) {
+            Ui.text(nextBox, tr("Then: ", "그다음: ") + String.join(" → ", left.stream().skip(1).map(s -> texts.get(s)[0]).toList()), 13, Ui.DIM)
+                    .setPadding(dp(10), dp(8), dp(10), 0);
         }
     }
 
-    /** Component tiles in the desktop's groups (without headings when {@code grouped} is false). */
-    private void addTiles(LinearLayout box, List<DesignSession.AddOption> options, boolean grouped, Map<String, View> tiles,
+    /** Component tiles in groups (without headings when {@code grouped} is false); {@code faded} ones have no place yet. */
+    private void addTiles(LinearLayout box, List<DesignSession.AddOption> options, boolean grouped, boolean placed,
                           java.util.function.Consumer<String> action) {
-        tiles.clear();
+        dialogTiles.clear();
         String group = null;
         LinearLayout row = null;
         var rows = new ArrayList<LinearLayout>();
@@ -1002,7 +1047,7 @@ public final class DesignActivity extends Activity {
             if (grouped && !option.group().equals(group)) {
                 group = option.group();
                 row = null;
-                Ui.text(box, group, 13, Ui.DIM).setPadding(0, dp(8), 0, dp(6));
+                Ui.text(box, group, 13, Ui.DIM).setPadding(0, dp(6), 0, dp(6));
             }
             if (row == null || row.getChildCount() == 3) {
                 row = Ui.row(box);
@@ -1011,13 +1056,14 @@ public final class DesignActivity extends Activity {
             }
             var tile = Ui.column(this);
             tile.setGravity(Gravity.CENTER);
-            tile.setPadding(dp(4), dp(10), dp(4), dp(8));
+            tile.setPadding(dp(4), dp(8), dp(4), dp(6));
             tile.setBackground(Ui.ripple(this, Ui.rounded(this, Ui.FIELD, 14), 14));
             tile.setContentDescription(option.label());
-            Ui.image(tile, Ui.icon(this, "part_" + option.icon(), Ui.PRIMARY, 60, 48), 60, 48);
+            Ui.image(tile, Ui.icon(this, "part_" + option.icon(), Ui.PRIMARY, 50, 40), 50, 40);
             Ui.text(tile, option.label(), 13, Ui.INK).setGravity(Gravity.CENTER);
+            if (placed && option.place() == null) tile.setAlpha(0.38f);
             tile.setOnClickListener(v -> action.accept(option.key()));
-            tiles.put(option.key(), tile);
+            dialogTiles.put(option.key(), tile);
             row.addView(tile, new LinearLayout.LayoutParams(0, -1, 1));
         }
         // Short rows keep the tile width of full ones.
@@ -1025,27 +1071,28 @@ public final class DesignActivity extends Activity {
             while (tilesRow.getChildCount() < 3) tilesRow.addView(new android.widget.Space(this), new LinearLayout.LayoutParams(0, -1, 1));
         }
     }
-    private void showTiles(String title, List<DesignSession.AddOption> options, boolean grouped, java.util.function.Consumer<String> action) {
-        var box = Ui.column(this);
-        box.setPadding(dp(16), dp(20), dp(16), dp(4));
-        Ui.section(box, title, null);
-        addTiles(box, options, grouped, dialogTiles, key -> {
+    private void showTiles(String title, List<DesignSession.AddOption> options, boolean grouped, boolean placed, java.util.function.Consumer<String> action) {
+        var box = sheetBox(title);
+        addTiles(box, options, grouped, placed, key -> {
             tileDialog.dismiss();
             action.accept(key);
         });
-        var scroll = new ScrollView(this);
-        scroll.addView(box);
-        tileDialog = new AlertDialog.Builder(this).setView(scroll).setNegativeButton(android.R.string.cancel, null).create();
-        Ui.show(tileDialog);
+        tileDialog = Ui.sheet(this, box);
+    }
+    private void chooseAnyPart() {
+        if (snapshot != null && !busy) showTiles(tr("Add a part", "부품 추가"), snapshot.add(), true, true, this::build);
     }
     private void chooseKind(String title, List<String> keys) {
-        showTiles(title, snapshot.add().stream().filter(o -> keys.contains(o.key())).toList(), false, this::build);
+        showTiles(title, snapshot.add().stream().filter(o -> keys.contains(o.key())).toList(), false, true, this::build);
     }
     /** Exact placement, with the desktop's rules: only what fits inside (or right after) the open part. */
     private void chooseComponent() {
         if (snapshot == null || busy) return;
-        showTiles(tr("Add here", "안에 추가"), snapshot.add().stream().filter(DesignSession.AddOption::enabled).toList(), true,
-                key -> edit(s -> s.add(key)));
+        showTiles(tr("Add a part inside", "이 부품 안에 추가"), snapshot.add().stream().filter(DesignSession.AddOption::enabled).toList(), true, false,
+                key -> edit(s -> s.add(key), () -> {
+                    added();
+                    openPart(snapshot.selectedId());
+                }));
     }
     /** The gallery, or the page of one example. */
     private void showExamples(Builder.Example only) {
@@ -1058,119 +1105,118 @@ public final class DesignActivity extends Activity {
 
     // ---- Showing the design
 
-    private void showView(RocketFigureData.View view) {
-        rocketView.setView(view);
-        sideView.setSelected(view == RocketFigureData.View.SIDE);
-        backView.setSelected(view == RocketFigureData.View.BACK);
-    }
     private void applySnapshot(DesignSession.Snapshot next) {
-        boolean first = snapshot == null;
         snapshot = next;
         var chosen = next.selectedRow() < 0 ? null : next.rows().get(next.selectedRow());
         rocketView.setData(next.figure());
-        rocketView.setSelectedId(next.selectedId());
-        layoutFigure();
         boolean fresh = next.built().keySet().equals(java.util.Set.of("nose")) && next.rows().size() == 3;
         examplesCard.setVisibility(fresh ? View.VISIBLE : View.GONE);
-        examplesButton.setVisibility(fresh ? View.GONE : View.VISIBLE);
         if (fresh && !tilesStarted) {
             tilesStarted = true;
             loadTile(0);
         }
         bindSummary(next);
-        bindSteps(next);
-        if (first) addTiles(palette, next.add(), true, paletteTiles, this::build);
-        for (var option : next.add()) paletteTiles.get(option.key()).setAlpha(option.place() != null ? 1 : 0.38f);
-        // On the first screen the steps come first; the nose cone's step opens the same page.
-        chosenCard.setVisibility(chosen == null || fresh ? View.GONE : View.VISIBLE);
         if (chosen != null) {
-            chosenName.setText(chosen.name());
-            Ui.setIcon(chosenName, "part_" + chosen.icon());
-            chosenSize.setText(described(chosen));
             detailName.setText(chosen.name());
-            Ui.setIcon(detailName, "part_" + chosen.icon());
-            detailSize.setText(described(chosen));
+            detailMass.setText(chosen.mass());
         }
-        tree.removeAllViews();
-        for (var row : next.rows()) addTreeRow(row);
-        detailView.setData(next.figure());
-        detailView.setSelectedId(next.selectedId());
+        bindList(next);
+        bindSteps(next);
         settingsPanel.bind(next.selectedId(), next.fields(), next.fieldError());
         conditionsPanel.bind("conditions", next.conditions(), next.fieldError());
         finBox.setVisibility(next.fin() == null ? View.GONE : View.VISIBLE);
         bindMotor(next.motor());
         bindLaunch(next);
-        layoutParts();
+        layoutFigure();
         controls();
     }
-    private static String described(DesignSession.Row row) {
-        return (row.name().equals(row.type()) ? "" : row.type() + (row.size().isEmpty() ? "" : "  ·  ")) + row.size();
-    }
 
-    /** Large rows: icon, name, then type and main size. */
-    private void addTreeRow(DesignSession.Row row) {
-        var view = new LinearLayout(this);
-        view.setGravity(Gravity.CENTER_VERTICAL);
-        view.setMinimumHeight(dp(64));
-        view.setPadding(dp(8 + 14 * row.depth()), dp(6), dp(8), dp(6));
-        view.setBackground(Ui.ripple(this, Ui.rounded(this, 0, 12), 12));
-        Ui.image(view, Ui.icon(this, "part_" + row.icon(), Ui.PRIMARY, 50, 40), 50, 40);
-        var names = Ui.column(this);
-        names.setPadding(dp(12), 0, dp(8), 0);
-        var name = Ui.text(names, row.name(), 17, Ui.INK);
-        name.setPadding(0, 0, 0, 0);
-        Ui.bold(name);
-        String more = described(row);
-        if (!more.isEmpty()) Ui.text(names, more, 14, Ui.DIM).setPadding(0, 0, 0, 0);
-        view.addView(names, new LinearLayout.LayoutParams(0, -2, 1));
-        Ui.image(view, Ui.icon(this, "ic_next", Ui.DIM, 22, 22), 22, 22);
-        view.setContentDescription(more.isEmpty() ? row.name() : row.name() + ", " + more);
-        view.setOnClickListener(v -> openPart(row.id()));
-        tree.addView(view, new LinearLayout.LayoutParams(-1, -2));
+    /** The parts, without the rocket itself and its only stage; every motor follows its mount. */
+    private List<DesignSession.Row> listed() {
+        long stages = snapshot.rows().stream().filter(r -> r.depth() == 1).count();
+        return snapshot.rows().stream().filter(r -> r.depth() > (stages > 1 ? 0 : 1)).toList();
     }
-    /** Opens a part's own page on the parts tab. */
+    private void bindList(DesignSession.Snapshot next) {
+        tree.removeAllViews();
+        partRows.clear();
+        var rows = listed();
+        int top = rows.isEmpty() ? 0 : rows.get(0).depth();
+        for (var row : rows) {
+            String more = row.name().equals(row.type()) ? row.size() : row.type() + (row.size().isEmpty() ? "" : "  ·  " + row.size());
+            partRows.put(row.id(), indent(Ui.item(tree, "part_" + row.icon(), row.name(), more, row.mass(), "ic_next", () -> openPart(row.id())), row.depth() - top));
+            for (var mount : next.mounts()) {
+                if (!mount.id().equals(row.id())) continue;
+                boolean empty = mount.motor().digest() == null;
+                partRows.put("motor " + row.id(), indent(Ui.item(tree, "ic_motor", empty ? tr("No motor yet.", "아직 모터가 없습니다.") : motorName(mount.motor()),
+                        empty ? tr("Choose motor", "모터 선택") : tr("Motor", "모터"), mount.motor().mass(), "ic_next",
+                        () -> chooseMotor(mount.id(), mount.motor())), row.depth() - top + 1));
+            }
+        }
+    }
+    private View indent(View row, int depth) {
+        row.setPadding(row.getPaddingLeft() + dp(14 * Math.min(4, depth)), row.getPaddingTop(), row.getPaddingRight(), row.getPaddingBottom());
+        return row;
+    }
+    /** Shows a part's settings below the drawing. */
     private void openPart(String id) {
         if (busy || snapshot == null || id == null) return;
-        boolean same = tab == PARTS && detail;
-        pick(id); // also applies a value typed for the previous part
+        boolean same = partOpen() && id.equals(snapshot.selectedId());
+        edit(s -> { // also applies a value typed for the previous part
+            s.select(id);
+            return false;
+        });
+        if (!same) {
+            var s = snapshot.figure().summary;
+            openedStability = judged(snapshot) ? s.stabilityCalibers() : Double.NaN;
+            pages[DESIGN].scrollTo(0, 0);
+        }
         detail = true;
-        showTab(PARTS);
-        if (!same) pages[PARTS].scrollTo(0, 0);
+        showTab(DESIGN);
     }
     private void step(int by) {
         if (snapshot == null) return;
-        int index = snapshot.selectedRow() + by;
-        if (snapshot.selectedRow() >= 0 && index >= 0 && index < snapshot.rows().size()) openPart(snapshot.rows().get(index).id());
+        var rows = listed();
+        int index = listIndex() + by;
+        if (listIndex() >= 0 && index >= 0 && index < rows.size()) openPart(rows.get(index).id());
+    }
+    private int listIndex() {
+        var rows = listed();
+        for (int i = 0; i < rows.size(); i++) if (rows.get(i).id().equals(snapshot.selectedId())) return i;
+        return -1;
     }
 
+    /** Stability means little before there are fins and a motor. */
+    private static boolean judged(DesignSession.Snapshot next) {
+        return next.figure().summary.hasStability() && next.built().containsKey("fins") && next.built().containsKey("motor");
+    }
     /** Same quantities as the desktop design-view text (RocketInfo), in mm and g. */
     private void bindSummary(DesignSession.Snapshot next) {
         var s = next.figure().summary;
         heading.setText(s.name());
-        // Stability means little before there are fins and a motor.
-        boolean judged = s.hasStability() && next.built().containsKey("fins") && next.built().containsKey("motor");
-        boolean low = judged && s.stabilityCalibers() < 1;
+        boolean judged = judged(next), low = judged && s.stabilityCalibers() < 1;
         rocketView.setShowCp(judged);
-        detailView.setShowCp(judged);
-        String margin = judged ? String.format(Locale.ROOT, "%.2f cal", s.stabilityCalibers()) : "–";
-        quickInfo.setTextColor(low ? Ui.WARN : judged ? Ui.GOOD : Ui.DIM);
-        quickInfo.setText(tr("Stability", "안정성") + " " + margin);
-        stabilityText.setTextColor(low ? Ui.WARN : Ui.INK);
-        stabilityText.setText(margin);
-        stabilityBar.set(judged ? s.stabilityCalibers() : Double.NaN);
-        stabilityNote.setText(judged ? String.format(Locale.ROOT, tr("%.1f %% of length  ·  at Mach %.2f", "길이의 %.1f %%  ·  Mach %.2f 기준"),
-                s.stabilityPercent(), s.mach()) : tr("Shown once there are fins and a motor.", "날개와 모터를 추가하면 표시됩니다."));
-        String[] values = {millimeters(s.cgX()), judged ? millimeters(s.cpX()) : "–", millimeters(s.lengthMeters()),
-                millimeters(s.maxDiameterMeters()), String.format(Locale.ROOT, "%.1f g", s.massWithMotorsKg() * 1000),
-                s.motors().isEmpty() ? tr("None", "없음") : s.motors()};
-        for (int i = 0; i < facts.length; i++) facts[i].set(values[i], null);
-        var text = new StringBuilder();
-        if (low) {
-            text.append(tr("Margin is below 1 caliber: consider larger fins or more nose weight.",
-                    "안정성 여유가 1 cal 미만입니다. 날개를 키우거나 노즈 쪽 무게를 늘리는 것을 검토하세요."));
+        double change = s.stabilityCalibers() - openedStability;
+        String value = (judged ? String.format(Locale.ROOT, "%.2f cal", s.stabilityCalibers()) : "–")
+                + (judged && Math.abs(change) >= 0.005 ? String.format(Locale.ROOT, " (%+.2f)", change) : "");
+        String full = (low ? tr("Low stability", "안정성 낮음") : tr("Stability", "안정성")) + " " + value;
+        // Long words must not push the length and mass aside: then without "low", then without any.
+        float room = dp(getResources().getConfiguration().screenWidthDp) * 0.46f - dp(28);
+        String text = full;
+        for (String shorter : new String[]{tr("Stability", "안정성") + " " + value, value}) {
+            if (stability.getPaint().measureText(text) > room) text = shorter;
         }
-        for (var warning : s.warnings()) text.append(text.length() > 0 ? "\n" : "").append(warning);
-        note(warnings, text.toString());
+        stability.setText(text);
+        stability.setContentDescription(full);
+        int color = low ? Ui.WARN : judged ? Ui.GOOD : Ui.DIM;
+        stability.setCompoundDrawablePadding(dp(6));
+        stability.setCompoundDrawablesRelative(low && !text.equals(full) ? Ui.icon(this, "ic_warning", color, 16, 16) : null, null, null, null);
+        stability.setTextColor(color);
+        stability.setBackground(Ui.ripple(this, Ui.rounded(this, low ? Ui.WARN_BACK : judged ? Ui.alpha(Ui.GOOD, 0x22) : Ui.FIELD, 18), 18));
+        lengthText.setText(String.format(Locale.ROOT, "%.0f mm", s.lengthMeters() * 1000));
+        massText.setText(String.format(Locale.ROOT, "%.1f g", s.massWithMotorsKg() * 1000));
+        lengthText.setContentDescription(tr("Length", "길이") + " " + lengthText.getText());
+        massText.setContentDescription(tr("Mass with motor", "무게 (모터 포함)") + " " + massText.getText());
+        note(warnings, String.join("\n", s.warnings()));
     }
     private static void note(TextView view, String text) {
         view.setText(text);
@@ -1182,15 +1228,13 @@ public final class DesignActivity extends Activity {
 
     /** Desktop motor configuration for the open mount, in the flown configuration. */
     private void bindMotor(DesignSession.MotorState motor) {
-        motorBox.setVisibility(motor == null ? View.GONE : View.VISIBLE);
+        motorBox.setVisibility(motor == null || !motor.mount() ? View.GONE : View.VISIBLE);
         if (motor == null) return;
         motorText.setText(motorName(motor));
         motorNote.setText((motor.digest() == null ? ""
                 : tr("Delay ", "지연 ") + MotorChooser.delay(motor.delay()) + (Double.isFinite(motor.delay()) ? " s  ·  " : "  ·  "))
                 + String.format(Locale.ROOT, "%s %.1f × %.1f mm", DesignSession.text("TCMotorSelPan.MotorMountDimensions"),
-                motor.mountDiameter() * 1000, motor.mountLength() * 1000)
-                + (motor.mount() ? "" : "\n" + tr("Not a motor mount yet: choosing a motor makes it one.",
-                "아직 모터 마운트가 아닙니다. 모터를 고르면 마운트로 바뀝니다.")));
+                motor.mountDiameter() * 1000, motor.mountLength() * 1000));
     }
     private static String motorName(DesignSession.MotorState motor) {
         return motor.digest() == null ? tr("None", "없음") : motor.manufacturer() + " " + motor.designation();
@@ -1212,21 +1256,15 @@ public final class DesignActivity extends Activity {
     private void bindLaunch(DesignSession.Snapshot next) {
         motorRows.removeAllViews();
         for (var mount : next.mounts()) {
-            var row = new LinearLayout(this);
-            row.setGravity(Gravity.CENTER_VERTICAL);
-            row.setPadding(0, dp(2), 0, dp(2));
-            motorRows.addView(row);
-            var names = Ui.column(this);
-            Ui.bold(Ui.text(names, motorName(mount.motor()), 18, Ui.INK));
-            Ui.text(names, mount.name(), 13, Ui.DIM);
-            row.addView(names, new LinearLayout.LayoutParams(0, -2, 1));
-            var change = Ui.button(row, mount.motor().digest() == null ? tr("Choose motor", "모터 선택") : tr("Change", "변경"), null, Ui.TONAL, () -> chooseMotor(mount.id(), mount.motor()));
-            change.setLayoutParams(new LinearLayout.LayoutParams(dp(112), -2));
+            boolean empty = mount.motor().digest() == null;
+            Ui.item(motorRows, "ic_motor", empty ? tr("No motor yet.", "아직 모터가 없습니다.") : motorName(mount.motor()),
+                    (empty ? tr("Choose motor", "모터 선택") : tr("Change the motor", "모터 바꾸기")) + (next.mounts().size() > 1 ? "  ·  " + mount.name() : ""),
+                    "", "ic_next", () -> chooseMotor(mount.id(), mount.motor()));
         }
         if (next.mounts().isEmpty()) {
-            Ui.text(motorRows, tr("No motor yet.", "아직 모터가 없습니다."), 14, Ui.DIM).setPadding(0, 0, 0, dp(8));
-            Ui.button(motorRows, tr("Choose motor", "모터 선택"), "ic_add", Ui.TONAL, () -> doStep("motor"));
+            Ui.item(motorRows, "ic_motor", tr("No motor yet.", "아직 모터가 없습니다."), tr("Choose motor", "모터 선택"), "", "ic_add", () -> doStep("motor"));
         }
+        bindConditions(next);
         var absent = new ArrayList<String>();
         if (!next.built().containsKey("body")) absent.add(tr("Body tube", "동체"));
         if (!next.built().containsKey("fins")) absent.add(tr("Fins", "날개"));
@@ -1235,49 +1273,59 @@ public final class DesignActivity extends Activity {
         note(missing, absent.isEmpty() ? "" : tr("Still missing: ", "아직 없는 부품: ") + String.join(", ", absent));
     }
 
+    private interface Apply {
+        /** {@code more}: goes with the previous change (a button that is held down). */
+        void set(String key, String value, boolean more);
+    }
+
     /**
-     * Desktop-dialog style fields (component settings, launch conditions). Rebuilt only when
-     * another owner or another set of fields is shown; otherwise refreshed in place so the field
-     * being typed in keeps focus.
+     * Desktop-dialog style fields (component settings, launch conditions), one per line: the usual
+     * ones, then a switch for all others. Rebuilt only when another owner or another set of fields
+     * is shown; otherwise refreshed in place so the field being typed in keeps focus.
      */
     private final class FieldPanel {
-        final LinearLayout box;
+        final LinearLayout box, more, extras;
         final java.util.Map<String, View> views = new java.util.HashMap<>();
-        private final java.util.function.BiConsumer<String, String> apply;
+        private final Apply apply;
         private String owner;
         private List<String> keys = List.of();
         private List<ComponentFields.Field> all = List.of();
         final CompoundButton advanced;
-        /** The card and the half-filled row that new fields go into. */
-        private LinearLayout card, half;
 
-        FieldPanel(LinearLayout parent, java.util.function.BiConsumer<String, String> apply) {
-            this.box = Ui.column(DesignActivity.this);
+        FieldPanel(LinearLayout parent, Apply apply) {
             this.apply = apply;
+            box = Ui.column(DesignActivity.this);
+            parent.addView(box, 0);
             advanced = Ui.toggle(parent, tr("Advanced settings", "고급 설정"));
-            advanced.setPadding(dp(8), 0, dp(8), 0);
-            advanced.setVisibility(View.GONE);
+            more = Ui.column(DesignActivity.this);
+            parent.addView(more);
+            extras = Ui.column(DesignActivity.this);
+            extras.setVisibility(View.GONE);
+            parent.addView(extras);
             advanced.setOnCheckedChangeListener((v, checked) -> {
                 commitPendingSetting();
+                extras.setVisibility(checked ? View.VISIBLE : View.GONE);
                 bind(owner, all, null);
                 enable(!busy);
             });
-            parent.addView(box);
         }
 
         void bind(String newOwner, List<ComponentFields.Field> every, String error) {
             all = every;
             var basic = ComponentFields.basic(every);
-            advanced.setVisibility(basic.size() < every.size() ? View.VISIBLE : View.GONE);
-            var fields = advanced.isChecked() ? every : basic;
+            var others = advanced.isChecked() ? ComponentFields.advanced(every) : List.<ComponentFields.Field>of();
+            advanced.setVisibility(ComponentFields.advanced(every).isEmpty() ? View.GONE : View.VISIBLE);
+            var fields = new ArrayList<>(basic);
+            fields.addAll(others);
             var newKeys = fields.stream().map(ComponentFields.Field::key).toList();
             binding = true;
             try {
                 if (!java.util.Objects.equals(owner, newOwner) || !newKeys.equals(keys)) {
                     box.removeAllViews();
-                    card = half = null;
+                    more.removeAllViews();
                     views.clear();
-                    for (var field : fields) views.put(field.key(), view(field));
+                    for (var field : basic) views.put(field.key(), view(box, field));
+                    for (var field : others) views.put(field.key(), view(more, field));
                     owner = newOwner;
                     keys = newKeys;
                 } else {
@@ -1292,63 +1340,45 @@ public final class DesignActivity extends Activity {
                     input.setError(message);
                     input.requestFocus();
                 }
-                say(message);
-                status.setTextColor(Ui.ERROR);
+                refuse(message);
             }
         }
 
-        /** One card per desktop heading; short number fields share a row in pairs. */
-        private View view(ComponentFields.Field field) {
-            if (field.kind() == ComponentFields.Kind.HEADER) {
-                card = Ui.card(box);
-                half = null;
-                return Ui.section(card, field.label(), null);
-            }
-            if (card == null) card = Ui.card(box);
+        private View view(LinearLayout card, ComponentFields.Field field) {
             String label = field.label();
             switch (field.kind()) {
-                case INFO -> {
-                    half = null;
-                    return Ui.pair(card, label, (field.value() + " " + field.unit()).trim());
+                case HEADER -> {
+                    var title = Ui.section(card, label, null);
+                    title.setPadding(0, dp(12), 0, dp(2));
+                    return title;
                 }
+                case INFO -> { return Ui.pair(card, label, (field.value() + " " + field.unit()).trim()); }
                 case TOGGLE -> {
-                    half = null;
                     var check = Ui.toggle(card, label);
                     check.setChecked(field.choice() == 1);
                     check.setOnCheckedChangeListener((v, checked) -> {
-                        if (!binding) apply.accept(field.key(), String.valueOf(checked));
+                        if (!binding) apply.set(field.key(), String.valueOf(checked), false);
                     });
                     return check;
                 }
                 case CHOICE -> {
-                    half = null;
-                    var spinner = Ui.spinner(card, label);
+                    var spinner = Ui.choice(card, label);
                     spinner.setAdapter(Ui.choices(DesignActivity.this, field.choices()));
                     spinner.setSelection(field.choice(), false);
-                    spinner.setTag(field.choice());
+                    spinner.setTag(field);
                     spinner.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
                         @Override public void onItemSelected(android.widget.AdapterView<?> p, View v, int i, long id) {
-                            if (!binding && !Integer.valueOf(i).equals(spinner.getTag())) {
-                                spinner.setTag(i);
-                                apply.accept(field.key(), String.valueOf(i));
-                            }
+                            if (!binding && i != ((ComponentFields.Field) spinner.getTag()).choice()) apply.set(field.key(), String.valueOf(i), false);
                         }
                         @Override public void onNothingSelected(android.widget.AdapterView<?> p) {}
                     });
                     return spinner;
                 }
                 default -> {
-                    boolean number = field.kind() != ComponentFields.Kind.TEXT;
-                    LinearLayout parent = card;
-                    if (!number || label.length() > 16) {
-                        half = null;
-                    } else if (half != null) {
-                        parent = half;
-                        half = null;
-                    } else {
-                        parent = half = Ui.row(card);
-                    }
-                    var input = Ui.input(parent, label, field.unit());
+                    var box = new EditText[1];
+                    var input = field.kind() == ComponentFields.Kind.TEXT ? Ui.entry(card, label)
+                            : Ui.stepper(card, label, field.unit(), (direction, more) -> press(field, box[0], direction, more));
+                    box[0] = input;
                     if (field.kind() == ComponentFields.Kind.NUMBER) {
                         input.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL | InputType.TYPE_NUMBER_FLAG_SIGNED);
                     } else if (field.kind() == ComponentFields.Kind.INTEGER) {
@@ -1358,7 +1388,7 @@ public final class DesignActivity extends Activity {
                     input.setTag(field.value());
                     Runnable commit = () -> {
                         String text = input.getText().toString().trim();
-                        if (!binding && !text.equals(input.getTag())) apply.accept(field.key(), text);
+                        if (!binding && !text.equals(input.getTag())) apply.set(field.key(), text, false);
                     };
                     input.setOnEditorActionListener((v, action, event) -> { commit.run(); return false; });
                     input.setOnFocusChangeListener((v, focused) -> { if (!focused) commit.run(); });
@@ -1367,13 +1397,37 @@ public final class DesignActivity extends Activity {
             }
         }
 
+        /** The minus and plus buttons. While one is held, each change waits for the one before it. */
+        private boolean press(ComponentFields.Field field, EditText input, int direction, boolean more) {
+            if (binding || busy || more && pendingEdits > 0) return false;
+            double value;
+            try {
+                value = Double.parseDouble(input.getText().toString().trim().replace(',', '.'));
+            } catch (NumberFormatException e) {
+                return false;
+            }
+            double next = Math.round((value + direction * ComponentFields.step(field.key(), field.unit(), value)) * 1e4) / 1e4;
+            if (value > 0 && next < 0) next = 0;
+            if (next == value) return false;
+            String text = ComponentFields.format(next);
+            input.setText(text);
+            input.setTag(text);
+            apply.set(field.key(), text, more);
+            return true;
+        }
+
         private void refresh(ComponentFields.Field field, View view) {
             if (view instanceof CompoundButton check) {
                 check.setChecked(field.choice() == 1);
             } else if (view instanceof Spinner spinner) {
-                spinner.setTag(field.choice());
+                // A typed density adds a material of its own to the list, or changes it.
+                if (!((ComponentFields.Field) spinner.getTag()).choices().equals(field.choices())) {
+                    spinner.setAdapter(Ui.choices(DesignActivity.this, field.choices()));
+                }
+                spinner.setTag(field);
                 spinner.setSelection(field.choice(), false);
             } else if (view instanceof EditText input) {
+                if (pendingEdits > 0) return; // a newer value is on its way
                 input.setTag(field.value());
                 input.setError(null);
                 if (!input.hasFocus() || !input.getText().toString().trim().equals(field.value())) input.setText(field.value());
@@ -1382,7 +1436,10 @@ public final class DesignActivity extends Activity {
             }
         }
 
-        void enable(boolean enabled) { Ui.enable(box, enabled); }
+        void enable(boolean enabled) {
+            Ui.enable(box, enabled);
+            Ui.enable(more, enabled);
+        }
     }
 
     /**
@@ -1499,7 +1556,7 @@ public final class DesignActivity extends Activity {
         resultsBox.setVisibility(View.VISIBLE);
         updatePlot();
         say(tr("Simulation finished.", "시뮬레이션을 마쳤습니다."));
-        pages[LAUNCH].post(() -> pages[LAUNCH].smoothScrollTo(0, resultsBox.getTop()));
+        pages[LAUNCH].post(() -> pages[LAUNCH].smoothScrollTo(0, conditionsOpen ? resultsBox.getTop() : 0));
     }
 
     /**
@@ -1509,10 +1566,8 @@ public final class DesignActivity extends Activity {
     private void addVariables() {
         var types = List.of(FlightDataType.TYPE_ALTITUDE, FlightDataType.TYPE_VELOCITY_Z, FlightDataType.TYPE_ACCELERATION_Z,
                 FlightDataType.TYPE_THRUST_FORCE, FlightDataType.TYPE_DRAG_FORCE, FlightDataType.TYPE_STABILITY);
-        LinearLayout row = null;
         for (int i = 0; i < types.size(); i++) {
-            if (i % 2 == 0) row = Ui.row(variableBox);
-            var box = Ui.check(row, types.get(i).getName(), i < 2);
+            var box = Ui.checkChip(variableBox, types.get(i).getName(), i < 2);
             box.setOnCheckedChangeListener((v, checked) -> updatePlot());
             variables.put(types.get(i).getName(), box);
         }
@@ -1567,30 +1622,25 @@ public final class DesignActivity extends Activity {
     private void controls() {
         boolean idle = !busy && snapshot != null;
         var s = snapshot;
-        create.setEnabled(idle && ready);
-        open.setEnabled(idle && ready);
+        menu.setEnabled(idle && ready);
         save.setEnabled(idle);
-        language.setEnabled(!busy);
-        for (int i = 0; i < tabs.length; i++) tabs[i].setEnabled(i == DESIGN || i == COMPANY || s != null);
+        undo.setEnabled(idle && s.canUndo());
+        redo.setEnabled(idle && s.canRedo());
+        for (int i = 0; i < tabs.length; i++) tabs[i].setEnabled(i != LAUNCH || s != null);
         calculate.setEnabled(idle && s.built().containsKey("body") && s.built().containsKey("motor"));
         progress.setVisibility(busy ? View.VISIBLE : View.INVISIBLE);
         // Typing during a calculation would be lost.
         settingsPanel.enable(!busy);
         conditionsPanel.enable(!busy);
-        Ui.enable(steps, idle);
-        Ui.enable(palette, idle);
-        Ui.enable(motorRows, idle);
-        examplesButton.setEnabled(idle && ready);
-        Ui.enable(examplesCard, idle && ready);
-        for (var view : undoButtons) view.setEnabled(idle && s.canUndo());
-        for (var view : redoButtons) view.setEnabled(idle && s.canRedo());
-        chosenDetails.setEnabled(idle);
-        chosenDelete.setEnabled(idle && s.canDelete());
-        int row = s == null ? -1 : s.selectedRow();
+        addPart.setEnabled(idle);
+        stability.setEnabled(s != null);
+        expand.setEnabled(s != null);
+        int row = s == null ? -1 : listIndex();
         previousPart.setEnabled(idle && row > 0);
-        nextPart.setEnabled(idle && row >= 0 && row < s.rows().size() - 1);
+        nextPart.setEnabled(idle && row >= 0 && row < listed().size() - 1);
         addHere.setEnabled(idle && s.add().stream().anyMatch(DesignSession.AddOption::enabled));
-        deletePart.setEnabled(idle && s.canDelete());
+        deletePart.setVisibility(s != null && s.canDelete() ? View.VISIBLE : View.GONE);
+        deletePart.setEnabled(idle);
         moveUp.setEnabled(idle && s.canMoveUp());
         moveDown.setEnabled(idle && s.canMoveDown());
         motorChoose.setEnabled(idle && s.motor() != null);
@@ -1604,7 +1654,13 @@ public final class DesignActivity extends Activity {
         engine.execute(() -> {
             try {
                 T result = task.call();
-                runOnUiThread(() -> { if (!isDestroyed()) { busy = false; done.accept(result); controls(); } });
+                runOnUiThread(() -> {
+                    if (isDestroyed()) return;
+                    busy = false;
+                    done.accept(result);
+                    if (message.contentEquals(status.getText())) hideStatus.run();
+                    controls();
+                });
             } catch (Exception | LinkageError e) {
                 runOnUiThread(() -> {
                     if (isDestroyed()) return;
@@ -1670,13 +1726,13 @@ public final class DesignActivity extends Activity {
         for (int p : pixels) if ((p >>> 24) > 0x40) count++;
         return count;
     }
-    /** Taps the drawing at a model point (metres). */
-    private void touch(double x, double y) {
-        float[] at = rocketView.toPixels(x, y);
+    /** Taps a drawing at a model point (metres). */
+    private void touch(RocketView view, double x, double y) {
+        float[] at = view.toPixels(x, y);
         long t = android.os.SystemClock.uptimeMillis();
         for (int action : new int[]{android.view.MotionEvent.ACTION_DOWN, android.view.MotionEvent.ACTION_UP}) {
             var event = android.view.MotionEvent.obtain(t, t, action, at[0], at[1], 0);
-            rocketView.dispatchTouchEvent(event);
+            view.dispatchTouchEvent(event);
             event.recycle();
         }
     }
@@ -1737,7 +1793,7 @@ public final class DesignActivity extends Activity {
                     && heading.getText().toString().equals(Builder.newName())), "Start is not a lone nose cone");
 
             // OpenRocket's examples are on the first screen, drawn one by one; a tile opens that rocket's page.
-            check(ui(() -> examplesCard.getVisibility() == View.VISIBLE && examplesButton.getVisibility() == View.GONE && chosenCard.getVisibility() == View.GONE
+            check(ui(() -> examplesCard.getVisibility() == View.VISIBLE && nextStep != null && !partOpen()
                     && exampleTiles.size() == 9 && exampleRow.getChildCount() == 9), "Examples on the first screen");
             long tiles = System.currentTimeMillis() + 60_000;
             while (!ui(() -> exampleTiles.values().stream().allMatch(v -> v.data() != null))) {
@@ -1754,34 +1810,43 @@ public final class DesignActivity extends Activity {
             check(ui(() -> snapshot.rows().size() == 3 && !dirty), "Example opened without asking");
 
             // 1. Build in order with the steps; fins need a body first.
-            ui(() -> stepRows.get("fins").performClick());
-            check(ui(() -> snapshot.rows().size() == 3 && tileDialog == null && status.getCurrentTextColor() == Ui.ERROR), "Fins without a body");
-            ui(() -> stepRows.get("body").performClick());
-            awaitTree("add body", s -> s.built().containsKey("body") && dirty && chosenCard.getVisibility() == View.VISIBLE
-                    && examplesCard.getVisibility() == View.GONE && examplesButton.getVisibility() == View.VISIBLE);
-            ui(() -> stepRows.get("fins").performClick());
+            ui(() -> { doStep("fins"); return null; });
+            check(ui(() -> snapshot.rows().size() == 3 && tileDialog == null && status.getCurrentTextColor() == errorColor()), "Fins without a body");
+            ui(() -> nextStep.performClick());
+            awaitTree("add body", s -> s.built().containsKey("body") && dirty && examplesCard.getVisibility() == View.GONE
+                    && partOpen() && detailBox.getVisibility() == View.VISIBLE && s.built().get("body").equals(s.selectedId()));
+            ui(() -> tabs[DESIGN].performClick());
+            check(ui(() -> listBox.getVisibility() == View.VISIBLE && detailBox.getVisibility() == View.GONE), "List from the design tab");
+            ui(() -> nextStep.performClick());
             check(ui(() -> tileDialog.isShowing() && dialogTiles.size() == 4), "Fin shapes not offered");
             ui(() -> dialogTiles.get("Trapezoidal").performClick());
-            awaitTree("add fins", s -> s.built().containsKey("fins"));
-            ui(() -> stepRows.get("motor").performClick());
+            awaitTree("add fins", s -> s.built().containsKey("fins") && partOpen());
+            ui(() -> tabs[DESIGN].performClick());
+            ui(() -> nextStep.performClick());
             // The motor is chosen first (the default one is on top and preselected); closing adds nothing.
             int withoutMotor = ui(() -> snapshot.rows().size());
             check(ui(() -> motorPicker.dialog.isShowing() && motorPicker.shown().get(0).digest().equals(Builder.MOTOR)
-                    && motorPicker.chosen().row().digest().equals(Builder.MOTOR) && motorPicker.details.getText().toString().equals("Estes A3-4T")
+                    && motorPicker.chosen().row().digest().equals(Builder.MOTOR) && motorPicker.use.getText().toString().contains("Estes A3-4T")
                     && motorPicker.shown().stream().anyMatch(r -> r.diameter() > 0.017)
                     && motorPicker.shown().stream().allMatch(r -> r.diameter() < 0.0185)), "Motor choice");
             ui(() -> { motorPicker.dialog.dismiss(); return null; });
             check(ui(() -> snapshot.rows().size() == withoutMotor && snapshot.mounts().isEmpty()), "Motor added without a choice");
-            ui(() -> stepRows.get("motor").performClick());
+            ui(() -> nextStep.performClick());
             ui(() -> motorPicker.use.performClick());
             awaitTree("add motor", s -> s.mounts().size() == 1 && Builder.MOTOR.equals(s.mounts().get(0).motor().digest()));
             check(ui(() -> snapshot.mounts().get(0).motor().designation()).equals("A3-4T"), "Default motor name");
-            ui(() -> stepRows.get("recovery").performClick());
+            check(ui(() -> partRows.keySet().stream().filter(k -> k.startsWith("motor ")).count()) == 1, "Motor row in the parts list");
+            ui(() -> nextStep.performClick());
             ui(() -> dialogTiles.get("Parachute").performClick());
             awaitTree("add parachute", s -> s.built().size() == 5 && calculate.isEnabled() && missing.getVisibility() == View.GONE);
-            check(ui(() -> tab) == DESIGN && ui(() -> stabilityText.getText().toString()).contains("cal"), "Design page after building");
+            ui(() -> { goBack(); return null; });
+            check(ui(() -> tab == DESIGN && !partOpen() && nextStep == null && stability.getText().toString().contains("cal")
+                    && tree.getChildCount() == snapshot.rows().size() - 2 + 1), "Design page after building");
+            ui(() -> stability.performClick());
+            check(ui(() -> stabilityDialog.isShowing()), "Stability explained");
+            ui(() -> { stabilityDialog.dismiss(); return null; });
 
-            // 2. Tabs, both views, pinch zoom, and every part by touch (selected here, edited on its page).
+            // 2. Tabs, both views, pinch zoom, and every part by touch, which opens its settings.
             for (int i = 0; i < tabs.length; i++) {
                 int index = i;
                 ui(() -> tabs[index].performClick());
@@ -1793,64 +1858,60 @@ public final class DesignActivity extends Activity {
                 }), "Tab " + index + " shows the wrong page");
             }
             ui(() -> tabs[DESIGN].performClick());
-            ui(() -> backView.performClick());
-            check(ui(() -> rocketView.view()) == RocketFigureData.View.BACK, "Back view button");
-            ui(() -> sideView.performClick());
             for (var view : RocketFigureData.View.values()) {
                 check(ui(() -> drawnPixels(snapshot.figure(), view)) > 300, view + " view is empty");
             }
             ui(() -> { spread(rocketView); return null; });
             check(ui(() -> rocketView.zoom()) > 1.3f, "Pinch zoom");
-            ui(() -> sideView.performClick());
+            ui(() -> { rocketView.setView(RocketFigureData.View.SIDE); return null; });
             check(ui(() -> rocketView.zoom()) == 1, "Zoom not reset");
             record Touch(double x, double y, String icon, String setting) {}
             for (var touch : List.of(new Touch(0.200, 0.0, "bodytube", "OuterRadius"), new Touch(0.295, 0.028, "trapezoidfin", "RootChord"),
                     new Touch(0.272, 0.002, "innertube", "OuterRadius"), new Touch(0.106, 0.0, "parachute", "Diameter"),
                     new Touch(0.030, 0.0, "nosecone", "Length"))) {
-                ui(() -> { touch(touch.x(), touch.y()); return null; });
-                awaitTree("touch " + touch.icon(), s -> tab == DESIGN && s.selectedRow() >= 0
-                        && s.rows().get(s.selectedRow()).icon().equals(touch.icon())
-                        && s.rows().get(s.selectedRow()).name().contentEquals(chosenName.getText()));
-                ui(() -> chosenDetails.performClick());
-                awaitTree("open " + touch.icon(), s -> tab == PARTS && detailBox.getVisibility() == View.VISIBLE
-                        && listBox.getVisibility() == View.GONE && chosenName.getText().toString().contentEquals(detailName.getText())
+                ui(() -> { touch(rocketView, touch.x(), touch.y()); return null; });
+                awaitTree("touch " + touch.icon(), s -> partOpen() && s.rows().get(s.selectedRow()).icon().equals(touch.icon())
+                        && s.rows().get(s.selectedRow()).name().contentEquals(detailName.getText())
+                        && detailBox.getVisibility() == View.VISIBLE && listBox.getVisibility() == View.GONE
                         && settingsPanel.views.containsKey(touch.setting()));
                 ui(() -> { goBack(); return null; });
-                check(ui(() -> tab == PARTS && listBox.getVisibility() == View.VISIBLE), "Back to the parts list");
-                ui(() -> { goBack(); return null; });
-                check(ui(() -> tab) == DESIGN, "Back to the design");
+                check(ui(() -> tab == DESIGN && listBox.getVisibility() == View.VISIBLE), "Back to the parts list");
             }
 
-            // A part's page shows the part larger than the design page does.
-            ui(() -> { openPart(snapshot.built().get("fins")); return null; });
-            awaitTree("fins page", s -> tab == PARTS && s.built().get("fins").equals(s.selectedId()));
+            // The large drawing stands upright; a tap in it opens the part, too.
+            ui(() -> expand.performClick());
             long drawn = System.currentTimeMillis() + 10_000;
             while (!ui(() -> {
-                float[] a = detailView.toPixels(0, 0), b = detailView.toPixels(0.1, 0);
-                return a != null && b[0] - a[0] > 1.5f * (rocketView.toPixels(0.1, 0)[0] - rocketView.toPixels(0, 0)[0]);
+                float[] tip = bigSide.toPixels(0, 0), end = bigSide.toPixels(0.3, 0), side = bigSide.toPixels(0.3, 0.02);
+                return tip != null && end[1] > tip[1] + 100 && Math.abs(end[0] - tip[0]) < 1 && side[0] > end[0] && bigBack.data() != null;
             })) {
-                check(System.currentTimeMillis() < drawn, "Fins not enlarged on their page");
+                check(System.currentTimeMillis() < drawn, "Large drawing not upright");
                 Thread.sleep(50);
             }
-            ui(() -> tabs[DESIGN].performClick());
-            ui(() -> { pick(snapshot.built().get("nose")); return null; });
+            Thread.sleep(300);
+            ui(() -> { touch(bigSide, 0.295, 0.028); return null; });
+            awaitTree("fins from the large drawing", s -> partOpen() && s.built().get("fins").equals(s.selectedId()) && !bigDialog.isShowing());
+            ui(() -> { openPart(snapshot.built().get("nose")); return null; });
             awaitTree("nose again", s -> s.built().get("nose").equals(s.selectedId()));
+            ui(() -> { goBack(); return null; });
 
-            // 3. The palette adds to the body even with the nose selected; undo and redo.
-            check(ui(() -> paletteTiles.size()) == 18, "Palette");
+            // 3. "Add a part" adds to the body even with the nose selected; undo and redo.
             int parts = ui(() -> snapshot.rows().size());
-            ui(() -> paletteTiles.get("Launchlug").performClick());
+            ui(() -> addPart.performClick());
+            check(ui(() -> tileDialog.isShowing() && dialogTiles.size() == 18), "All parts offered");
+            ui(() -> dialogTiles.get("Launchlug").performClick());
             awaitTree("palette lug", s -> s.rows().size() == parts + 1 && s.rows().get(s.selectedRow()).icon().equals("launchlug")
                     && s.rows().get(s.selectedRow()).depth() == 3);
-            ui(() -> undoButtons.get(0).performClick());
+            ui(() -> undo.performClick());
             awaitTree("undo", s -> s.rows().size() == parts);
-            ui(() -> redoButtons.get(0).performClick());
+            ui(() -> redo.performClick());
             awaitTree("redo", s -> s.rows().size() == parts + 1);
-            ui(() -> undoButtons.get(0).performClick());
+            ui(() -> undo.performClick());
             awaitTree("undo again", s -> s.rows().size() == parts);
 
             // Freeform fins open their editor: drag, typed position, new point, crossing lines, apply, undo.
-            ui(() -> paletteTiles.get("Freeform").performClick());
+            ui(() -> addPart.performClick());
+            ui(() -> dialogTiles.get("Freeform").performClick());
             awaitTree("freeform fins", s -> s.fin() != null && finEditor != null && finEditor.dialog.isShowing());
             long shapeDrawn = System.currentTimeMillis() + 10_000;
             while (!ui(() -> finEditor.view.getWidth() > 0 && finEditor.view.px(10) > finEditor.view.px(0))) {
@@ -1883,10 +1944,10 @@ public final class DesignActivity extends Activity {
             awaitTree("fin shape", s -> s.fin() != null && s.fin().points().length == 5 && Math.abs(s.fin().points()[2][1] - 40) < 1e-6);
             ui(() -> { openPart(snapshot.selectedId()); return null; });
             awaitTree("freeform page", s -> detailBox.getVisibility() == View.VISIBLE && finBox.getVisibility() == View.VISIBLE);
-            ui(() -> undoButtons.get(0).performClick());
+            ui(() -> undo.performClick());
             awaitTree("undo fin shape", s -> s.fin() != null && s.fin().points().length == 4);
             ui(() -> tabs[DESIGN].performClick());
-            ui(() -> undoButtons.get(0).performClick());
+            ui(() -> undo.performClick());
             awaitTree("undo freeform fins", s -> s.rows().size() == parts);
 
             // 4. Simulation on the launch tab: results, several variables in one plot, zoom, full screen.
@@ -1939,15 +2000,28 @@ public final class DesignActivity extends Activity {
             ui(() -> { variables.get(FlightDataType.TYPE_ALTITUDE.getName()).setChecked(true); return null; });
 
             // 5. A part's settings: number, old results marked, refused value, undo, material, advanced.
-            ui(() -> tabs[PARTS].performClick());
-            ui(() -> tree.getChildAt(3).performClick());
-            awaitTree("body page", s -> detail && s.rows().get(3).id().equals(s.selectedId()) && settingsPanel.views.get("Length") instanceof EditText);
+            ui(() -> tabs[DESIGN].performClick());
+            ui(() -> partRows.get(snapshot.rows().get(3).id()).performClick());
+            awaitTree("body page", s -> partOpen() && s.rows().get(3).id().equals(s.selectedId()) && settingsPanel.views.get("Length") instanceof EditText);
             var length = (EditText) ui(() -> settingsPanel.views.get("Length"));
             check(ui(() -> length.getText().toString()).equals("240"), "Body length " + length.getText());
             double whole = ui(() -> snapshot.figure().summary.lengthMeters());
             type(length, "260", true);
             awaitTree("length 260 mm", s -> Math.abs(s.figure().summary.lengthMeters() - whole - 0.020) < 1e-9);
             check(ui(() -> stale && staleNote.getVisibility() == View.VISIBLE), "Old results not marked");
+            check(ui(() -> stability.getText().toString()).matches("(?s).*\\([+-]\\d.*\\)"), "Change of the stability");
+            // The plus button once, then held down: that is a single undo step.
+            var plus = ui(() -> ((android.view.ViewGroup) length.getParent().getParent()).getChildAt(2));
+            ui(() -> plus.performClick());
+            awaitTree("plus", s -> Math.abs(s.figure().summary.lengthMeters() - whole - 0.025) < 1e-9);
+            ui(() -> { plus.setPressed(true); plus.performLongClick(); return null; });
+            awaitTree("plus held", s -> s.figure().summary.lengthMeters() - whole > 0.039);
+            ui(() -> { plus.setPressed(false); return null; });
+            awaitTree("plus released", s -> pendingEdits == 0);
+            ui(() -> undo.performClick());
+            awaitTree("undo held plus", s -> Math.abs(s.figure().summary.lengthMeters() - whole - 0.025) < 1e-9);
+            ui(() -> undo.performClick());
+            awaitTree("undo plus", s -> Math.abs(s.figure().summary.lengthMeters() - whole - 0.020) < 1e-9);
             type(length, "-5", true);
             long until = System.currentTimeMillis() + 30_000;
             while (ui(() -> length.getError() == null)) {
@@ -1957,17 +2031,23 @@ public final class DesignActivity extends Activity {
             ui(() -> { length.requestFocus(); length.setText("-7"); calculate.performClick(); return null; });
             idle("Refused value");
             check(ui(() -> current == flight && stale), "Flew with a refused value");
-            ui(() -> undoButtons.get(0).performClick());
+            ui(() -> undo.performClick());
             awaitTree("undo length", s -> Math.abs(s.figure().summary.lengthMeters() - whole) < 1e-9);
             var material = (Spinner) ui(() -> settingsPanel.views.get("Material"));
             double structure = ui(() -> snapshot.figure().summary.massWithoutMotorsKg());
             ui(() -> { material.setSelection(material.getSelectedItemPosition() == 0 ? 1 : 0); return null; });
             awaitTree("material", s -> s.figure().summary.massWithoutMotorsKg() != structure);
-            ui(() -> undoButtons.get(0).performClick());
+            ui(() -> undo.performClick());
             awaitTree("undo material", s -> Math.abs(s.figure().summary.massWithoutMotorsKg() - structure) < 1e-12);
-            // Density and mass are shown; a typed mass replaces the calculated one.
-            check(ui(() -> settingsPanel.views.get("MaterialDensity") instanceof TextView density && density.getText().toString().endsWith("g/cm³")
-                    && settingsPanel.views.get("CalculatedMass") instanceof TextView mass && mass.getText().toString().endsWith(" g")
+            // A typed density changes the mass; a typed mass replaces the calculated one.
+            var density = (EditText) ui(() -> settingsPanel.views.get("MaterialDensity"));
+            double old = Double.parseDouble(ui(() -> density.getText().toString()));
+            String before = ui(() -> detailMass.getText().toString());
+            type(density, String.valueOf(old * 2), true);
+            awaitTree("density", s -> s.figure().summary.massWithoutMotorsKg() > structure + 0.001 && !before.contentEquals(detailMass.getText()));
+            ui(() -> undo.performClick());
+            awaitTree("undo density", s -> Math.abs(s.figure().summary.massWithoutMotorsKg() - structure) < 1e-12);
+            check(ui(() -> settingsPanel.views.get("CalculatedMass") instanceof TextView mass && mass.getText().toString().endsWith(" g")
                     && !settingsPanel.views.containsKey("OverrideMass")), "Density and mass");
             ui(() -> ((CompoundButton) settingsPanel.views.get("MassOverridden")).performClick());
             awaitTree("typed mass", s -> settingsPanel.views.get("OverrideMass") instanceof EditText
@@ -1975,9 +2055,9 @@ public final class DesignActivity extends Activity {
             double tube = Double.parseDouble(ui(() -> ((EditText) settingsPanel.views.get("OverrideMass")).getText().toString())) / 1000;
             type((EditText) ui(() -> settingsPanel.views.get("OverrideMass")), "12", true);
             awaitTree("12 g", s -> Math.abs(s.figure().summary.massWithoutMotorsKg() - structure + tube - 0.012) < 1e-6
-                    && s.rows().get(3).size().endsWith("12 g"));
-            ui(() -> undoButtons.get(0).performClick());
-            ui(() -> undoButtons.get(0).performClick());
+                    && s.rows().get(3).mass().equals("12 g"));
+            ui(() -> undo.performClick());
+            ui(() -> undo.performClick());
             awaitTree("undo mass", s -> Math.abs(s.figure().summary.massWithoutMotorsKg() - structure) < 1e-12
                     && !settingsPanel.views.containsKey("OverrideMass"));
             check(ui(() -> !settingsPanel.views.containsKey("Filled")), "Advanced setting shown as basic");
@@ -1986,8 +2066,8 @@ public final class DesignActivity extends Activity {
             ui(() -> nextPart.performClick());
             awaitTree("next part", s -> s.rows().get(4).id().equals(s.selectedId()) && detailBox.getVisibility() == View.VISIBLE);
             // Exact placement by the desktop's rules, then delete: back to the list.
-            ui(() -> tabs[PARTS].performClick());
-            ui(() -> tree.getChildAt(3).performClick());
+            ui(() -> tabs[DESIGN].performClick());
+            ui(() -> partRows.get(snapshot.rows().get(3).id()).performClick());
             awaitTree("body page again", s -> s.rows().get(3).id().equals(s.selectedId()));
             ui(() -> addHere.performClick());
             ui(() -> dialogTiles.get("MassComponent").performClick());
@@ -1999,14 +2079,15 @@ public final class DesignActivity extends Activity {
             ui(() -> tabs[LAUNCH].performClick());
             var mount = ui(() -> snapshot.mounts().get(0));
             String selected = ui(() -> snapshot.selectedId());
-            ui(() -> { chooseMotor(mount.id(), mount.motor()); return null; });
+            ui(() -> motorRows.getChildAt(0).performClick());
             var picker = ui(() -> motorPicker);
             check(ui(() -> picker.dialog.isShowing() && picker.chosen() != null && picker.fitMount.isChecked()
                     && picker.chosen().row().digest().equals(Builder.MOTOR) && picker.shown().size() > 1), "Motor screen");
             var another = ui(() -> picker.shown().stream().filter(r -> !r.digest().equals(Builder.MOTOR)).findFirst().orElseThrow());
             int at = ui(() -> picker.shown().indexOf(another));
             ui(() -> picker.rows.getChildAt(at).performClick());
-            check(ui(() -> picker.chosen().row().digest().equals(another.digest()) && picker.curve.lines().size() == 1), "Motor row");
+            check(ui(() -> picker.chosen().row().digest().equals(another.digest()) && picker.curve.lines().size() == 1
+                    && !picker.delayChips.isEmpty()), "Motor row");
             ui(() -> picker.use.performClick());
             awaitTree("other motor", s -> another.digest().equals(s.mounts().get(0).motor().digest())
                     && java.util.Objects.equals(selected, s.selectedId()) && !motorPicker.dialog.isShowing());
@@ -2014,14 +2095,14 @@ public final class DesignActivity extends Activity {
             awaitTree("mount page", s -> motorBox.getVisibility() == View.VISIBLE && s.motor() != null);
             ui(() -> motorRemove.performClick());
             awaitTree("remove motor", s -> !s.built().containsKey("motor") && !calculate.isEnabled() && missing.getVisibility() == View.VISIBLE);
-            ui(() -> undoButtons.get(0).performClick());
+            ui(() -> undo.performClick());
             awaitTree("undo remove", s -> another.digest().equals(s.motor().digest()));
-            ui(() -> undoButtons.get(0).performClick());
+            ui(() -> undo.performClick());
             awaitTree("undo motor", s -> Builder.MOTOR.equals(s.motor().digest()));
 
             // 7. Launch conditions are closed at first; wind changes the next run, shown with the previous one.
             ui(() -> tabs[LAUNCH].performClick());
-            ui(() -> conditionsToggle.performClick());
+            ui(() -> conditionsRow.performClick());
             var wind = (EditText) ui(() -> conditionsPanel.views.get("Average"));
             check(wind != null && ui(() -> conditionsBox.getVisibility() == View.VISIBLE), "Launch conditions");
             type(wind, "3", false); // applied by the button, without the done key
@@ -2046,7 +2127,8 @@ public final class DesignActivity extends Activity {
                     && resultsBox.getVisibility() == View.GONE), "Zipped ORK: " + ui(() -> status.getText().toString()));
 
             // 9. Examples: all shown and flown; one opens as the design.
-            ui(() -> examplesButton.performClick());
+            ui(() -> menu.performClick());
+            ui(() -> menuRows.get("examples").performClick());
             long end = System.currentTimeMillis() + 120_000;
             while (!ui(() -> examples.cards.size() == Builder.EXAMPLES.size()
                     && Builder.EXAMPLES.stream().allMatch(e -> examples.flown(e.key())))) {
@@ -2070,11 +2152,14 @@ public final class DesignActivity extends Activity {
             check(engine.submit(() -> keptState().exists()).get(), "Design not kept behind another app");
             ui(() -> { backFromOutside(); return null; });
             check(!engine.submit(() -> keptState().exists()).get(), "Kept design left after returning");
+            var older = new java.util.Properties();
+            older.setProperty("tab", "2");
+            check(screen(older) == LAUNCH, "Tab of an older version");
             Files.write(keptState().toPath(), "title=old\ndirty=true\ntab=0\n".getBytes());
             check(engine.submit(this::stored).get() == null && !keptState().exists(), "Old state file not dropped");
 
             // 11. Shared engine checks (same as the PC run).
-            report = "PASS: ui ok (company links and mail, nose cone start, building steps, palette, every part by touch, part pages, "
+            report = "PASS: ui ok (company links and mail, nose cone start, building steps, parts list, every part by touch, large drawing, plus and minus, density, "
                     + "undo, refused values, typed mass, freeform fin editor, motor choice, simulation, plots, zoom, event times, examples on the first screen, launch conditions, "
                     + "save, zipped ORK, examples, design kept), " + SelfTest.run();
         } catch (Throwable e) {
@@ -2085,11 +2170,11 @@ public final class DesignActivity extends Activity {
         String result = report;
         try {
             ui(() -> {
-                for (var dialog : new Dialog[]{tileDialog, plotDialog, examples == null ? null : examples.dialog,
+                for (var dialog : new Dialog[]{tileDialog, plotDialog, bigDialog, stabilityDialog, menuDialog, examples == null ? null : examples.dialog,
                         motorPicker == null ? null : motorPicker.dialog, finEditor == null ? null : finEditor.dialog}) {
                     if (dialog != null) dialog.dismiss();
                 }
-                if (conditionsToggle.isChecked()) conditionsToggle.performClick();
+                openConditions(false);
                 if (settingsPanel.advanced.isChecked()) settingsPanel.advanced.performClick();
                 return null;
             });
@@ -2105,7 +2190,7 @@ public final class DesignActivity extends Activity {
         }
         String shown = result;
         Log.i(TAG, shown);
-        runOnUiThread(() -> status.setText(shown));
+        runOnUiThread(() -> say(shown));
     }
 
     /** Presses every company link; nothing is opened, the requests are checked instead. */

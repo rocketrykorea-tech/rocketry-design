@@ -20,8 +20,8 @@ import java.util.function.Supplier;
  * hand the immutable {@link Snapshot} to the UI.
  */
 public final class DesignSession {
-    /** One tree row. {@code depth} 0 is the rocket; {@code icon} is the desktop icon name (UITheme). */
-    public record Row(String id, String name, String type, int depth, String icon, String size) {}
+    /** One tree row. {@code depth} 0 is the rocket; {@code icon} is the desktop icon name (UITheme); {@code mass} is empty for the rocket and its stages. */
+    public record Row(String id, String name, String type, int depth, String icon, String size, String mass) {}
 
     /** A motor mount and its motor. */
     public record Mount(String id, String name, MotorState motor) {}
@@ -31,10 +31,10 @@ public final class DesignSession {
      * motor configuration panel). {@code digest} is null when the mount has no motor.
      */
     public record MotorState(boolean mount, double mountDiameter, double mountLength, String digest,
-                             String designation, String manufacturer, double delay) {}
+                             String designation, String manufacturer, double delay, String mass) {}
 
     /**
-     * An add-component choice in desktop order; {@code group} is its desktop heading, {@code place}
+     * An add-component choice; {@code group} is its heading, {@code place}
      * the name of the part that {@link #build} adds it to (null when it has no place yet).
      */
     public record AddOption(String key, String group, String label, boolean enabled, String icon, String place) {}
@@ -60,17 +60,17 @@ public final class DesignSession {
 
     private record Kind(String key, String group, Supplier<RocketComponent> create, boolean body) {}
 
-    /** Desktop ComponentAddButtons rows, without stages/boosters/pods (multi-stage is out of scope). */
+    /** Desktop ComponentAddButtons, without stages/boosters/pods (multi-stage is out of scope), in the app's own groups. */
     private static final List<Kind> KINDS = List.of(
             new Kind("Nosecone", "Bodycompandfinsets", NoseCone::new, true),
             new Kind("Bodytube", "Bodycompandfinsets", BodyTube::new, true),
             new Kind("Transition", "Bodycompandfinsets", Transition::new, true),
-            new Kind("Trapezoidal", "Bodycompandfinsets", TrapezoidFinSet::new, false),
-            new Kind("Elliptical", "Bodycompandfinsets", EllipticalFinSet::new, false),
-            new Kind("Freeform", "Bodycompandfinsets", FreeformFinSet::new, false),
-            new Kind("Tubefin", "Bodycompandfinsets", TubeFinSet::new, false),
-            new Kind("RailButton", "Bodycompandfinsets", RailButton::new, false),
             new Kind("Launchlug", "Bodycompandfinsets", LaunchLug::new, false),
+            new Kind("RailButton", "Bodycompandfinsets", RailButton::new, false),
+            new Kind("Trapezoidal", "Fins", TrapezoidFinSet::new, false),
+            new Kind("Elliptical", "Fins", EllipticalFinSet::new, false),
+            new Kind("Freeform", "Fins", FreeformFinSet::new, false),
+            new Kind("Tubefin", "Fins", TubeFinSet::new, false),
             new Kind("Innertube", "InnerComponent", InnerTube::new, false),
             new Kind("Coupler", "InnerComponent", TubeCoupler::new, false),
             new Kind("Centeringring", "InnerComponent", CenteringRing::new, false),
@@ -302,12 +302,18 @@ public final class DesignSession {
             RocketComponent c = iterator.next();
             int depth = 0;
             for (var p = c.getParent(); p != null; p = p.getParent()) depth++;
-            rows.add(new Row(c.getID().toString(), c.getName(), c.getComponentName(), depth, icon(c), sizeAndMass(c)));
+            rows.add(new Row(c.getID().toString(), c.getName(), c.getComponentName(), depth, icon(c), size(c), mass(c)));
         }
         if (selected != null && find(selected.getID().toString()) == null) selected = null;
         var options = new ArrayList<AddOption>();
         for (var kind : KINDS) {
-            options.add(new AddOption(kind.key, text("compaddbuttons." + kind.group),
+            String group = switch (kind.group) {
+                case "Bodycompandfinsets" -> Lang.tr("Outside parts", "바깥 부품");
+                case "Fins" -> Lang.tr("Fins", "날개");
+                case "InnerComponent" -> Lang.tr("Inside parts", "안쪽 부품");
+                default -> Lang.tr("Recovery and mass", "회수 장치와 질량");
+            };
+            options.add(new AddOption(kind.key, group,
                     text("compaddbuttons." + kind.key), addable(kind, selected), icon(kind.create.get()),
                     place(kind)));
         }
@@ -327,11 +333,9 @@ public final class DesignSession {
 
     private static String grams(double kilograms) { return ComponentFields.format(Math.round(kilograms * 100000) / 100.0) + " g"; }
 
-    /** Main dimensions, then the mass that the simulation uses for the part itself. */
-    private static String sizeAndMass(RocketComponent c) {
-        String size = size(c);
-        if (c instanceof Rocket || c instanceof ComponentAssembly || c instanceof MassComponent) return size;
-        return (size.isEmpty() ? "" : size + "  ·  ") + grams(c.getMass());
+    /** The mass that the simulation uses for the part itself. */
+    private static String mass(RocketComponent c) {
+        return c instanceof Rocket || c instanceof ComponentAssembly ? "" : grams(c.getMass());
     }
 
     /** The part's main dimensions for the parts list, in symbols that need no translation. */
@@ -340,7 +344,7 @@ public final class DesignSession {
         if (c instanceof TubeFinSet fins) return "× " + fins.getFinCount();
         if (c instanceof Parachute chute) return "Ø " + mm(chute.getDiameter()) + " mm";
         if (c instanceof Streamer strip) return mm(strip.getStripWidth()) + " × " + mm(strip.getStripLength()) + " mm";
-        if (c instanceof MassComponent mass) return grams(mass.getMass());
+        if (c instanceof MassComponent) return "";
         if (c instanceof ShockCord cord) return mm(cord.getCordLength()) + " mm";
         double radius = c instanceof SymmetricComponent s ? Math.max(s.getForeRadius(), s.getAftRadius())
                 : c instanceof RingComponent ring ? ring.getOuterRadius() : c instanceof LaunchLug lug ? lug.getOuterRadius() : Double.NaN;
@@ -450,7 +454,7 @@ public final class DesignSession {
                 motor == null ? null : motor.getDigest(),
                 motor == null ? null : RocketFigureData.motorName(motor, config.getEjectionDelay()),
                 motor instanceof info.openrocket.core.motor.ThrustCurveMotor t ? t.getManufacturer().getSimpleName() : "",
-                motor == null ? Double.NaN : config.getEjectionDelay());
+                motor == null ? Double.NaN : config.getEjectionDelay(), motor == null ? "" : grams(motor.getLaunchMass()));
     }
 
     /** Puts a motor with an ejection delay into the selected mount, making it a motor mount (desktop motor dialog). */
@@ -504,7 +508,10 @@ public final class DesignSession {
      * Changes one setting of the selection (see {@link ComponentFields#set}). Unchanged values are
      * not recorded; each change is one undo step, as in the desktop dialogs.
      */
-    public boolean set(String key, String value) {
+    public boolean set(String key, String value) { return set(key, value, false); }
+
+    /** {@code merge}: part of the previous change (a held-down button), so it adds no undo step. */
+    public boolean set(String key, String value, boolean merge) {
         fieldError = null;
         if (selected == null) return false;
         for (var field : ComponentFields.fields(selected)) {
@@ -515,7 +522,7 @@ public final class DesignSession {
             fieldError = key + ": " + error;
             return false;
         }
-        document.addUndoPosition("Modify " + selected.getComponentName());
+        if (!merge || !document.isUndoAvailable()) document.addUndoPosition("Modify " + selected.getComponentName());
         error = ComponentFields.set(selected, key, value, true);
         if (error != null) fieldError = key + ": " + error;
         revision++;

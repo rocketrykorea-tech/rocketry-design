@@ -218,7 +218,7 @@ final class ExamplesScreen {
                 {tr("Stability", "안정성"), String.format(Locale.ROOT, "%.2f cal", s.stabilityCalibers())},
                 {tr("Motor", "모터"), s.motors()},
                 {tr("Length", "길이"), String.format(Locale.ROOT, "%.0f mm", s.lengthMeters() * 1000)},
-                {tr("Mass with motor", "질량 (모터 포함)"), String.format(Locale.ROOT, "%.1f g", s.massWithMotorsKg() * 1000)}};
+                {tr("Mass with motor", "무게 (모터 포함)"), String.format(Locale.ROOT, "%.1f g", s.massWithMotorsKg() * 1000)}};
         LinearLayout pair = null;
         for (int i = 0; i < values.length; i++) {
             if (i % 2 == 0) pair = Ui.row(facts);
@@ -237,7 +237,7 @@ final class ExamplesScreen {
             var name = Ui.text(line, row.name(), 15, Ui.INK);
             name.setLayoutParams(new LinearLayout.LayoutParams(0, -2, 1));
             name.setPadding(dp(10), 0, dp(8), 0);
-            var size = Ui.text(line, row.size(), 13, Ui.DIM);
+            var size = Ui.text(line, row.size().isEmpty() ? row.mass() : row.size(), 13, Ui.DIM);
             size.setLayoutParams(new LinearLayout.LayoutParams(-2, -2));
             parts.addView(line);
         }

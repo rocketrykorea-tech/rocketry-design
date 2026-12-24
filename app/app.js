@@ -192,9 +192,16 @@ function icon(name, width, height) {
 const partIcon = (name, width = 50) => { const svg = icon('part_' + name, width, width * 0.8); svg.classList.add('part-icon'); return svg; };
 const button = (text, kind, onclick, image) => h('button.button.' + kind, { onclick }, image && icon(image, 22), h('span', text));
 const iconButton = (image, label, onclick) => h('button.icon', { onclick, 'aria-label': label }, icon(image, 24));
-const tool = (image, label, onclick) => h('button.tool', { onclick }, icon(image, 24), h('span', label));
-const metric = (name, value, more, big) => h(big ? 'div.metric.big' : 'div.metric', h('span.dim', name), h('b', value), more && h('span.dim', more));
+const metric = (name, value, more) => h('div.metric', h('span.dim', name), h('b', value), more && h('span.dim', more));
 const fact = (name, value) => h('div.fact', h('span', name), h('span', value));
+
+/** A tappable row: icon, title over a line of text, then an optional value and a symbol at the end. */
+const row = (image, title, more, value, end, onclick) => h('button.item', { onclick },
+  h('span.symbol', image.startsWith('part_') ? partIcon(image.slice(5), 40) : icon(image, 24)),
+  h('span.grow', h('b', title), more && h('span.dim', more)), value && h('span.value', value), end && icon(end, 20));
+
+/** One of several choices, or something that is on or off by itself. */
+const chipButton = (text, pressed, onclick) => h('button.chip', { onclick, 'aria-pressed': String(pressed) }, text);
 
 /** A full-screen page over the tabs; returns its content. */
 function openScreen(title, fixedContent, back) {
@@ -224,16 +231,23 @@ function openSheet(children, actions) {
 
 // ---- State
 
-const TABS = ['design', 'parts', 'launch', 'company'];
+const TABS = ['design', 'launch', 'company'];
 let S = null;                     // the engine's last snapshot
 let tab = 'design', detail = false;
+/** Stability when the shown part was opened: the chip shows the change since then. */
+let openedStability = null;
 let flight = null, previous = null, stale = false;
 let dirty = false, busy = false, refused = null;
 let ui = {};
 
+/** A message over the page: gone after a moment, unless work is going on. */
+let hiding = 0;
 function say(text, bad) {
+  clearTimeout(hiding);
   ui.status.textContent = text;
   ui.status.classList.toggle('bad', !!bad);
+  ui.status.classList.toggle('on', !!text);
+  if (!busy) hiding = setTimeout(() => ui.status.classList.remove('on'), bad ? 8000 : 3500);
 }
 
 const fail = error => say(tr('Could not complete. ', '완료하지 못했습니다. ') + (error && error.message || error), true);
@@ -327,6 +341,7 @@ function adopt(message, source, done) {
   job(message, source, answer => {
     flight = previous = null;
     stale = dirty = detail = false;
+    openedStability = null;
     show(answer.snapshot);
     showTab('design');
     ui.pages.design.scrollTop = 0;
@@ -397,64 +412,87 @@ function chooseLanguage() {
       '언어를 바꾸면 앱을 다시 시작합니다. 설계는 유지되고, 계산 결과와 실행 취소 기록은 지워집니다.')), options], [[cancelText()]]);
 }
 
+function showMenu() {
+  if (busy || !S) return;
+  const option = (image, text, action) => h('button.option', { onclick: () => { close(); action(); } }, icon(image, 24), text);
+  const language = info.languages.find(l => l.tag === info.language).name;
+  const close = openSheet([option('ic_new', tr('New design', '새 설계'), () => confirmDiscard(newDesign)),
+    option('ic_open', tr('Open a file (ORK)', '파일 열기 (ORK)'), () => confirmDiscard(openFile)),
+    option('ic_design', tr('Example rockets', '예시 로켓'), () => openExamples(null)),
+    option('ic_language', tr('Language', '언어') + ': ' + language, chooseLanguage)], [[cancelText()]]);
+}
+
 // ---- Frame
 
 function build() {
   document.documentElement.lang = info.language;
-  ui = { pages: {}, tabs: {}, undo: [], redo: [] };
-  ui.title = h('h1', 'Rocketry Design');
-  ui.create = tool('ic_new', tr('New', '새 설계'), () => confirmDiscard(newDesign));
-  ui.open = tool('ic_open', tr('Open', '열기'), () => confirmDiscard(openFile));
-  ui.open.setAttribute('aria-label', tr('Open ORK', 'ORK 열기'));
-  ui.save = tool('ic_save', tr('Save', '저장'), saveFile);
-  ui.save.setAttribute('aria-label', tr('Save ORK', 'ORK 저장'));
-  ui.language = tool('ic_language', info.languages.find(l => l.tag === info.language).name, chooseLanguage);
-  const logo = h('div', { role: 'img', 'aria-label': 'ROCKETRY' });
-  const showLogo = () => logo.replaceChildren(icon(isDark() ? 'brand_logo_dark' : 'brand_logo', 103, 24));
-  showLogo();
-  matchMedia('(prefers-color-scheme: dark)').onchange = showLogo;
-  ui.status = h('div', { id: 'status', role: 'status' });
+  ui = { pages: {}, tabs: {} };
+  // One line: the design's name, undo, redo, save, and everything else in a menu.
+  ui.title = h('button.title.grow', { onclick: () => { if (S) openPart(S.rows[0].id); } }, h('h1', 'Rocketry Design')); // the rocket's own name
+  ui.undo = iconButton('ic_undo', tr('Undo', '실행 취소'), () => edit('undo'));
+  ui.redo = iconButton('ic_redo', tr('Redo', '다시 실행'), () => edit('redo'));
+  ui.save = iconButton('ic_save', tr('Save ORK', 'ORK 저장'), saveFile);
+  ui.menu = iconButton('ic_more', tr('Menu', '메뉴'), showMenu);
+  ui.status = h('div', { id: 'status', role: 'status', onclick: () => ui.status.classList.remove('on') });
   ui.busy = h('div', { id: 'busy' });
 
-  // The drawing stays above the design page; on short windows it scrolls with it.
-  ui.rocket = new RocketSketch({ pick: id => edit('select', [id || '']), fit: tr('Fit', '맞춤') });
-  ui.side = h('button', { onclick: () => showView('side') }, tr('Side', '측면도'));
-  ui.back = h('button', { onclick: () => showView('back') }, tr('Back', '후면도'));
-  ui.quick = h('b.grow');
-  ui.quick.style.textAlign = 'right';
-  ui.figure = h('div.card', { id: 'figure' }, h('div.row', h('div.segments', ui.side, ui.back), ui.quick), ui.rocket.canvas);
-  ui.figure.firstChild.style.marginBottom = '8px';
+  // The rocket with its main numbers stays above the parts list and a part's settings.
+  ui.rocket = new RocketSketch({ sheet: false, pick: id => { if (id) openPart(id); }, fit: tr('Fit', '맞춤') });
+  ui.stability = h('button.stability', { onclick: showStability });
+  ui.length = h('span.dim');
+  ui.mass = h('span.dim');
+  ui.expand = iconButton('ic_expand', tr('Larger drawing', '그림 크게 보기'), showBig);
+  ui.figure = h('div', { id: 'figure', hidden: true }, ui.rocket.canvas, h('div.facts', ui.stability, ui.length, ui.mass, ui.expand));
 
-  for (const name of TABS) ui.pages[name] = h('main.page', { role: 'tabpanel', hidden: name !== 'design' });
+  for (const name of TABS) ui.pages[name] = h('main.page.' + name, { role: 'tabpanel', hidden: name !== 'design' });
   buildDesign(ui.pages.design);
-  buildParts(ui.pages.parts);
   buildLaunch(ui.pages.launch);
   buildCompany(ui.pages.company);
-  const names = { design: tr('Design', '설계'), parts: tr('Parts', '부품'), launch: tr('Launch', '발사'), company: tr('ROCKETRY', '로켓트리') };
-  const images = { design: 'ic_design', parts: 'ic_parts', launch: 'ic_launch', company: 'ic_brand' };
+  // The page's main action stays in reach.
+  ui.addPart = button(tr('Add a part', '부품 추가'), 'tonal', chooseAnyPart, 'ic_add');
+  ui.calculate = button(tr('Run simulation', '시뮬레이션 실행'), 'filled', simulate, 'ic_play');
+  ui.bottom = h('div', { id: 'bottom' }, ui.addPart, ui.calculate);
+  const names = { design: tr('Design', '설계'), launch: tr('Launch', '발사'), company: tr('ROCKETRY', '로켓트리') };
+  const images = { design: 'ic_design', launch: 'ic_launchpad', company: 'ic_brand' };
   for (const name of TABS) {
-    ui.tabs[name] = h('button', { role: 'tab', onclick: () => { if (name === 'parts' && tab === 'parts') showList(); showTab(name); } },
+    // The design tab itself always leads to the list.
+    ui.tabs[name] = h('button', { role: 'tab', onclick: () => { commitPending(); if (name === 'design') detail = false; showTab(name); } },
       icon(images[name], 24), h('span', names[name]));
   }
-  const pages = h('div', { id: 'pages' }, TABS.map(name => ui.pages[name]));
   ui.frame = document.getElementById('app');
-  ui.frame.replaceChildren(h('header', h('div.grow', logo, ui.title), ui.create, ui.open, ui.save, ui.language),
-    ui.status, ui.busy, ui.figure, pages, h('nav', { role: 'tablist' }, TABS.map(name => ui.tabs[name])));
-  placeFigure();
-  showView('side');
+  ui.nav = h('nav', { role: 'tablist' }, TABS.map(name => ui.tabs[name]));
+  ui.frame.replaceChildren(h('header', icon('ic_brand', 26), ui.title, ui.undo, ui.redo, ui.save, ui.menu), ui.busy, ui.figure,
+    h('div', { id: 'pages' }, TABS.map(name => ui.pages[name]), ui.status), ui.bottom, ui.nav);
   showTab('design');
 }
 
-function placeFigure() {
+/** Whether the drawing is beside the page (style.css). */
+const wideScreen = matchMedia('(min-width: 1000px) and (min-height: 600px)');
+
+/** Lays the page out for the tab, for the list or an open part, and for the window. */
+function layout() {
   if (!ui.figure) return;
-  const pinned = screenHeight >= 600, parent = pinned ? ui.frame : ui.pages.design;
+  const pinned = screenHeight >= 600, open = partOpen(), parent = pinned ? ui.frame : ui.pages.design;
   if (ui.figure.parentNode !== parent) {
     if (pinned) ui.frame.insertBefore(ui.figure, document.getElementById('pages')); else parent.prepend(ui.figure);
   }
+  // On short windows the drawing scrolls with the page, and the main action stands beside the tabs.
+  if (pinned !== (ui.bottom.parentNode === ui.frame)) {
+    if (pinned) ui.frame.insertBefore(ui.bottom, ui.nav); else ui.nav.append(ui.bottom);
+  }
   ui.figure.hidden = !S || tab !== 'design';
-  // Wide windows put the drawing beside the page (style.css).
+  ui.list.hidden = open;
+  ui.detail.hidden = !open;
+  ui.addPart.hidden = tab !== 'design';
+  ui.calculate.hidden = tab !== 'launch';
+  ui.bottom.hidden = tab === 'company' || (tab === 'design' && open);
   ui.frame.classList.toggle('beside', pinned && !ui.figure.hidden);
+  ui.rocket.sheet = wideScreen.matches;
+  ui.rocket.selected = open ? S.selected : null;
+  ui.rocket.draw();
 }
+
+const partOpen = () => detail && !!S && selectedRow() >= 0;
 
 // The height without the keyboard: it only changes when the width does, or when it grows.
 let screenHeight = innerHeight, screenWidth = innerWidth;
@@ -462,19 +500,13 @@ addEventListener('resize', () => {
   const typing = document.activeElement && document.activeElement.matches('input:not([type=checkbox])');
   if (innerWidth !== screenWidth || !typing || innerHeight > screenHeight) screenHeight = innerHeight;
   screenWidth = innerWidth;
-  placeFigure();
+  layout();
 });
-// While typing, the tabs make room for the keyboard.
+// While typing, only the drawing and the page are left above the keyboard.
 document.addEventListener('focusin', event => {
   if (event.target.matches('.page input:not([type=checkbox])')) document.body.classList.add('typing');
 });
 document.addEventListener('focusout', () => document.body.classList.remove('typing'));
-
-function showView(view) {
-  ui.rocket.setView(view);
-  ui.side.setAttribute('aria-pressed', String(view === 'side'));
-  ui.back.setAttribute('aria-pressed', String(view === 'back'));
-}
 
 function showTab(name) {
   commitPending();
@@ -483,46 +515,41 @@ function showTab(name) {
     ui.pages[t].hidden = t !== name;
     ui.tabs[t].setAttribute('aria-selected', String(t === name));
   }
-  placeFigure();
-}
-
-function undoPair(list = true) {
-  const undo = iconButton('ic_undo', tr('Undo', '실행 취소'), () => edit('undo'));
-  ui.undo.push(undo);
-  if (!list) return [undo];
-  const redo = iconButton('ic_redo', tr('Redo', '다시 실행'), () => edit('redo'));
-  ui.redo.push(redo);
-  return [undo, redo];
+  layout();
 }
 
 function controls() {
   if (!ui.frame) return;
   const idle = !busy && !!S, on = (element, enabled) => { element.disabled = !enabled; };
   ui.busy.classList.toggle('on', busy);
-  for (const element of [ui.create, ui.open, ui.save]) on(element, idle);
-  on(ui.language, !busy);
-  for (const name of ['parts', 'launch']) on(ui.tabs[name], !!S);
+  for (const element of [ui.save, ui.menu, ui.addPart, ui.title]) on(element, idle);
+  on(ui.tabs.launch, !!S);
   if (!S) return;
-  for (const element of ui.undo) on(element, idle && S.canUndo);
-  for (const element of ui.redo) on(element, idle && S.canRedo);
-  const row = selectedRow();
-  on(ui.chosenDetails, idle);
-  on(ui.chosenDelete, idle && S.canDelete);
-  on(ui.previousPart, idle && row > 0);
-  on(ui.nextPart, idle && row >= 0 && row < S.rows.length - 1);
+  on(ui.undo, idle && S.canUndo);
+  on(ui.redo, idle && S.canRedo);
+  const at = listed().findIndex(r => r.id === S.selected);
+  on(ui.previousPart, idle && at > 0);
+  on(ui.nextPart, idle && at >= 0 && at < listed().length - 1);
   on(ui.addHere, idle && S.add.some(o => o.enabled));
-  on(ui.deletePart, idle && S.canDelete);
+  on(ui.deletePart, idle);
+  ui.deletePart.hidden = !S.canDelete;
   on(ui.moveUp, idle && S.canMoveUp);
   on(ui.moveDown, idle && S.canMoveDown);
   on(ui.motorChoose, idle && !!S.motor);
   on(ui.motorRemove, idle && !!(S.motor && S.motor.digest));
   on(ui.calculate, idle && 'body' in S.built && 'motor' in S.built);
   // Typing during a calculation would be lost.
-  for (const element of document.querySelectorAll('[data-field]')) on(element, idle);
+  for (const element of document.querySelectorAll('[data-field], [data-step]')) on(element, idle);
 }
 
 const selectedRow = () => S.rows.findIndex(r => r.id === S.selected);
 const described = row => (row.name === row.type ? '' : row.type + (row.size ? '  ·  ' : '')) + row.size;
+
+/** The parts, without the rocket itself and its only stage. */
+function listed() {
+  const stages = S.rows.filter(r => r.depth === 1).length;
+  return S.rows.filter(r => r.depth > (stages > 1 ? 0 : 1));
+}
 
 // ---- Showing the design
 
@@ -530,89 +557,74 @@ function show(next) {
   S = next;
   const chosen = S.rows[selectedRow()];
   const fresh = Object.keys(S.built).join() === 'nose' && S.rows.length === 3;
-  ui.rocket.set(S.figure, S.selected);
+  ui.rocket.set(S.figure, detail ? S.selected : null);
   ui.examplesCard.hidden = !fresh;
-  ui.examplesButton.hidden = fresh;
   if (fresh) loadTiles();
   bindSummary();
-  bindSteps();
-  bindPalette();
-  // On the first screen the steps come first; the nose cone's step opens the same page.
-  ui.chosenCard.hidden = !chosen || fresh;
   if (chosen) {
-    ui.chosenName.replaceChildren(partIcon(chosen.icon, 40), h('span', chosen.name));
-    ui.chosenSize.textContent = described(chosen);
-    ui.detailName.replaceChildren(partIcon(chosen.icon, 40), h('span', chosen.name));
-    ui.detailSize.textContent = described(chosen);
+    ui.detailName.textContent = chosen.name;
+    ui.detailMass.textContent = chosen.mass;
   }
-  ui.tree.replaceChildren(...S.rows.map(row => {
-    const more = described(row);
-    const item = h('button.item', { onclick: () => openPart(row.id) }, partIcon(row.icon),
-      h('span.grow', h('b', row.name), more && h('span.dim', more)), icon('ic_next', 22));
-    item.style.paddingLeft = 8 + 14 * row.depth + 'px';
-    item.dataset.id = row.id;
-    return item;
-  }));
-  ui.detailSketch.set(S.figure, S.selected);
+  bindList();
+  bindNext();
   ui.settings.bind(S.selected, S.fields, S.fieldError);
   ui.conditions.bind('conditions', S.conditions, S.fieldError);
   ui.finCard.hidden = !S.fin;
   bindMotor();
   bindLaunch();
   ui.staleNote.hidden = !stale;
-  layoutParts();
-  placeFigure();
+  layout();
   controls();
 }
 
 // ---- Design
 
 function buildDesign(page) {
-  ui.chosenName = h('h2');
-  ui.chosenSize = h('div.dim');
-  ui.chosenDetails = button(tr('Edit details', '세부 설정'), 'tonal.auto', () => openPart(S.selected));
-  ui.chosenDelete = iconButton('ic_delete', tr('Delete', '삭제'), () => edit('delete'));
-  ui.chosenCard = h('div.card.row', { hidden: true }, h('div.grow', ui.chosenName, ui.chosenSize), ui.chosenDetails, ui.chosenDelete);
-  ui.chosenDetails.style.flex = 'none';
-
+  ui.warnings = h('div.note');
+  ui.tree = h('div');
+  ui.next = h('div');
   ui.exampleTiles = {};
   const tiles = info.examples.filter(e => e.file).map(example => {
     const sketch = ui.exampleTiles[example.key] = new RocketSketch({ sheet: false, marks: false });
     sketch.canvas.setAttribute('aria-hidden', 'true');
     return h('button.example', { onclick: () => openExamples(example) }, sketch.canvas, h('span', example.name));
   });
-  ui.examplesCard = h('div.card', { hidden: true },
-    h('div.row', h('h2.grow', tr('OpenRocket example designs', 'OpenRocket 예시 설계')), h('button.plain', { onclick: () => openExamples(null) }, tr('See all', '모두 보기'))),
+  ui.examplesCard = h('div.examples', { hidden: true },
+    h('div.row', h('h2.grow', tr('Start from an example rocket', '예시 로켓으로 시작')), h('button.plain', { onclick: () => openExamples(null) }, tr('See all', '모두 보기'))),
     h('div.strip', tiles));
-  ui.examplesButton = button(tr('See example rockets', '예시 로켓 보기'), 'tonal', () => openExamples(null), 'ic_design');
-  ui.examplesButton.style.marginBottom = '12px';
-
-  ui.steps = h('div');
-  ui.palette = h('div');
-  ui.warnings = h('div.note');
-  ui.stability = h('div.card');
-  page.append(ui.chosenCard, ui.examplesCard, ui.examplesButton,
-    h('div.card', h('div.row', h('h2.grow', tr('Build your rocket', '로켓 조립 순서')), undoPair()), ui.steps),
-    h('div.card', h('h2', tr('Add a part', '부품 추가')),
-      h('p.dim', tr('Each part goes where it belongs. Change its size on the Parts tab.', '부품은 알맞은 위치에 들어갑니다. 크기는 부품 탭에서 바꾸세요.')), ui.palette),
-    ui.warnings, ui.stability);
+  ui.list = h('div', ui.warnings, ui.tree, ui.next, ui.examplesCard);
+  ui.detail = buildDetail();
+  page.append(ui.list, ui.detail);
 }
 
+/** Stability means little before there are fins and a motor. */
+const judged = () => S.figure.summary.calibers !== null && 'fins' in S.built && 'motor' in S.built;
+
 function bindSummary() {
-  const s = S.figure.summary;
-  ui.title.textContent = s.name;
-  // Stability means little before there are fins and a motor.
-  const judged = s.calibers !== null && 'fins' in S.built && 'motor' in S.built, low = judged && s.calibers < 1;
-  for (const sketch of [ui.rocket, ui.detailSketch]) {
-    sketch.showCp = judged;
-    sketch.canvas.setAttribute('aria-label', `${tr('Side', '측면도')}, CG ${millimeters(s.cgX)}` + (judged ? `, CP ${millimeters(s.cpX)}` : ''));
+  const s = S.figure.summary, known = judged(), low = known && s.calibers < 1;
+  ui.title.firstChild.textContent = s.name;
+  ui.rocket.showCp = known;
+  ui.rocket.canvas.setAttribute('aria-label', `${tr('Side', '측면도')}, CG ${millimeters(s.cgX)}` + (known ? `, CP ${millimeters(s.cpX)}` : ''));
+  const change = known && partOpen() && openedStability !== null ? s.calibers - openedStability : 0;
+  const value = (known ? s.calibers.toFixed(2) + ' cal' : '–') + (Math.abs(change) >= 0.005 ? ` (${change < 0 ? '−' : '+'}${Math.abs(change).toFixed(2)})` : '');
+  const full = (low ? tr('Low stability', '안정성 낮음') : tr('Stability', '안정성')) + ' ' + value;
+  ui.stability.className = 'stability' + (low ? ' low' : known ? ' good' : '');
+  ui.stability.setAttribute('aria-label', full);
+  // Long words must not push the length and mass aside: then without "low", then without any.
+  for (const text of [full, tr('Stability', '안정성') + ' ' + value, value]) {
+    ui.stability.replaceChildren(...(low && text !== full ? [icon('ic_warning', 16), text] : [text]));
+    if (ui.stability.offsetWidth <= ui.figure.offsetWidth * 0.5) break;
   }
-  ui.rocket.draw();
-  const margin = judged ? s.calibers.toFixed(2) + ' cal' : '–', look = low ? 'low' : judged ? 'good' : 'dim';
-  ui.quick.textContent = tr('Stability', '안정성') + ' ' + margin;
-  ui.quick.className = 'grow ' + look;
+  ui.length.textContent = (s.length * 1000).toFixed(0) + ' mm';
+  ui.mass.textContent = (s.mass * 1000).toFixed(1) + ' g';
+  setNote(ui.warnings, s.warnings.join('\n'));
+}
+
+function showStability() {
+  if (!S) return;
+  const s = S.figure.summary, known = judged();
   const bar = h('div.bar');
-  if (judged) {
+  if (known) {
     const marker = h('i');
     marker.style.left = Math.max(0, Math.min(4, s.calibers)) * 25 + '%';
     bar.append(marker);
@@ -622,16 +634,36 @@ function bindSummary() {
     label.style.left = n * 25 + '%';
     return label;
   }));
-  const note = judged ? tr('%.1f %% of length  ·  at Mach %.2f', '길이의 %.1f %%  ·  Mach %.2f 기준')
-    .replace('%.1f', s.percent.toFixed(1)).replace('%%', '%').replace('%.2f', s.mach.toFixed(2))
-    : tr('Shown once there are fins and a motor.', '날개와 모터를 추가하면 표시됩니다.');
-  ui.stability.replaceChildren(h('div.dim', tr('Stability margin', '안정성 여유')), h(low ? 'div.big-number.low' : 'div.big-number', margin),
-    bar, labels, h('p.dim', note),
-    h('div.pair', metric(tr('CG from tip', '무게중심 CG'), millimeters(s.cgX)), metric(tr('CP from tip', '압력중심 CP'), judged ? millimeters(s.cpX) : '–'),
-      metric(tr('Length', '길이'), millimeters(s.length)), metric(tr('Max diameter', '최대 지름'), millimeters(s.diameter)),
-      metric(tr('Mass with motor', '질량 (모터 포함)'), (s.mass * 1000).toFixed(1) + ' g'), metric(tr('Motor', '모터'), s.motors || tr('None', '없음'))));
-  setNote(ui.warnings, [low && tr('Margin is below 1 caliber: consider larger fins or more nose weight.',
-    '안정성 여유가 1 cal 미만입니다. 날개를 키우거나 노즈 쪽 무게를 늘리는 것을 검토하세요.'), ...s.warnings].filter(Boolean).join('\n'));
+  openSheet([h('h2', tr('What is stability?', '안정성이란?')),
+    h('p', tr('A rocket flies straight when its center of gravity (CG) is ahead of its center of pressure (CP). The distance between them, divided by the body diameter, is the stability in calibers (cal).',
+      '무게중심(CG)이 압력중심(CP)보다 앞에 있어야 로켓이 똑바로 납니다. 그 거리를 동체 지름으로 나눈 값이 안정성(cal)입니다.')), bar, labels,
+    h('p.dim', !known ? tr('Shown once there are fins and a motor.', '날개와 모터를 추가하면 표시됩니다.')
+      : s.calibers < 1 ? tr('Margin is below 1 caliber: consider larger fins or more nose weight.',
+        '안정성 여유가 1 cal 미만입니다. 날개를 키우거나 노즈 쪽 무게를 늘리는 것을 검토하세요.')
+        : tr('1 cal or more is the usual rule for a stable flight.', '보통 1 cal 이상이면 안정적으로 난다고 봅니다.')),
+    known && h('p.dim', tr('%.1f %% of length  ·  at Mach %.2f', '길이의 %.1f %%  ·  Mach %.2f 기준')
+      .replace('%.1f', s.percent.toFixed(1)).replace('%%', '%').replace('%.2f', s.mach.toFixed(2))),
+    fact(tr('CG from tip', '무게중심 CG'), millimeters(s.cgX)), fact(tr('CP from tip', '압력중심 CP'), known ? millimeters(s.cpX) : '–'),
+    fact(tr('Max diameter', '최대 지름'), millimeters(s.diameter)), fact(tr('Mass with motor', '무게 (모터 포함)'), (s.mass * 1000).toFixed(1) + ' g'),
+    fact(tr('Mass without motor', '무게 (모터 제외)'), (s.massEmpty * 1000).toFixed(1) + ' g')], [[okText()]]);
+}
+
+/** Side view with the nose at the top, and the view from behind. Tapping a part opens its settings. */
+function showBig() {
+  if (!S) return;
+  const s = S.figure.summary, known = judged();
+  const { content, close } = openScreen(s.name, true);
+  const pick = id => { if (id) { close(); openPart(id); } };
+  const side = new RocketSketch({ upright: true, pick, fit: tr('Fit', '맞춤') }), back = new RocketSketch({ pick, fit: tr('Fit', '맞춤') });
+  back.view = 'back';
+  side.showCp = known;
+  side.canvas.setAttribute('aria-label', tr('Side', '측면도'));
+  back.canvas.setAttribute('aria-label', tr('Back', '후면도'));
+  content.append(h('p.dim', tr('Pinch to zoom, tap a part to open its settings.', '두 손가락으로 확대하고, 부품을 누르면 설정이 열립니다.')),
+    h('div.big', side.canvas, h('div', h('div.dim', tr('Back', '후면도')), back.canvas, h('b.cg', 'CG ' + millimeters(s.cgX)),
+      known && h('b.cp', 'CP ' + millimeters(s.cpX)), h('div.dim', tr('from the nose tip', '노즈콘 끝에서 잰 거리')))));
+  side.set(S.figure, null);
+  back.set(S.figure, null);
 }
 
 function setNote(element, text) {
@@ -639,41 +671,46 @@ function setNote(element, text) {
   element.hidden = !text;
 }
 
-function bindSteps() {
-  const texts = {
-    nose: [tr('Nose cone', '노즈콘'), tr('The front of the rocket', '로켓의 맨 앞부분'), 'nosecone'],
-    body: [tr('Body tube', '동체'), tr('Holds all the other parts', '다른 부품이 들어가는 몸통'), 'bodytube'],
-    fins: [tr('Fins', '날개'), tr('Keep the rocket flying straight', '로켓이 똑바로 날게 함'), 'trapezoidfin'],
-    motor: [tr('Motor', '모터'), tr('Choose one (default: Estes A3-4T)', '모터 고르기 (기본: Estes A3-4T)'), 'innertube'],
-    recovery: [tr('Recovery', '회수 장치'), tr('Parachute or streamer', '낙하산 또는 스트리머'), 'parachute']
+/** Every motor follows its mount. */
+function bindList() {
+  const rows = listed(), top = rows.length ? rows[0].depth : 0, items = [];
+  const add = (item, depth, key) => {
+    item.style.paddingLeft = 8 + 14 * Math.min(4, depth) + 'px';
+    item.dataset.id = key;
+    items.push(item);
   };
-  let found = false;
-  const rows = Object.entries(texts).map(([step, [name, hint, image]], i) => {
-    const part = S.built[step], now = !part && !found;
-    found = found || now;
-    let more = hint, shown = image;
-    const row = S.rows.find(r => r.id === part);
-    if (row) {
-      shown = row.icon;
-      more = (row.name === name ? '' : row.name + (row.size ? '  ·  ' : '')) + row.size;
-    }
-    const mount = step === 'motor' && S.mounts.find(m => m.id === part);
-    if (mount) more = mount.motor.name;
-    const item = h(now ? 'button.item.now' : 'button.item', {
-      onclick: () => doStep(step),
-      'aria-label': `${name}, ${part ? tr('done', '완료') : tr('Add', '추가')}, ${more}`
-    }, h(part ? 'span.badge.done' : 'span.badge', part ? '✓' : i + 1), partIcon(shown, 40),
-    h('span.grow', h('b', name), h('span.dim', more)), icon(part ? 'ic_next' : 'ic_add', 22));
-    item.dataset.step = step;
-    return item;
-  });
-  if (!found) rows.push(button(tr('Ready: go to Launch', '조립 완료! 발사 탭으로'), 'tonal', () => showTab('launch'), 'ic_check'));
-  ui.steps.replaceChildren(...rows);
+  for (const part of rows) {
+    add(row('part_' + part.icon, part.name, described(part), part.mass, 'ic_next', () => openPart(part.id)), part.depth - top, part.id);
+    const mount = S.mounts.find(m => m.id === part.id);
+    if (!mount) continue;
+    add(row('ic_motor', mount.motor.name || tr('No motor yet.', '아직 모터가 없습니다.'), mount.motor.digest ? tr('Motor', '모터') : tr('Choose motor', '모터 선택'),
+      mount.motor.mass, 'ic_next', () => chooseMotor(mount.id, mount.motor)), part.depth - top + 1, 'motor ' + part.id);
+  }
+  ui.tree.replaceChildren(...items);
+}
+
+/** What to add next, and what follows; nothing once the rocket is complete. */
+function bindNext() {
+  const texts = {
+    nose: [tr('Nose cone', '노즈콘'), tr('The front of the rocket', '로켓의 맨 앞부분'), 'part_nosecone'],
+    body: [tr('Body tube', '동체'), tr('Holds all the other parts', '다른 부품이 들어가는 몸통'), 'part_bodytube'],
+    fins: [tr('Fins', '날개'), tr('Keep the rocket flying straight', '로켓이 똑바로 날게 함'), 'part_trapezoidfin'],
+    motor: [tr('Motor', '모터'), tr('Choose one (default: Estes A3-4T)', '모터 고르기 (기본: Estes A3-4T)'), 'ic_motor'],
+    recovery: [tr('Recovery', '회수 장치'), tr('Parachute or streamer', '낙하산 또는 스트리머'), 'part_parachute']
+  };
+  const left = Object.keys(texts).filter(step => !S.built[step]);
+  ui.next.replaceChildren();
+  if (!left.length) return;
+  const [name, hint, image] = texts[left[0]];
+  const next = row(image, tr('Add: %s', '%s 추가').replace('%s', name), hint, '', 'ic_add', () => doStep(left[0]));
+  next.classList.add('now');
+  next.dataset.next = left[0];
+  ui.next.append(next);
+  if (left.length > 1) ui.next.append(h('p.dim.then', tr('Then: ', '그다음: ') + left.slice(1).map(step => texts[step][0]).join(' → ')));
 }
 
 function doStep(step) {
   if (busy) return;
-  if (S.built[step]) { openPart(S.built[step]); return; }
   const body = 'body' in S.built;
   if (step === 'nose') buildPart('Nosecone');
   else if (step === 'body') buildPart('Bodytube');
@@ -684,8 +721,8 @@ function doStep(step) {
   else addMotor();
 }
 
-/** Component tiles in the desktop's groups. */
-function tiles(options, grouped, action) {
+/** Component tiles in groups; faded ones have no place yet. */
+function tiles(options, grouped, placed, action) {
   const box = h('div');
   let group = null, grid = null;
   for (const option of options) {
@@ -694,25 +731,23 @@ function tiles(options, grouped, action) {
       if (grouped) box.append(h('div.dim', group));
       box.append(grid = h('div.tiles'));
     }
-    const tile = h('button.tile', { onclick: () => action(option.key) }, partIcon(option.icon, 60), h('span', option.label));
+    const tile = h('button.tile', { onclick: () => action(option.key) }, partIcon(option.icon, 50), h('span', option.label));
     tile.dataset.key = option.key;
+    if (placed) tile.setAttribute('aria-disabled', String(!option.place));
     grid.append(tile);
   }
   return box;
 }
 
-function bindPalette() {
-  if (!ui.palette.firstChild) ui.palette.append(tiles(S.add, true, buildPart));
-  for (const option of S.add) ui.palette.querySelector(`[data-key="${option.key}"]`).setAttribute('aria-disabled', String(!option.place));
+function chooseTile(title, options, grouped, placed, action) {
+  commitPending();
+  const close = openSheet([h('h2', title), tiles(options, grouped, placed, key => { close(); action(key); })], [[cancelText()]]);
 }
 
-function chooseTile(title, options, grouped, action) {
-  const close = openSheet([h('h2', title), tiles(options, grouped, key => { close(); action(key); })], [[cancelText()]]);
-}
+const chooseAnyPart = () => { if (S && !busy) chooseTile(tr('Add a part', '부품 추가'), S.add, true, true, buildPart); };
+const chooseKind = (title, keys) => chooseTile(title, S.add.filter(o => keys.includes(o.key)), false, true, buildPart);
 
-const chooseKind = (title, keys) => chooseTile(title, S.add.filter(o => keys.includes(o.key)), false, buildPart);
-
-/** Adds a part where it belongs. */
+/** Adds a part where it belongs and opens its settings. */
 function buildPart(key) {
   if (busy) return;
   if (!S.add.find(o => o.key === key).place) {
@@ -721,92 +756,76 @@ function buildPart(key) {
   }
   edit('build', [key], () => {
     added();
+    openPart(S.selected);
     if (key === 'Freeform') editFin();
   });
 }
 
 function added() {
-  const row = S.rows[selectedRow()];
-  if (row) say(tr('Added: ', '추가했습니다: ') + row.name);
+  const part = S.rows[selectedRow()];
+  if (part) say(tr('Added: ', '추가했습니다: ') + part.name);
 }
 
-// ---- Parts
+// ---- One part
 
-function buildParts(page) {
-  ui.tree = h('div');
-  ui.list = h('div', h('div.card', h('div.row', h('h2.grow', tr('Parts list', '부품 목록')), undoPair()),
-    h('p.dim', tr('Tap a part to open its settings.', '부품을 누르면 세부 설정이 열립니다.')), ui.tree));
-
+function buildDetail() {
   ui.previousPart = iconButton('ic_previous', tr('Previous part', '이전 부품'), () => stepPart(-1));
   ui.nextPart = iconButton('ic_next', tr('Next part', '다음 부품'), () => stepPart(1));
-  ui.detailName = h('h2');
-  ui.detailSize = h('div.dim');
-  ui.detailSketch = new RocketSketch({ focus: true, pick: id => { if (id) openPart(id); }, fit: tr('Fit', '맞춤') });
-  ui.addHere = tool('ic_add', tr('Add here', '안에 추가'), () => {
-    commitPending();
-    chooseTile(tr('Add here', '안에 추가'), S.add.filter(o => o.enabled), true, key => edit('add', [key]));
-  });
-  ui.deletePart = tool('ic_delete', tr('Delete', '삭제'), () => { commitPending(); detail = false; edit('delete'); });
-  ui.moveUp = tool('ic_up', tr('Up', '위로'), () => edit('up'));
-  ui.moveDown = tool('ic_down', tr('Down', '아래로'), () => edit('down'));
-  const undo = tool('ic_undo', tr('Undo', '실행 취소'), () => edit('undo'));
-  ui.undo.push(undo);
-  const bar = h('div.row', iconButton('ic_back', tr('Parts list', '부품 목록'), showList),
-    h('button.plain.grow', { onclick: showList }, tr('Parts list', '부품 목록')), ui.previousPart, ui.nextPart);
-  const top = h('div.card.detail', bar, ui.detailName, ui.detailSize, ui.detailSketch.canvas,
-    h('div.tools', ui.addHere, ui.deletePart, ui.moveUp, ui.moveDown, undo));
-  ui.finCard = h('div.card', { hidden: true }, h('h2', partIcon('freeformfin', 40), tr('Fin shape', '날개 모양')),
-    button(tr('Edit the points', '점을 옮겨 모양 바꾸기'), 'filled', editFin));
+  ui.detailName = h('h2.grow');
+  ui.detailMass = h('span.dim');
+  const bar = h('div.part-bar', iconButton('ic_back', tr('Parts list', '부품 목록'), showList), ui.detailName, ui.detailMass, ui.previousPart, ui.nextPart);
+  ui.finCard = button(tr('Edit the points', '점을 옮겨 모양 바꾸기'), 'tonal', editFin, 'ic_design');
   ui.motorText = h('b');
   ui.motorNote = h('p.dim');
-  ui.motorNote.style.whiteSpace = 'pre-line';
   ui.motorChoose = button(tr('Choose motor', '모터 선택'), 'tonal', () => chooseMotor(S.selected, S.motor));
   ui.motorRemove = button(tr('Remove', '모터 제거'), 'plain', () => edit('removeMotor'));
-  ui.motorCard = h('div.card', { hidden: true }, h('h2', icon('ic_motor', 24), tr('Motor', '모터')), ui.motorText, ui.motorNote,
-    h('div.row', ui.motorChoose, ui.motorRemove));
-  ui.settings = new FieldPanel((key, value) => edit('set', [key, value]));
-  ui.detail = h('div', { hidden: true }, top, ui.finCard, ui.motorCard, ui.settings.advanced, ui.settings.box);
-  page.append(ui.list, ui.detail);
-}
-
-function layoutParts() {
-  const page = detail && selectedRow() >= 0;
-  ui.list.hidden = page;
-  ui.detail.hidden = !page;
+  ui.motorCard = h('div.box-card', { hidden: true }, h('div.dim', tr('Motor', '모터')), ui.motorText, ui.motorNote, h('div.row', ui.motorChoose, ui.motorRemove));
+  ui.settings = new FieldPanel((key, value, more) => edit('set', [key, value, more ? 'more' : '']));
+  ui.addHere = button(tr('Add a part inside', '이 부품 안에 추가'), 'tonal', () =>
+    chooseTile(tr('Add a part inside', '이 부품 안에 추가'), S.add.filter(o => o.enabled), true, false,
+      key => edit('add', [key], () => { added(); openPart(S.selected); })), 'ic_add');
+  ui.moveUp = button(tr('Up', '위로'), 'tonal', () => edit('up'), 'ic_up');
+  ui.moveDown = button(tr('Down', '아래로'), 'tonal', () => edit('down'), 'ic_down');
+  ui.settings.extras.append(ui.addHere, h('div.row', ui.moveUp, ui.moveDown));
+  ui.deletePart = button(tr('Delete this part', '이 부품 삭제'), 'plain.delete', () => { commitPending(); detail = false; edit('delete'); });
+  return h('div', { hidden: true }, bar, ui.finCard, ui.motorCard, ui.settings.view, ui.deletePart);
 }
 
 function showList() {
   commitPending();
   detail = false;
-  layoutParts();
-  ui.pages.parts.scrollTop = 0;
+  openedStability = null;
+  bindSummary();
+  layout();
+  ui.pages.design.scrollTop = 0;
 }
 
+/** Shows a part's settings below the drawing. */
 function openPart(id) {
   if (busy || !S || !id) return;
-  const same = tab === 'parts' && detail;
   commitPending();
+  const same = partOpen() && id === S.selected;
+  if (!same) openedStability = judged() ? S.figure.summary.calibers : null;
   detail = true;
   edit('select', [id]);
-  showTab('parts');
-  if (!same) ui.pages.parts.scrollTop = 0;
+  showTab('design');
+  if (!same) ui.pages.design.scrollTop = 0;
 }
 
 function stepPart(by) {
   commitPending();
-  const row = S.rows[selectedRow() + by];
-  if (row) openPart(row.id);
+  const rows = listed(), next = rows[rows.findIndex(r => r.id === S.selected) + by];
+  if (next) openPart(next.id);
 }
 
 function bindMotor() {
   const motor = S.motor;
-  ui.motorCard.hidden = !motor;
+  ui.motorCard.hidden = !motor || !motor.mount;
   if (!motor) return;
   ui.motorText.textContent = motor.name || tr('None', '없음');
   const delay = motor.delay === 'P' ? 'P' : `${Number(motor.delay)} s`;
   ui.motorNote.textContent = (motor.digest ? tr('Delay ', '지연 ') + delay + '  ·  ' : '')
-    + `${info.labels['TCMotorSelPan.MotorMountDimensions']} ${(motor.diameter * 1000).toFixed(1)} × ${(motor.length * 1000).toFixed(1)} mm`
-    + (motor.mount ? '' : '\n' + tr('Not a motor mount yet: choosing a motor makes it one.', '아직 모터 마운트가 아닙니다. 모터를 고르면 마운트로 바뀝니다.'));
+    + `${info.labels['TCMotorSelPan.MotorMountDimensions']} ${(motor.diameter * 1000).toFixed(1)} × ${(motor.length * 1000).toFixed(1)} mm`;
 }
 
 function fieldMessage(error) {
@@ -817,35 +836,56 @@ function fieldMessage(error) {
 }
 
 /**
- * Component settings and launch conditions. Rebuilt only when another owner or other fields are
- * shown; otherwise refreshed in place, so the field that is typed in keeps its focus.
+ * Component settings and launch conditions, one per line: the usual ones, then a switch for all
+ * others. Rebuilt only when another owner or other fields are shown; otherwise refreshed in place,
+ * so the field that is typed in keeps its focus.
  */
 class FieldPanel {
   constructor(apply) {
     this.apply = apply;
     this.box = h('div');
+    this.more = h('div');
+    this.extras = h('div.extras', { hidden: true });
     this.views = new Map();
     this.all = [];
     this.keys = '';
-    this.switch = h('input', { type: 'checkbox', onchange: () => { commitPending(); this.bind(this.owner, this.all, null); controls(); } });
+    this.switch = h('input', { type: 'checkbox', onchange: () => {
+      commitPending();
+      this.extras.hidden = !this.switch.checked;
+      this.bind(this.owner, this.all, null);
+      controls();
+    } });
     this.advanced = h('label.check', { hidden: true }, h('span', tr('Advanced settings', '고급 설정')), this.switch);
-    this.advanced.style.padding = '0 8px';
+    this.view = h('div', this.box, this.advanced, this.more, this.extras);
+  }
+
+  /** The basic fields or the others, with only the section headers that have fields below them. */
+  static part(all, basic) {
+    const fields = [];
+    let header = null;
+    for (const field of all) {
+      if (field.kind === 'HEADER') { header = field; continue; }
+      if (field.basic !== basic) continue;
+      if (header) fields.push(header);
+      header = null;
+      fields.push(field);
+    }
+    return fields;
   }
 
   bind(owner, all, error) {
     this.all = all;
-    this.advanced.hidden = all.every(f => f.basic);
-    const fields = this.switch.checked ? all : all.filter(f => f.basic);
-    const keys = JSON.stringify(fields.map(f => [f.key, f.choices]));
+    const basic = FieldPanel.part(all, true), others = FieldPanel.part(all, false);
+    this.advanced.hidden = !others.length;
+    const more = this.switch.checked ? others : [], keys = JSON.stringify([basic, more].map(list => list.map(f => [f.key, f.choices])));
     if (owner !== this.owner || keys !== this.keys) {
       this.owner = owner;
       this.keys = keys;
       this.views.clear();
-      this.box.replaceChildren();
-      this.card = this.half = null;
-      for (const field of fields) this.add(field);
+      this.box.replaceChildren(...basic.map(field => this.add(field)));
+      this.more.replaceChildren(...more.map(field => this.add(field)));
     } else {
-      for (const field of fields) this.views.get(field.key).refresh(field);
+      for (const field of [...basic, ...more]) this.views.get(field.key).refresh(field);
     }
     if (!error) return;
     const view = this.views.get(error.split(':')[0]);
@@ -855,44 +895,40 @@ class FieldPanel {
   }
 
   add(field) {
-    if (field.kind === 'HEADER' || !this.card) {
-      this.card = h('div.card');
-      this.half = null;
-      this.box.append(this.card);
-    }
-    const wide = element => { this.half = null; this.card.append(element); };
-    let view = { refresh() {} };
+    let view = { refresh() {} }, element;
     if (field.kind === 'HEADER') {
-      wide(h('h2', field.label));
+      element = h('h2.section', field.label);
     } else if (field.kind === 'INFO') {
-      const row = fact(field.label, '');
-      view = { refresh: f => { row.lastChild.textContent = `${f.value} ${f.unit}`.trim(); } };
-      wide(row);
+      element = h('div.setting', h('span.grow.dim', field.label), h('b'));
+      view = { refresh: f => { element.lastChild.textContent = `${f.value} ${f.unit}`.trim(); } };
     } else if (field.kind === 'TOGGLE') {
       const input = h('input', { type: 'checkbox', onchange: () => this.apply(field.key, String(input.checked)) });
       view = { refresh: f => { input.checked = f.choice === 1; } };
       input.dataset.field = field.key;
-      wide(h('label.check', h('span', field.label), input));
+      element = h('label.check', h('span', field.label), input);
     } else if (field.kind === 'CHOICE') {
       const input = h('select', { onchange: () => this.apply(field.key, input.value) },
         field.choices.map((choice, i) => h('option', { value: String(i) }, choice)));
       view = { refresh: f => { input.value = String(f.choice); } };
       input.dataset.field = field.key;
-      wide(h('label.input', h('span', field.label), h('div.box', input, icon('ic_chevron', 20))));
+      element = h('label.setting', h('span.grow', field.label), h('span.control.wide', input, icon('ic_chevron', 20)));
     } else {
-      view = this.input(field, wide);
+      [element, view] = this.input(field);
     }
     this.views.set(field.key, view);
     view.refresh(field);
+    return element;
   }
 
-  input(field, wide) {
+  input(field) {
     const number = field.kind !== 'TEXT';
-    let applied = field.value;
+    let applied = field.value, size = field.step;
     const input = h('input', {
       type: 'text', autocomplete: 'off', spellcheck: false, enterKeyHint: 'done',
       // The decimal keyboard has no minus sign, which positions and angles need.
       inputMode: field.kind === 'INTEGER' ? 'numeric' : number && !field.signed ? 'decimal' : 'text',
+      'aria-label': field.unit ? `${field.label} (${field.unit})` : field.label,
+      onfocus: () => { if (number) setTimeout(() => { if (document.activeElement === input) input.select(); }); },
       onkeydown: event => { if (event.key === 'Enter' && !event.isComposing) input.blur(); },
       onchange: () => {
         const text = input.value.trim();
@@ -901,22 +937,54 @@ class FieldPanel {
     });
     input.setAttribute('autocapitalize', 'off');
     input.dataset.field = field.key;
-    const box = h('div.box', input, field.unit && h('span.dim', field.unit));
-    const label = h('label.input', h('span', field.label), box);
-    // Short number fields share a row in pairs.
-    if (!number || field.label.length > 16) wide(label);
-    else if (this.half) { this.half.append(label); this.half = null; }
-    else { this.half = h('div.pair', label); this.card.append(this.half); }
-    return {
+    /** One press; more: the button stays down, so it goes with the change before. */
+    const press = (direction, more) => {
+      const value = Number(input.value.trim().replace(',', '.'));
+      if (busy || !input.value.trim() || !Number.isFinite(value)) return false;
+      let next = Math.round((value + direction * size) * 1e4) / 1e4;
+      if (value > 0 && next < 0) next = 0;
+      if (next === value) return false;
+      this.apply(field.key, String(next), more);
+      return true;
+    };
+    const control = !number ? h('span.control.wide', input) : h('span.control.stepper',
+      FieldPanel.stepButton('ic_remove', field.label + ' −', -1, press),
+      h('span.value-box', { onclick: () => input.focus() }, input, field.unit && h('small', { 'aria-hidden': 'true' }, field.unit)),
+      FieldPanel.stepButton('ic_add', field.label + ' +', 1, press));
+    return [h('div.setting', h('span.grow', field.label), control), {
       refresh: f => {
         applied = f.value;
+        size = f.step;
         input.value = f.value;
-        box.classList.remove('bad');
+        control.classList.remove('bad');
         input.removeAttribute('aria-invalid');
       },
       // The refused text is gone (the field shows its value again), so it only has to be pointed out.
-      mark: () => { box.classList.add('bad'); input.setAttribute('aria-invalid', 'true'); }
-    };
+      mark: () => { control.classList.add('bad'); input.setAttribute('aria-invalid', 'true'); }
+    }];
+  }
+
+  /** Holding the button down repeats it. */
+  static stepButton(image, label, direction, press) {
+    let timer = 0, held = false;
+    const stop = () => { clearTimeout(timer); timer = 0; };
+    const element = iconButton(image, label, () => { if (!held) press(direction, false); held = false; });
+    element.dataset.step = direction;
+    element.addEventListener('pointerdown', event => {
+      if (event.button) return;
+      held = false;
+      stop();
+      const again = () => {
+        if (!element.isConnected || element.disabled) return;
+        const more = held;
+        held = true;
+        if (press(direction, more) || more) timer = setTimeout(again, 90);
+      };
+      timer = setTimeout(() => { commitPending(); again(); }, 400);
+    });
+    for (const name of ['pointerup', 'pointercancel', 'pointerleave']) element.addEventListener(name, stop);
+    element.addEventListener('contextmenu', event => event.preventDefault());
+    return element;
   }
 }
 
@@ -939,82 +1007,99 @@ function chooseMotor(mount, motor) {
   pickMotor(motor.diameter, false, motor.digest, motor.delay, (digest, delay) => edit('setMotor', [mount, digest, delay]));
 }
 
-function selectInput(label, names, onchange) {
-  const input = h('select', { onchange }, names.map((name, i) => h('option', { value: String(i) }, name)));
-  return { input, view: h('label.input', h('span', label), h('div.box', input, icon('ic_chevron', 20))) };
-}
-
 /** room: the diameter is the space for a motor tube that is made to fit the motor. */
 function pickMotor(diameter, room, current, currentDelay, choose) {
   commitPending();
   const label = key => info.labels[key], all = tr('All', '전체');
-  const { content, close } = openScreen(label('TCMotorSelPan.lbl.Selrocketmotor'));
-  let chosen = null;
-  const title = h('h2', tr('Tap a motor in the list below.', '아래 목록에서 모터를 누르세요.'));
-  const curve = new PlotSketch(tr('Show all', '전체 보기'));
-  curve.canvas.style.height = '170px';
-  const data = h('div');
-  const delay = selectInput(label('TCMotorSelPan.lbl.Ejectionchargedelay'), [], () => { title.textContent = chosen.delays[delay.input.value].name; });
-  const use = button(tr('Use this motor', '이 모터 사용'), 'filled', () => {
+  const { content, close } = openScreen(tr('Choose motor', '모터 선택'), true);
+  content.classList.add('picker');
+  let chosen = null, delay = 0, only = '';
+  const select = (name, names) => {
+    const input = h('select', { 'aria-label': name, onchange: () => refresh() }, names.map((text, i) => h('option', { value: String(i) }, text)));
+    return { input, view: h('span.control', input, icon('ic_chevron', 20)) };
+  };
+  const search = h('input', { type: 'search', placeholder: tr('Search by name', '모터 이름 검색'), autocomplete: 'off', spellcheck: false, enterKeyHint: 'search',
+    'aria-label': tr('Search by name', '모터 이름 검색'), oninput: () => refresh(), onkeydown: event => { if (event.key === 'Enter') search.blur(); } });
+  const maker = select(label('TCurveMotorCol.MANUFACTURER'), [tr('All makers', '모든 제조사'), ...info.manufacturers]);
+  const classes = h('div.chips');
+  // Off, larger motors are listed too, and then the diameter can be chosen.
+  const size = select(label('TCurveMotorCol.DIAMETER'), [label('TCurveMotorCol.DIAMETER') + ': ' + all, ...info.diameters.map(d => (d * 1000).toFixed(0) + ' mm')]);
+  size.view.hidden = true;
+  const fits = h('input', { type: 'checkbox', checked: true, onchange: () => {
+    size.view.hidden = fits.checked;
+    if (fits.checked) size.input.value = '0';
+    refresh();
+  } });
+  const count = h('p.dim'), list = h('div.motors');
+  const use = button(tr('Tap a motor in the list.', '목록에서 모터를 누르세요.'), 'filled', () => {
     if (!chosen) return;
     close();
-    choose(chosen.digest, chosen.delays[delay.input.value].value);
+    choose(chosen.digest, chosen.delays[delay].value);
   });
-  const chosenBox = h('div', { hidden: true }, curve.canvas, data, delay.view, use);
-  const search = h('input', { type: 'search', autocomplete: 'off', spellcheck: false, enterKeyHint: 'search', oninput: () => refresh(),
-    onkeydown: event => { if (event.key === 'Enter') search.blur(); } });
-  const maker = selectInput(label('TCurveMotorCol.MANUFACTURER'), [all, ...info.manufacturers], () => refresh());
-  const impulse = selectInput(label('TCurveMotorCol.TOTAL_IMPULSE'), [all, ...info.classes], () => refresh());
-  const size = selectInput(label('TCurveMotorCol.DIAMETER'), [all, ...info.diameters.map(d => (d * 1000).toFixed(0) + ' mm')], () => refresh());
-  const fits = h('input', { type: 'checkbox', checked: true, onchange: () => refresh() });
-  const count = h('p.dim');
-  const list = h('div');
-  content.append(h('div.column.card', title, chosenBox),
-    h('div.column.card', h('label.input', h('span', label('TCMotorSelPan.lbl.Search')), h('div.box', search)), maker.view,
-      h('div.pair', impulse.view, size.view),
-      // With "room", nothing larger can be built.
-      h('label.check', { hidden: room }, h('span', `${label('TCMotorSelPan.checkbox.limitdiameter')} (${(diameter * 1000).toFixed(1)} mm)`), fits),
-      count, list));
+  use.disabled = true;
+  content.append(h('div.column.filters', h('div.row', h('span.control.grow', search), maker.view), classes,
+    // With "room", nothing larger can be built.
+    h('label.check', { hidden: room }, h('span', `${label('TCMotorSelPan.checkbox.limitdiameter')} (${(diameter * 1000).toFixed(1)} mm)`), fits), size.view, count),
+  list, h('div.column.use', use));
 
+  /** Runs the filters again: only classes that have a motor are offered. */
   function refresh() {
     let found;
     try {
-      found = call('motors', Number(maker.input.value) ? info.manufacturers[maker.input.value - 1] : '',
-        Number(impulse.input.value) ? info.classes[impulse.input.value - 1] : '', Number(size.input.value) - 1, fits.checked ? diameter : '', search.value);
+      found = call('motors', Number(maker.input.value) ? info.manufacturers[maker.input.value - 1] : '', only,
+        Number(size.input.value) - 1, fits.checked ? diameter : '', search.value, chosen ? chosen.digest : '');
     } catch (error) { count.textContent = error.message; return; }
+    only = found.class;
+    const pickClass = name => () => { only = name; refresh(); list.scrollTop = 0; };
+    classes.replaceChildren(chipButton(all, !only, pickClass('')), ...found.classes.map(name => chipButton(name, name === only, pickClass(name))));
     count.textContent = `${label('TCMotorSelPan.lbl.nrOfMotors')} ${found.count}` + (found.count > found.limit ? '  ·  '
       + tr('First %d shown, narrow the filters', '처음 %d개만 표시, 필터를 좁히세요').replace('%d', found.limit) : '');
-    list.replaceChildren(...found.rows.map(row => {
-      const item = h('button.item', { onclick: () => { select(row.digest, null); content.scrollTop = 0; },
-        'aria-selected': String(!!chosen && chosen.digest === row.digest) },
-      h('span.badge.class', row.class), h('span.grow', h('b', row.name),
-        row.digest === info.defaultMotor && h('span.default', tr('Default motor', '기본 모터')),
-        h('span.dim', `${(row.diameter * 1000).toFixed(0)} × ${(row.length * 1000).toFixed(0)} mm  ·  ${row.impulse.toFixed(1)} N·s`)));
-      item.dataset.digest = row.digest;
-      return item;
+    list.replaceChildren(...found.rows.map(motor => {
+      const open = !!chosen && chosen.digest === motor.digest;
+      const item = h('button.item', { onclick: () => { if (!open) take(motor.digest, null); }, 'aria-expanded': String(open) },
+        h('span.badge.class', motor.class), h('span.grow', h('b', motor.name),
+          h('span.dim', `${(motor.diameter * 1000).toFixed(0)} × ${(motor.length * 1000).toFixed(0)} mm  ·  ${motor.impulse.toFixed(1)} N·s`)),
+        motor.digest === info.defaultMotor && h('span.default', tr('Default motor', '기본 모터')));
+      const holder = h(open ? 'div.motor.open' : 'div.motor', item, open && details());
+      holder.dataset.digest = motor.digest;
+      return holder;
     }));
   }
 
-  function select(digest, preferred) {
-    chosen = call('motor', digest);
+  /** The chosen motor's thrust curve, data and delays, in its place in the list. */
+  function details() {
+    const curve = new PlotSketch(tr('Show all', '전체 보기')), name = key => label('TCMotorSelPan.lbl.' + key);
     curve.set(chosen.time, [], [{ name: tr('Thrust', '추력'), unit: 'N', values: chosen.thrust, before: [], color: 3 }], []);
-    const name = key => label('TCMotorSelPan.lbl.' + key);
-    data.replaceChildren(fact(name('Totalimpulse'), `${chosen.impulse.toFixed(2)} N·s (${chosen.class})`),
-      fact(name('Avgthrust'), chosen.average.toFixed(2) + ' N'), fact(name('Maxthrust'), chosen.max.toFixed(2) + ' N'),
-      fact(name('Burntime'), chosen.burn.toFixed(2) + ' s'), fact(name('Launchmass'), (chosen.launchMass * 1000).toFixed(1) + ' g'),
-      fact(name('Emptymass'), (chosen.emptyMass * 1000).toFixed(1) + ' g'), fact(name('Motortype'), chosen.type),
-      ...(chosen.propellant ? [fact(name('Propinfo'), chosen.propellant)] : []));
-    delay.input.replaceChildren(...chosen.delays.map((d, i) => h('option', { value: String(i) }, d.label)));
-    const at = Math.max(0, chosen.delays.findIndex(d => d.value === preferred));
-    delay.input.value = String(at);
-    title.textContent = chosen.delays[at].name;
-    chosenBox.hidden = false;
+    const number = (key, value) => h('div', h('span.dim', name(key)), h('b', value));
+    const chips = h('div.chips', chosen.delays.map((d, i) => chipButton(d.label, i === delay, () => {
+      delay = i;
+      [...chips.children].forEach((chip, k) => chip.setAttribute('aria-pressed', String(k === i)));
+      title();
+    })));
+    return h('div.details', curve.canvas, h('div.numbers', number('Avgthrust', chosen.average.toFixed(1) + ' N'), number('Maxthrust', chosen.max.toFixed(1) + ' N'),
+      number('Burntime', chosen.burn.toFixed(2) + ' s')),
+    h('div.dim', [`${name('Launchmass')} ${(chosen.launchMass * 1000).toFixed(1)} g`, `${name('Emptymass')} ${(chosen.emptyMass * 1000).toFixed(1)} g`,
+      chosen.type, chosen.propellant].filter(Boolean).join('  ·  ')), h('div.dim', name('Ejectionchargedelay')), chips);
+  }
+
+  // As printed on the motor, with the chosen delay.
+  const title = () => { use.lastChild.textContent = tr('Use %s', '%s 사용').replace('%s', chosen.delays[delay].name); };
+
+  function take(digest, preferred) {
+    chosen = call('motor', digest);
+    delay = Math.max(0, chosen.delays.findIndex(d => d.value === preferred));
+    use.disabled = false;
+    title();
     refresh();
+    const open = list.querySelector('.open');
+    if (!open) return;
+    const above = open.getBoundingClientRect().top - list.getBoundingClientRect().top;
+    if (above < 0 || preferred !== null) list.scrollTop += above; // the one before it may have closed above it
   }
 
   // An empty mount starts with the default motor when it fits.
-  if (current) select(current, currentDelay);
-  else if (diameter > 0.0125) select(info.defaultMotor, info.defaultDelay);
+  if (current) take(current, currentDelay);
+  else if (diameter > 0.0125) take(info.defaultMotor, info.defaultDelay);
   else refresh();
 }
 
@@ -1151,7 +1236,7 @@ function openExample(example, opened) {
   const s = item.figure.summary, wait = tr('Calculating…', '계산 중…'), facts = h('div.pair');
   const bind = (apogee, landing) => facts.replaceChildren(metric(tr('Apogee', '최고 고도'), apogee), metric(tr('Landing speed', '지면 도달 속력'), landing),
     metric(tr('Stability', '안정성'), fixed(s.calibers, 2) + ' cal'), metric(tr('Motor', '모터'), s.motors || tr('None', '없음')),
-    metric(tr('Length', '길이'), (s.length * 1000).toFixed(0) + ' mm'), metric(tr('Mass with motor', '질량 (모터 포함)'), (s.mass * 1000).toFixed(1) + ' g'));
+    metric(tr('Length', '길이'), (s.length * 1000).toFixed(0) + ' mm'), metric(tr('Mass with motor', '무게 (모터 포함)'), (s.mass * 1000).toFixed(1) + ' g'));
   const open = button(tr('Open this rocket', '이 로켓 열기'), 'filled', () => confirmDiscard(() => {
     close();
     opened();
@@ -1163,7 +1248,7 @@ function openExample(example, opened) {
   bar.style.marginBottom = '8px';
   content.append(h('div.column.card.detail', bar, sketch.canvas), h('div.column.card', facts), h('div.column', open),
     h('div.column.card', h('h2', tr('Components', '로켓 구성')), item.rows.map(row => {
-      const line = h('div.item', partIcon(row.icon, 40), h('span.grow', h('b', row.name), h('span.dim', described(row))));
+      const line = h('div.item', partIcon(row.icon, 40), h('span.grow', h('b', row.name), h('span.dim', described(row))), row.mass && h('span.value', row.mass));
       line.style.paddingLeft = 8 + 14 * row.depth + 'px';
       return line;
     })));
@@ -1185,41 +1270,50 @@ function openExample(example, opened) {
 
 function buildLaunch(page) {
   ui.motorRows = h('div');
+  ui.conditionsRow = h('div');
+  // Rarely needed, so closed at first: the rod, wind, site and atmosphere.
+  ui.conditions = new FieldPanel((key, value) => edit('condition', [key, value]));
+  ui.conditionsBox = h('div.box-card', { hidden: true }, ui.conditions.view);
   ui.missing = h('div.note');
-  ui.calculate = button(tr('Run simulation', '시뮬레이션 실행'), 'filled', simulate, 'ic_play');
-  ui.calculate.style.marginBottom = '12px';
   ui.staleNote = h('div.note', tr('The design or conditions have changed. Run the simulation again to update these results.',
     '설계나 발사 조건이 바뀌었습니다. 아래는 바뀌기 전 결과이니 다시 실행하세요.'));
   ui.flightWarnings = h('div.note');
-  ui.headline = h('div.card');
-  ui.variables = h('div.pair.variables');
+  ui.apogee = h('div.hero');
+  ui.variables = h('div.chips');
   ui.beforeNote = h('p.dim', tr('Gray: previous run', '회색: 이전 계산'));
   ui.noVariables = h('p.dim', tr('Tick at least one item.', '하나 이상 선택하세요.'));
   ui.plot = new PlotSketch(tr('Show all', '전체 보기'));
   ui.enlarge = button(tr('Full-screen plot', '그래프 크게 보기'), 'tonal', fullPlot, 'ic_expand');
-  ui.results = h('div', { hidden: true }, ui.staleNote, ui.flightWarnings, ui.headline,
-    h('div.card', h('h2', icon('ic_results', 24), tr('Plot', '그래프')),
-      h('p.dim', tr('Choose what to plot. Everything you tick is shown together.', '볼 데이터를 모두 선택하세요. 선택한 데이터가 한 번에 표시됩니다.')),
-      ui.variables, ui.beforeNote, ui.noVariables, ui.plot.canvas,
-      h('p.dim', tr('Pinch to zoom, drag to move, tap to read values.', '두 손가락으로 확대하고, 끌어서 이동하고, 누르면 값이 나옵니다.')), ui.enlarge));
-  // Rarely needed, so closed at first: the rod, wind, site and atmosphere.
-  ui.conditions = new FieldPanel((key, value) => edit('condition', [key, value]));
-  const box = h('div', { hidden: true }, ui.conditions.advanced, ui.conditions.box);
-  const toggle = h('input', { type: 'checkbox', onchange: () => { commitPending(); box.hidden = !toggle.checked; } });
-  page.append(h('div.card', h('h2', icon('ic_motor', 24), tr('Motor', '모터')), ui.motorRows), ui.missing, ui.calculate, ui.results,
-    h('div.card', h('label.check', h('span', tr('Change launch conditions (optional)', '발사 조건 바꾸기 (선택)')), toggle)), box);
+  ui.numbers = h('div.numbers-list');
+  ui.results = h('div', { hidden: true }, ui.staleNote, ui.flightWarnings, ui.apogee, ui.variables, ui.noVariables, ui.plot.canvas, ui.beforeNote,
+    h('p.dim', tr('Pinch to zoom, drag to move, tap to read values.', '두 손가락으로 확대하고, 끌어서 이동하고, 누르면 값이 나옵니다.')), ui.enlarge, ui.numbers);
+  page.append(ui.motorRows, ui.conditionsRow, ui.conditionsBox, ui.missing, ui.results);
+}
+
+/** The launch conditions in one line; tapping it opens them below. */
+function bindConditions() {
+  const value = key => { const field = S.conditions.find(f => f.key === key); return field ? field.value : ''; };
+  const model = S.conditions.find(f => f.key === 'WindModelType');
+  const wind = model && model.choice > 0 ? tr('Wind by altitude', '고도별 바람')
+    : value('Average') === '0' ? tr('No wind', '바람 없음') : `${tr('Wind', '바람')} ${value('Average')}\u00a0m/s`;
+  const text = `${wind}  ·  ${tr('Rod', '발사봉')}\u00a0${value('LaunchRodLength')}\u00a0m, ${value('LaunchRodAngle')}°`;
+  const line = row('ic_launchpad', text, tr('Change launch conditions', '발사 조건 바꾸기'), '', 'ic_chevron', () => {
+    commitPending();
+    ui.conditionsBox.hidden = !ui.conditionsBox.hidden;
+    bindConditions();
+  });
+  line.setAttribute('aria-expanded', String(!ui.conditionsBox.hidden));
+  ui.conditionsRow.replaceChildren(line);
 }
 
 function bindLaunch() {
-  ui.motorRows.replaceChildren(...S.mounts.map(mount => {
-    const change = button(mount.motor.digest ? tr('Change', '변경') : tr('Choose motor', '모터 선택'), 'tonal.auto', () => chooseMotor(mount.id, mount.motor));
-    change.style.flex = 'none';
-    return h('div.row', h('div.grow', h('b', mount.motor.name || tr('None', '없음')), h('div.dim', mount.name)), change);
-  }));
+  ui.motorRows.replaceChildren(...S.mounts.map(mount => row('ic_motor', mount.motor.name || tr('No motor yet.', '아직 모터가 없습니다.'),
+    (mount.motor.digest ? tr('Change the motor', '모터 바꾸기') : tr('Choose motor', '모터 선택')) + (S.mounts.length > 1 ? '  ·  ' + mount.name : ''),
+    '', 'ic_next', () => chooseMotor(mount.id, mount.motor))));
   if (!S.mounts.length) {
-    ui.motorRows.append(h('p.dim', tr('No motor yet.', '아직 모터가 없습니다.')),
-      button(tr('Choose motor', '모터 선택'), 'tonal', () => doStep('motor'), 'ic_add'));
+    ui.motorRows.append(row('ic_motor', tr('No motor yet.', '아직 모터가 없습니다.'), tr('Choose motor', '모터 선택'), '', 'ic_add', () => doStep('motor')));
   }
+  bindConditions();
   const names = { body: tr('Body tube', '동체'), fins: tr('Fins', '날개'), motor: tr('Motor', '모터'), recovery: tr('Recovery', '회수 장치') };
   const absent = Object.keys(names).filter(step => !(step in S.built)).map(step => names[step]);
   setNote(ui.missing, absent.length ? tr('Still missing: ', '아직 없는 부품: ') + absent.join(', ') : '');
@@ -1238,35 +1332,36 @@ function simulate() {
     // Rows of the desktop simulation table that help most.
     const names = [[0, tr('Apogee', '최고 고도')], [1, tr('Peak speed', '최고 속력')], [6, tr('Landing speed', '지면 도달 속력')],
       [5, tr('Flight time', '비행 시간')], [7, tr('Speed leaving the rod', '발사봉 이탈 속력')], [9, tr('Best delay', '권장 지연 시간')]];
-    const shown = names.map(([row, name], i) => {
-      const now = flight.stats[row], old = previous && previous.stats[row];
+    const shown = names.map(([at, name]) => {
+      const now = flight.stats[at], old = previous && previous.stats[at];
       const change = !old ? null : tr('Before ', '이전 ') + measured(old.value, old.unit)
         + (old.value === null || now.value === null ? '' : `  (${now.value - old.value < 0 ? '−' : '+'}${Math.abs(now.value - old.value).toFixed(2)})`);
-      return metric(name, measured(now.value, now.unit), change, i === 0);
+      return { name, value: measured(now.value, now.unit), change };
     });
-    ui.headline.replaceChildren(shown[0], h('div.pair', shown.slice(1)));
+    ui.apogee.replaceChildren(h('div.dim', shown[0].name), h('b', shown[0].value), ...(shown[0].change ? [h('div.dim', shown[0].change)] : []));
+    ui.numbers.replaceChildren(...shown.slice(1).map(s => h('div.setting', h('span.grow.dim', s.name), h('span.right', h('b', s.value), s.change && h('span.dim', s.change)))));
     ui.beforeNote.hidden = !previous;
     if (!ui.variables.firstChild) {
       flight.series.forEach((series, i) => {
         if (!series) return;
-        const input = h('input', { type: 'checkbox', checked: i < 2, onchange: updatePlot });
-        input.dataset.series = i;
-        ui.variables.append(h('label.check', input, h('span', series.name)));
+        const chip = chipButton(series.name, i < 2, () => { chip.setAttribute('aria-pressed', String(chip.getAttribute('aria-pressed') !== 'true')); updatePlot(); });
+        chip.dataset.series = i;
+        ui.variables.append(chip);
       });
     }
     ui.results.hidden = false;
     updatePlot();
     say(tr('Simulation finished.', '시뮬레이션을 마쳤습니다.'));
-    ui.pages.launch.scrollTo({ top: ui.results.offsetTop - 4, behavior: 'smooth' });
+    ui.pages.launch.scrollTo({ top: ui.conditionsBox.hidden ? 0 : ui.results.offsetTop - 4, behavior: 'smooth' });
     keepSoon();
   });
 }
 
 function plotted() {
   const lines = [];
-  for (const input of ui.variables.querySelectorAll('input')) {
-    const i = Number(input.dataset.series), series = flight.series[i]; // each variable keeps its colour
-    if (input.checked && series) lines.push({ ...series, before: previous && previous.series[i] ? previous.series[i].values : [], color: i });
+  for (const chip of ui.variables.children) {
+    const i = Number(chip.dataset.series), series = flight.series[i]; // each variable keeps its colour
+    if (chip.getAttribute('aria-pressed') === 'true' && series) lines.push({ ...series, before: previous && previous.series[i] ? previous.series[i].values : [], color: i });
   }
   return lines;
 }

@@ -150,10 +150,10 @@ const INKS = {
 };
 
 class RocketSketch extends Sketch {
-  /** sheet: grid, rulers and gestures; marks: CG and CP; focus: shows the selected part larger. */
-  constructor({ sheet = true, marks = true, focus = false, pick = null, fit = 'Fit' } = {}) {
+  /** sheet: grid and rulers; marks: CG and CP; upright: the side view with the nose at the top. */
+  constructor({ sheet = true, marks = true, upright = false, pick = null, fit = 'Fit' } = {}) {
     super('rocket');
-    Object.assign(this, { sheet, marks, focus, fit, view: 'side', zoom: 1, panX: 0, panY: 0, showCp: true });
+    Object.assign(this, { sheet, marks, upright, fit, view: 'side', zoom: 1, panX: 0, panY: 0, showCp: true });
     if (!pick) return;
     gestures(this.canvas, {
       take: () => this.zoom > 1,
@@ -174,8 +174,6 @@ class RocketSketch extends Sketch {
   }
 
   set(figure, selected) {
-    // A drawing is kept as long as the same part is shown in the same view.
-    if (this.focus && selected !== this.selected) { this.zoom = 1; this.panX = this.panY = 0; }
     this.figure = figure;
     this.selected = selected;
     for (const view of ['side', 'back']) {
@@ -183,6 +181,8 @@ class RocketSketch extends Sketch {
     }
     this.draw();
   }
+
+  turned() { return this.upright && this.view === 'side'; }
 
   setView(view) { this.view = view; this.reset(); }
 
@@ -193,7 +193,8 @@ class RocketSketch extends Sketch {
     if (!this.figure || !this.scale) return null;
     const c = RocketSketch.scratch = RocketSketch.scratch || document.createElement('canvas').getContext('2d');
     const find = (px, py) => {
-      const mx = (px - this.originX) / this.scale, my = (py - this.originY) / this.scale;
+      const a = (px - this.originX) / this.scale, b = (py - this.originY) / this.scale;
+      const mx = this.turned() ? b : a, my = this.turned() ? -a : b;
       let best = null, size = Infinity;
       for (const o of this.figure[this.view].outlines) {
         if (o.box[2] * o.box[3] < size && c.isPointInPath(o.path, mx, my)) {
@@ -213,17 +214,18 @@ class RocketSketch extends Sketch {
     for (const o of this.figure[this.view].outlines) {
       if (o.id !== id) continue;
       for (let i = 1; i < 20; i++) for (let k = 1; k < 20; k++) {
-        const x = this.originX + (o.box[0] + o.box[2] * i / 20) * this.scale, y = this.originY + (o.box[1] + o.box[3] * k / 20) * this.scale;
+        const mx = (o.box[0] + o.box[2] * i / 20) * this.scale, my = (o.box[1] + o.box[3] * k / 20) * this.scale;
+        const x = this.originX + (this.turned() ? -my : mx), y = this.originY + (this.turned() ? mx : my);
         if ([[0, 0], [1, 1], [-1, -1], [1, -1], [-1, 1]].every(([dx, dy]) => this.partAt(x + 1.5 * dx, y + 1.5 * dy) === id)) return { x, y };
       }
     }
     return null;
   }
 
-  extent(picture, id) {
+  extent(picture) {
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
     for (const o of picture.outlines) {
-      if (o.hit || (id && o.id !== id) || (o.box[2] === 0 && o.box[3] === 0)) continue;
+      if (o.hit || (o.box[2] === 0 && o.box[3] === 0)) continue;
       x0 = Math.min(x0, o.box[0]); y0 = Math.min(y0, o.box[1]);
       x1 = Math.max(x1, o.box[0] + o.box[2]); y1 = Math.max(y1, o.box[1] + o.box[3]);
     }
@@ -231,11 +233,8 @@ class RocketSketch extends Sketch {
   }
 
   fitted(picture) {
-    const all = this.extent(picture, null) || picture.box;
-    const part = this.focus && this.selected ? this.extent(picture, this.selected) : null;
-    if (!part) return all;
-    const w = Math.max(1.1 * part[2], 0.2 * all[2]), h = Math.max(1.1 * part[3], 0.25 * all[3]);
-    return [part[0] + (part[2] - w) / 2, part[1] + (part[3] - h) / 2, w, h];
+    const all = this.extent(picture) || picture.box;
+    return this.turned() ? [-(all[1] + all[3]), all[0], all[3], all[2]] : all;
   }
 
   /** Keeps custom component colours readable on the sheet. */
@@ -280,6 +279,7 @@ class RocketSketch extends Sketch {
     c.save();
     c.translate(ox, oy);
     c.scale(scale, scale);
+    if (this.turned()) c.rotate(Math.PI / 2);
     for (const o of picture.outlines) {
       if (o.hit) continue;
       const chosen = o.id === this.selected, color = o.color === null ? inks[o.ink] : RocketSketch.visible(o.color, dark);
@@ -311,12 +311,14 @@ class RocketSketch extends Sketch {
     }
     c.restore();
     if (this.sheet) this.rulers(c, width, height, major);
+    if (this.zoom > 1) chip(c, this.fit, width - 52, height - 38, 44);
   }
 
   /** CG: blue and white quarters; CP: red ring with a dot (as on the desktop). */
   mark(c, x, y, cg) {
     if (x === null || y === null) return;
-    const cx = this.originX + x * 1000 * this.scale, cy = this.originY - y * 1000 * this.scale, r = 7;
+    const along = x * 1000 * this.scale, aside = y * 1000 * this.scale, r = 7, up = this.turned();
+    const cx = this.originX + (up ? aside : along), cy = this.originY + (up ? along : -aside);
     const circle = radius => { c.beginPath(); c.arc(cx, cy, radius, 0, 2 * Math.PI); };
     const color = css(cg ? 'cg' : 'cp');
     c.fillStyle = '#fff';
@@ -340,6 +342,15 @@ class RocketSketch extends Sketch {
       circle(4);
       c.fill();
     }
+    // The names on opposite sides, so that they cannot meet.
+    const label = cg ? 'CG' : 'CP', wide = c.measureText(label).width, sign = cg ? -1 : 1;
+    const left = up ? cx + sign * (r + 4 + wide / 2) - wide / 2 : cx - wide / 2, base = up ? cy + 4 : cg ? cy - r - 5 : cy + r + 13;
+    c.globalAlpha = 0.8;
+    c.fillStyle = css('surface');
+    c.fillRect(left - 2, base - 10, wide + 4, 12);
+    c.globalAlpha = 1;
+    c.fillStyle = color;
+    c.fillText(label, left, base);
   }
 
   rulers(c, width, height, major) {
@@ -368,14 +379,13 @@ class RocketSketch extends Sketch {
     c.beginPath(); c.rect(0, a.y, a.x, a.h); c.clip();
     ticks(this.originY, a.y, height, (y, big, mm) => {
       c.beginPath(); c.moveTo(a.x - (big ? 9 : 4), y); c.lineTo(a.x, y); c.stroke();
-      if (big && y > a.y + 12) c.fillText(tickText(-mm, major), 3, y - 2);
+      if (big && y > a.y + 12) c.fillText(tickText(this.turned() ? mm : -mm, major), 3, y - 2);
     });
     c.restore();
     c.fillStyle = css('field');
     c.fillRect(0, 0, a.x, a.y);
     c.fillStyle = css('dim');
     c.fillText('mm', 6, 13);
-    if (this.zoom > 1) chip(c, this.fit, width - 52, height - 38, 44);
   }
 }
 

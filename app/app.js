@@ -332,8 +332,8 @@ function confirmDiscard(action) {
   if (busy) return;
   commitPending();
   if (!dirty) { action(); return; }
-  openSheet([h('h2', tr('Discard unsaved changes?', '저장하지 않은 변경을 버릴까요?')),
-    h('p', tr('The current design has changes that are not saved to an ORK file.', '현재 설계에 ORK 파일로 저장하지 않은 변경이 있습니다.'))],
+  openSheet([h('h2', tr('Discard unsaved changes?', '저장하지 않은 변경 사항을 버릴까요?')),
+    h('p', tr('The current design has changes that are not saved to an ORK file.', '현재 설계에 ORK 파일로 저장하지 않은 변경 사항이 있습니다.'))],
   [[cancelText()], [tr('Discard', '버리기'), action]]);
 }
 
@@ -639,7 +639,7 @@ function showStability() {
       '무게중심(CG)이 압력중심(CP)보다 앞에 있어야 로켓이 똑바로 납니다. 그 거리를 동체 지름으로 나눈 값이 안정성(cal)입니다.')), bar, labels,
     h('p.dim', !known ? tr('Shown once there are fins and a motor.', '날개와 모터를 추가하면 표시됩니다.')
       : s.calibers < 1 ? tr('Margin is below 1 caliber: consider larger fins or more nose weight.',
-        '안정성 여유가 1 cal 미만입니다. 날개를 키우거나 노즈 쪽 무게를 늘리는 것을 검토하세요.')
+        '안정성이 1 cal보다 낮습니다. 날개를 키우거나 노즈콘 쪽을 더 무겁게 해 보세요.')
         : tr('1 cal or more is the usual rule for a stable flight.', '보통 1 cal 이상이면 안정적으로 난다고 봅니다.')),
     known && h('p.dim', tr('%.1f %% of length  ·  at Mach %.2f', '길이의 %.1f %%  ·  Mach %.2f 기준')
       .replace('%.1f', s.percent.toFixed(1)).replace('%%', '%').replace('%.2f', s.mach.toFixed(2))),
@@ -693,7 +693,7 @@ function bindList() {
 function bindNext() {
   const texts = {
     nose: [tr('Nose cone', '노즈콘'), tr('The front of the rocket', '로켓의 맨 앞부분'), 'part_nosecone'],
-    body: [tr('Body tube', '동체'), tr('Holds all the other parts', '다른 부품이 들어가는 몸통'), 'part_bodytube'],
+    body: [tr('Body tube', '동체'), tr('Holds all the other parts', '다른 부품이 들어가는 부분'), 'part_bodytube'],
     fins: [tr('Fins', '날개'), tr('Keep the rocket flying straight', '로켓이 똑바로 날게 함'), 'part_trapezoidfin'],
     motor: [tr('Motor', '모터'), tr('Choose one (default: Estes A3-4T)', '모터 고르기 (기본: Estes A3-4T)'), 'ic_motor'],
     recovery: [tr('Recovery', '회수 장치'), tr('Parachute or streamer', '낙하산 또는 스트리머'), 'part_parachute']
@@ -891,7 +891,7 @@ class FieldPanel {
     const view = this.views.get(error.split(':')[0]);
     if (!view) return;
     if (view.mark) view.mark();
-    say(tr('Not applied: ', '적용하지 않음: ') + fieldMessage(error), true);
+    say(tr('Not applied: ', '적용되지 않았습니다: ') + fieldMessage(error), true);
   }
 
   add(field) {
@@ -1053,7 +1053,7 @@ function pickMotor(diameter, room, current, currentDelay, choose) {
     const pickClass = name => () => { only = name; refresh(); list.scrollTop = 0; };
     classes.replaceChildren(chipButton(all, !only, pickClass('')), ...found.classes.map(name => chipButton(name, name === only, pickClass(name))));
     count.textContent = `${label('TCMotorSelPan.lbl.nrOfMotors')} ${found.count}` + (found.count > found.limit ? '  ·  '
-      + tr('First %d shown, narrow the filters', '처음 %d개만 표시, 필터를 좁히세요').replace('%d', found.limit) : '');
+      + tr('First %d shown, narrow the filters', '%d개까지만 표시합니다. 조건을 좁혀 보세요').replace('%d', found.limit) : '');
     list.replaceChildren(...found.rows.map(motor => {
       const open = !!chosen && chosen.digest === motor.digest;
       const item = h('button.item', { onclick: () => { if (!open) take(motor.digest, null); }, 'aria-expanded': String(open) },
@@ -1234,7 +1234,7 @@ function openExample(example, opened) {
   const side = h('button', { onclick: () => view('side') }, tr('Side', '측면도'));
   const back = h('button', { onclick: () => view('back') }, tr('Back', '후면도'));
   const s = item.figure.summary, wait = tr('Calculating…', '계산 중…'), facts = h('div.pair');
-  const bind = (apogee, landing) => facts.replaceChildren(metric(tr('Apogee', '최고 고도'), apogee), metric(tr('Landing speed', '지면 도달 속력'), landing),
+  const bind = (apogee, landing) => facts.replaceChildren(metric(tr('Apogee', '최고 고도'), apogee), metric(tr('Landing speed', '착지 속도'), landing),
     metric(tr('Stability', '안정성'), fixed(s.calibers, 2) + ' cal'), metric(tr('Motor', '모터'), s.motors || tr('None', '없음')),
     metric(tr('Length', '길이'), (s.length * 1000).toFixed(0) + ' mm'), metric(tr('Mass with motor', '무게 (모터 포함)'), (s.mass * 1000).toFixed(1) + ' g'));
   const open = button(tr('Open this rocket', '이 로켓 열기'), 'filled', () => confirmDiscard(() => {
@@ -1330,8 +1330,8 @@ function simulate() {
     ui.staleNote.hidden = true;
     setNote(ui.flightWarnings, flight.warnings.join('\n'));
     // Rows of the desktop simulation table that help most.
-    const names = [[0, tr('Apogee', '최고 고도')], [1, tr('Peak speed', '최고 속력')], [6, tr('Landing speed', '지면 도달 속력')],
-      [5, tr('Flight time', '비행 시간')], [7, tr('Speed leaving the rod', '발사봉 이탈 속력')], [9, tr('Best delay', '권장 지연 시간')]];
+    const names = [[0, tr('Apogee', '최고 고도')], [1, tr('Peak speed', '최대 속도')], [6, tr('Landing speed', '착지 속도')],
+      [5, tr('Flight time', '비행 시간')], [7, tr('Speed leaving the rod', '발사봉 이탈 속도')], [9, tr('Best delay', '권장 지연 시간')]];
     const shown = names.map(([at, name]) => {
       const now = flight.stats[at], old = previous && previous.stats[at];
       const change = !old ? null : tr('Before ', '이전 ') + measured(old.value, old.unit)

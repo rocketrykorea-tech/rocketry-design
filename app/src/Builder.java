@@ -245,7 +245,7 @@ public final class Builder {
             new Example("cluster", "Clustered motors", "다중 엔진 로켓", "Clustered motors"),
             new Example("winglets", "Pods and winglets", "포드·보조 날개 로켓", "Pods--airframes and winglets"),
             new Example("wide", "Short, wide rocket", "짧고 굵은 로켓", "Base drag hack (short-wide)"),
-            new Example("release", "Chute release", "낙하산 해제 장치", "Chute release"),
+            new Example("release", "Chute release", "낙하산을 늦게 펴는 로켓", "Chute release"),
             new Example("dual", "Dual parachute deployment", "낙하산 2단계 전개", "Dual parachute deployment"),
             new Example("airstart", "Airstart motors", "공중 점화 로켓", "Airstart timing"),
             new Example("classic", "Classic three-fin rocket", "기본 3날개 로켓", null),
@@ -268,6 +268,9 @@ public final class Builder {
                     if (c instanceof ShockCord || c instanceof EngineBlock || c instanceof LaunchLug || c instanceof FinSet
                             || c instanceof TubeFinSet || c instanceof AxialStage) {
                         c.setName(c instanceof AxialStage ? DesignSession.text("BasicFrame.StageName.Sustainer") : c.getComponentName());
+                    } else if (!(c instanceof Rocket)) {
+                        c.setName(c.getName().replace("안정날개", "날개").replace("동체 튜브", "동체").replace("센터링 링", "Centering Ring")
+                                .replace("튜브 연결관", "Coupler").replace("격벽", "Bulkhead").replace("직경", "지름"));
                     }
                 }
                 return session.export();

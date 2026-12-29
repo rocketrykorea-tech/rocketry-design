@@ -84,7 +84,7 @@ App problem	アプリの不具合	应用问题	Problema con la aplicación	Probl
 App version:	アプリのバージョン:	应用版本:	Versión de la aplicación:	Version de l’application :	App-Version:	Versão do aplicativo:	Versione dell’app:	Версия приложения:	
 No app can open this:	開けるアプリがありません:	没有可打开此内容的应用:	Ninguna aplicación puede abrir esto:	Aucune application ne peut ouvrir ceci :	Keine App kann dies öffnen:	Nenhum aplicativo pode abrir isto:	Nessuna app può aprire questo:	Нет приложения, чтобы открыть:	
 This is an independent app based on OpenRocket, not an official OpenRocket app.	これはOpenRocketを基にした独立したアプリで、OpenRocketの公式アプリではありません。	这是基于 OpenRocket 的独立应用，并非 OpenRocket 官方应用。	Esta es una aplicación independiente basada en OpenRocket, no una aplicación oficial de OpenRocket.	Application indépendante basée sur OpenRocket, et non une application officielle d’OpenRocket.	Dies ist eine unabhängige App auf Basis von OpenRocket, keine offizielle OpenRocket-App.	Este é um aplicativo independente baseado no OpenRocket, não um aplicativo oficial do OpenRocket.	Questa è un’app indipendente basata su OpenRocket, non un’app ufficiale di OpenRocket.	Это независимое приложение на основе OpenRocket, а не официальное приложение OpenRocket.	
-CenteringRing.CenteringRing					Zentrierring		Anello di centraggio		
+CenteringRing.CenteringRing					Zentrierring		Anello di centraggio		Centering Ring
 EngineBlock.EngineBlock					Motorstopper		Blocco motore		Engine Block
 Streamer.Streamer					Flatterband		Nastro		
 EllipticalFinSet.Ellipticalfinset	楕円フィン								타원형 날개
@@ -99,24 +99,24 @@ compaddbuttons.Tubefin	チューブフィン		Tubulares	Tubulaires	Rohrleitwerk	
 FlightDataType.TYPE_AIR_DENSITY	空気密度	空气密度	Densidad del aire	Densité de l’air	Luftdichte	Densidade do ar	Densità dell’aria	Плотность воздуха	
 FlightDataType.TYPE_ALTITUDE_ABOVE_SEA	海抜高度	海拔高度	Altitud sobre el nivel del mar	Altitude au-dessus du niveau de la mer	Höhe über dem Meeresspiegel	Altitude acima do nível do mar	Altitudine sul livello del mare	Высота над уровнем моря	
 FlightDataType.TYPE_GRAVITY					Fallbeschleunigung		Accelerazione di gravità		
-FlightDataType.TYPE_MOTOR_MASS					Motormasse		Massa del motore		
-FlightDataType.TYPE_THRUST_WEIGHT_RATIO	推力重量比	推重比	Relación empuje-peso	Rapport poussée/poids	Schub-Gewicht-Verhältnis	Relação empuxo-peso	Rapporto spinta/peso	Тяговооружённость	
+FlightDataType.TYPE_MOTOR_MASS					Motormasse		Massa del motore		모터 무게
+FlightDataType.TYPE_THRUST_WEIGHT_RATIO	推力重量比	推重比	Relación empuje-peso	Rapport poussée/poids	Schub-Gewicht-Verhältnis	Relação empuxo-peso	Rapporto spinta/peso	Тяговооружённость	추력 대 무게 비율
 FlightDataType.TYPE_WIND_DIRECTION	風向	风向	Dirección del viento	Direction du vent	Windrichtung	Direção do vento	Direzione del vento	Направление ветра	
 FlightDataType.TYPE_STABILITY	安定余裕（口径）								안정성 (cal)
 FlightDataType.TYPE_MACH_NUMBER				Nombre de Mach					
-FlightDataType.TYPE_ACCELERATION_XY					Seitliche Beschleunigung				
-FlightDataType.TYPE_AXIAL_DRAG_COEFF					Axialer Widerstandsbeiwert				
+FlightDataType.TYPE_ACCELERATION_XY					Seitliche Beschleunigung				수평 가속도
+FlightDataType.TYPE_AXIAL_DRAG_COEFF					Axialer Widerstandsbeiwert				축 방향 항력 계수
 FlightDataType.TYPE_BASE_DRAG_COEFF					Bodenwiderstandsbeiwert				
 FlightDataType.TYPE_LONGITUDINAL_INERTIA					Längsträgheitsmoment				
-FlightDataType.TYPE_NORMAL_FORCE_COEFF					Normalkraftbeiwert				
-FlightDataType.TYPE_ORIENTATION_PHI					Seitliche Ausrichtung (Azimut)				
-FlightDataType.TYPE_ORIENTATION_THETA					Vertikale Ausrichtung (Zenit)				
+FlightDataType.TYPE_NORMAL_FORCE_COEFF					Normalkraftbeiwert				법선력 계수
+FlightDataType.TYPE_ORIENTATION_PHI					Seitliche Ausrichtung (Azimut)				로켓이 향한 방위각
+FlightDataType.TYPE_ORIENTATION_THETA					Vertikale Ausrichtung (Zenit)				로켓이 향한 상하 각도
 FlightDataType.TYPE_PITCH_DAMPING_MOMENT_COEFF					Nickdämpfungsbeiwert		Coefficiente di smorzamento del beccheggio		
 FlightDataType.TYPE_PITCH_MOMENT_COEFF					Nickmomentbeiwert				
-FlightDataType.TYPE_POSITION_DIRECTION					Seitliche Richtung				
-FlightDataType.TYPE_POSITION_X					Position östlich des Startplatzes				
-FlightDataType.TYPE_POSITION_XY					Seitliche Entfernung				
-FlightDataType.TYPE_POSITION_Y					Position nördlich des Startplatzes				
+FlightDataType.TYPE_POSITION_DIRECTION					Seitliche Richtung				수평 이동 방향
+FlightDataType.TYPE_POSITION_X					Position östlich des Startplatzes				발사 지점에서 동쪽으로 간 거리
+FlightDataType.TYPE_POSITION_XY					Seitliche Entfernung				수평 거리
+FlightDataType.TYPE_POSITION_Y					Position nördlich des Startplatzes				발사 지점에서 북쪽으로 간 거리
 FlightDataType.TYPE_PRESSURE_DRAG_COEFF					Druckwiderstandsbeiwert				
 FlightDataType.TYPE_REFERENCE_AREA							Area di riferimento		
 FlightDataType.TYPE_REFERENCE_LENGTH							Lunghezza di riferimento		
@@ -125,33 +125,33 @@ FlightDataType.TYPE_ROLL_FORCING_COEFF					Rollantriebsbeiwert		Coefficiente di 
 FlightDataType.TYPE_ROLL_MOMENT_COEFF					Rollmomentbeiwert				
 FlightDataType.TYPE_ROTATIONAL_INERTIA					Rotationsträgheitsmoment				
 FlightDataType.TYPE_SIDE_FORCE_COEFF					Seitenkraftbeiwert				
-FlightDataType.TYPE_VELOCITY_XY					Seitliche Geschwindigkeit				
+FlightDataType.TYPE_VELOCITY_XY					Seitliche Geschwindigkeit				수평 속도
 FlightDataType.TYPE_YAW_DAMPING_MOMENT_COEFF					Gierdämpfungsbeiwert		Coefficiente di smorzamento dell’imbardata		
 FlightDataType.TYPE_YAW_MOMENT_COEFF					Giermomentbeiwert				
-FinSetConfig.lbl.Tabheight							Altezza linguetta:		
-FinSetConfig.lbl.Tablength							Lunghezza linguetta:		
-FinSetConfig.lbl.Tabposition							Posizione linguetta:		
-LaunchLugCfg.lbl.Angle	回転角：	旋转角:	Rotación:	Rotation :	Drehung:	Rotação:	Rotazione:		
+FinSetConfig.lbl.Tabheight							Altezza linguetta:		날개 탭 높이
+FinSetConfig.lbl.Tablength							Lunghezza linguetta:		날개 탭 길이
+FinSetConfig.lbl.Tabposition							Posizione linguetta:		날개 탭 위치
+LaunchLugCfg.lbl.Angle	回転角：	旋转角:	Rotación:	Rotation :	Drehung:	Rotação:	Rotazione:		동체 둘레 각도
 MassComponent.Altimeter	高度計		Altímetro	Altimètre	Höhenmesser	Altímetro	Altimetro		
 MassComponent.Battery	バッテリー		Batería	Batterie	Batterie	Bateria	Batteria		
 MassComponent.DeploymentCharge	放出薬		Carga de eyección	Charge d’éjection	Ausstoßladung	Carga de ejeção	Carica di espulsione		
 MassComponent.FlightComputer	フライトコンピューター		Ordenador de vuelo	Ordinateur de vol	Flugcomputer	Computador de voo	Computer di volo		
-MassComponent.Payload	ペイロード		Carga útil	Charge utile	Nutzlast	Carga útil	Carico utile		
-MassComponent.RecoveryHardware	回収装置の金具		Herrajes de recuperación	Matériel de récupération	Bergungsbeschläge	Ferragens de recuperação	Componenti di recupero		
-MassComponent.Tracker	追跡装置		Localizador	Balise	Ortungssender	Rastreador	Localizzatore		
-MassComponentCfg.lbl.type	質量の種類：		Tipo de masa:	Type de masse :	Art der Masse:	Tipo de massa:	Tipo di massa:		
+MassComponent.Payload	ペイロード		Carga útil	Charge utile	Nutzlast	Carga útil	Carico utile		탑재물
+MassComponent.RecoveryHardware	回収装置の金具		Herrajes de recuperación	Matériel de récupération	Bergungsbeschläge	Ferragens de recuperação	Componenti di recupero		회수용 부속품
+MassComponent.Tracker	追跡装置		Localizador	Balise	Ortungssender	Rastreador	Localizzatore		위치 추적기
+MassComponentCfg.lbl.type	質量の種類：		Tipo de masa:	Type de masse :	Art der Masse:	Tipo de massa:	Tipo di massa:		부품 종류
 MotorCfg.lbl.motorLabel	なし								
 material.basswood	シナ材								
 material.delrin	デルリン	聚甲醛 (Delrin)	Delrin	Delrin	Delrin	Delrin	Delrin		
 material.nylon	ナイロン	尼龙	Nailon	Nylon	Nylon	Náilon	Nylon		
-material.braided_nylon_2_mm_1_16_in							Nylon intrecciato (2 mm, 1/16 in)		
-material.braided_nylon_3_mm_1_8_in							Nylon intrecciato (3 mm, 1/8 in)		
-material.polyethylene_heavy							Polietilene (pesante)		
-material.polyethylene_thin							Polietilene (sottile)		
-material.tubular_nylon_11_mm_7_16_in							Nylon tubolare (11 mm, 7/16 in)		
-material.tubular_nylon_14_mm_9_16_in							Nylon tubolare (14 mm, 9/16 in)		
-material.tubular_nylon_25_mm_1_in							Nylon tubolare (25 mm, 1 in)		
-RailBtnCfg.lbl.Angle	回転角：	旋转角:	Rotación:	Rotation :	Drehung:	Rotação:	Rotazione:		
+material.braided_nylon_2_mm_1_16_in							Nylon intrecciato (2 mm, 1/16 in)		땋은 나일론 끈(2mm, 1/16인치)
+material.braided_nylon_3_mm_1_8_in							Nylon intrecciato (3 mm, 1/8 in)		땋은 나일론 끈(3mm, 1/8인치)
+material.polyethylene_heavy							Polietilene (pesante)		폴리에틸렌(두꺼움)
+material.polyethylene_thin							Polietilene (sottile)		폴리에틸렌(얇음)
+material.tubular_nylon_11_mm_7_16_in							Nylon tubolare (11 mm, 7/16 in)		튜브형 나일론 끈(11mm, 7/16인치)
+material.tubular_nylon_14_mm_9_16_in							Nylon tubolare (14 mm, 9/16 in)		튜브형 나일론 끈(14mm, 9/16인치)
+material.tubular_nylon_25_mm_1_in							Nylon tubolare (25 mm, 1 in)		튜브형 나일론 끈(25mm, 1인치)
+RailBtnCfg.lbl.Angle	回転角：	旋转角:	Rotación:	Rotation :	Drehung:	Rotação:	Rotazione:		동체 둘레 각도
 RailBtnCfg.lbl.BaseHeight	ベース高さ：	底座高度:	Altura de la base:	Hauteur de la base :	Sockelhöhe:	Altura da base:	Altezza base:		
 RailBtnCfg.lbl.FlangeHeight	フランジ高さ：	法兰高度:	Altura de la brida:	Hauteur de la collerette :	Flanschhöhe:	Altura da flange:	Altezza flangia:		
 RailBtnCfg.lbl.InnerDiam	内径：	内径:	Diámetro interior:	Diamètre intérieur :	Innendurchmesser:	Diâmetro interno:	Diametro interno:		
@@ -159,68 +159,68 @@ RailBtnCfg.lbl.OuterDiam	外径：	外径:	Diámetro exterior:	Diamètre extéri
 RailBtnCfg.lbl.ScrewHeight	ねじの高さ：	螺钉高度:	Altura del tornillo:	Hauteur de la vis :	Schraubenhöhe:	Altura do parafuso:	Altezza vite:	Высота винта:	
 RailBtnCfg.lbl.TotalHeight	全高（ねじを除く）：	总高度（不含螺钉）:	Altura total (sin tornillo):	Hauteur totale (sans la vis) :	Gesamthöhe (ohne Schraube):	Altura total (sem parafuso):	Altezza totale (senza vite):		
 RecoveryDevice.DeployEvent.NEVER	展開しない								
-RocketComponent.Position.Method.Angle.FIXED	角度を固定	角度固定	Ángulo fijo	Angle fixe	Fester Winkel	Ângulo fixo	Angolo fisso		
-RocketComponent.Position.Method.Angle.MIRROR_XY	ロケットのx-y平面に対して対称	相对于火箭 x-y 平面镜像	Simétrico respecto al plano x-y del cohete	Symétrique par rapport au plan x-y de la fusée	Gespiegelt an der x-y-Ebene der Rakete	Espelhado em relação ao plano x-y do foguete	Speculare rispetto al piano x-y del razzo		
-RocketComponent.Position.Method.Angle.RELATIVE	親部品を基準	相对于父部件	Relativo al componente principal	Par rapport au composant parent	Relativ zum übergeordneten Bauteil	Relativo ao componente pai	Relativo al componente principale		
+RocketComponent.Position.Method.Angle.FIXED	角度を固定	角度固定	Ángulo fijo	Angle fixe	Fester Winkel	Ângulo fixo	Angolo fisso		고정된 각도
+RocketComponent.Position.Method.Angle.MIRROR_XY	ロケットのx-y平面に対して対称	相对于火箭 x-y 平面镜像	Simétrico respecto al plano x-y del cohete	Symétrique par rapport au plan x-y de la fusée	Gespiegelt an der x-y-Ebene der Rakete	Espelhado em relação ao plano x-y do foguete	Speculare rispetto al piano x-y del razzo		로켓의 x-y 평면에 대칭
+RocketComponent.Position.Method.Angle.RELATIVE	親部品を基準	相对于父部件	Relativo al componente principal	Par rapport au composant parent	Relativ zum übergeordneten Bauteil	Relativo ao componente pai	Relativo al componente principale		상위 부품 기준
 RocketComponent.Position.Method.Axial.ABSOLUTE	ロケットの先端	火箭顶端	Punta del cohete	Pointe de la fusée	Raketenspitze	Ponta do foguete	Punta del razzo		
-RocketComponent.Position.Method.Axial.AFTER	前の部品の後ろ	在同级部件之后	Después del componente contiguo	Après le composant voisin	Nach dem benachbarten Bauteil	Após o componente vizinho	Dopo il componente adiacente		
+RocketComponent.Position.Method.Axial.AFTER	前の部品の後ろ	在同级部件之后	Después del componente contiguo	Après le composant voisin	Nach dem benachbarten Bauteil	Após o componente vizinho	Dopo il componente adiacente		바로 앞 부품의 뒤
 RocketComponent.Position.Method.Axial.BOTTOM	親部品の後端	父部件底部	Extremo inferior del componente principal	Bas du composant parent	Unterkante des übergeordneten Bauteils	Base do componente pai	Fondo del componente principale		
-RocketComponent.Position.Method.Axial.MIDDLE	親部品の中央	父部件中部	Centro del componente principal	Milieu du composant parent	Mitte des übergeordneten Bauteils	Meio do componente pai	Centro del componente principale		
+RocketComponent.Position.Method.Axial.MIDDLE	親部品の中央	父部件中部	Centro del componente principal	Milieu du composant parent	Mitte des übergeordneten Bauteils	Meio do componente pai	Centro del componente principale		상위 부품의 가운데
 RocketComponent.Position.Method.Axial.TOP	親部品の前端	父部件顶部	Extremo superior del componente principal	Haut du composant parent	Oberkante des übergeordneten Bauteils	Topo do componente pai	Cima del componente principale		
-RocketComponent.Position.Method.Radius.COAXIAL	対象部品と同軸	与目标部件同轴	Mismo eje que el componente de referencia	Même axe que le composant cible	Gleiche Achse wie das Zielbauteil	Mesmo eixo do componente de referência	Stesso asse del componente di riferimento		
+RocketComponent.Position.Method.Radius.COAXIAL	対象部品と同軸	与目标部件同轴	Mismo eje que el componente de referencia	Même axe que le composant cible	Gleiche Achse wie das Zielbauteil	Mesmo eixo do componente de referência	Stesso asse del componente di riferimento		대상 부품과 같은 축
 RocketComponent.Position.Method.Radius.FREE	親部品の中心	父部件中心	Centro del componente principal	Centre du composant parent	Mitte des übergeordneten Bauteils	Centro do componente pai	Centro del componente principale		
 RocketComponent.Position.Method.Radius.RELATIVE	親部品の表面	父部件表面	Superficie del componente principal	Surface du composant parent	Oberfläche des übergeordneten Bauteils	Superfície do componente pai	Superficie del componente principale		
-RocketComponent.Position.Method.Radius.SURFACE	親部品の表面（オフセットなし）	父部件表面（无偏移）	Superficie del componente principal (sin desplazamiento)	Surface du composant parent (sans décalage)	Oberfläche des übergeordneten Bauteils (ohne Versatz)	Superfície do componente pai (sem deslocamento)	Superficie del componente principale (senza scostamento)		
+RocketComponent.Position.Method.Radius.SURFACE	親部品の表面（オフセットなし）	父部件表面（无偏移）	Superficie del componente principal (sin desplazamiento)	Surface du composant parent (sans décalage)	Oberfläche des übergeordneten Bauteils (ohne Versatz)	Superfície do componente pai (sem deslocamento)	Superficie del componente principale (senza scostamento)		상위 부품의 표면(간격 없음)
 Shape.Haackseries	ハーク系列				Haack-Reihe				
 Shape.Parabolicseries	放物線系列				Parabelreihe				
 Shape.Powerseries	べき乗系列				Potenzreihe				
-simedtdlg.checkbox.Intowind	常に風上または風下に向けて発射		Lanzar siempre a favor o en contra del viento	Toujours tirer face au vent ou dos au vent	Immer genau mit dem oder gegen den Wind starten	Lançar sempre a favor ou contra o vento	Lancia sempre controvento o sottovento		
+simedtdlg.checkbox.Intowind	常に風上または風下に向けて発射		Lanzar siempre a favor o en contra del viento	Toujours tirer face au vent ou dos au vent	Immer genau mit dem oder gegen den Wind starten	Lançar sempre a favor ou contra o vento	Lancia sempre controvento o sottovento		항상 바람 방향에 맞춰 발사
 simedtdlg.lbl.Winddirection	風向：		Dirección del viento:	Direction du vent :	Windrichtung:	Direção do vento:	Direzione del vento:		
-simedtdlg.lbl.WindModelSelection	風モデル：	风模型:	Modelo de viento:	Modèle de vent :	Windmodell:	Modelo de vento:	Modello del vento:	Модель ветра:	
-simpanel.col.OptimumCoastTime	最適な遅延時間		Retardo óptimo	Retard optimal	Optimale Verzögerung	Atraso ideal	Ritardo ottimale		
+simedtdlg.lbl.WindModelSelection	風モデル：	风模型:	Modelo de viento:	Modèle de vent :	Windmodell:	Modelo de vento:	Modello del vento:	Модель ветра:	바람 설정 방식
+simpanel.col.OptimumCoastTime	最適な遅延時間		Retardo óptimo	Retard optimal	Optimale Verzögerung	Atraso ideal	Ritardo ottimale		권장 지연 시간
 simpanel.col.Velocityatdeploy							Velocità all’apertura		
-simpanel.col.Velocityoffrod							Velocità all’uscita dalla rampa		
-SimulationAbort.activeLengthZero	機体の長さが0です	箭体长度为 0	La longitud del fuselaje es 0	La longueur du fuselage est nulle	Die Länge des Rumpfs ist 0	O comprimento da fuselagem é 0	La lunghezza della fusoliera è 0	Длина корпуса равна 0	
-SimulationAbort.activeMassZero	使用する段の合計質量が0です	有效级的总质量为 0	La masa total de las etapas activas es 0	La masse totale des étages actifs est nulle	Die Gesamtmasse der aktiven Stufen ist 0	A massa total dos estágios ativos é 0	La massa totale degli stadi attivi è 0	Общая масса активных ступеней равна 0	
-SimulationAbort.deployUnderThrust					Bergungssystem noch während des Schubs ausgelöst				
-SimulationAbort.noActiveStages	使用する段がありません	没有有效级	No hay etapas activas	Aucun étage actif	Keine aktiven Stufen	Nenhum estágio ativo	Nessuno stadio attivo	Нет активных ступеней	
-SimulationAbort.noConfiguredIgnition	打ち上げ時に点火するモーターがありません	没有设置在起飞时点火的发动机	Ningún motor está configurado para encenderse en el despegue	Aucun moteur n’est configuré pour s’allumer au décollage	Kein Motor ist für die Zündung beim Start eingestellt	Nenhum motor está configurado para acender na decolagem	Nessun motore è impostato per accendersi al decollo	Ни один двигатель не настроен на запуск при старте	
+simpanel.col.Velocityoffrod							Velocità all’uscita dalla rampa		발사봉 이탈 속도
+SimulationAbort.activeLengthZero	機体の長さが0です	箭体长度为 0	La longitud del fuselaje es 0	La longueur du fuselage est nulle	Die Länge des Rumpfs ist 0	O comprimento da fuselagem é 0	La lunghezza della fusoliera è 0	Длина корпуса равна 0	로켓 길이가 0입니다.
+SimulationAbort.activeMassZero	使用する段の合計質量が0です	有效级的总质量为 0	La masa total de las etapas activas es 0	La masse totale des étages actifs est nulle	Die Gesamtmasse der aktiven Stufen ist 0	A massa total dos estágios ativos é 0	La massa totale degli stadi attivi è 0	Общая масса активных ступеней равна 0	로켓 무게가 0입니다.
+SimulationAbort.deployUnderThrust					Bergungssystem noch während des Schubs ausgelöst				모터가 타는 동안 회수 장치가 펴졌습니다.
+SimulationAbort.noActiveStages	使用する段がありません	没有有效级	No hay etapas activas	Aucun étage actif	Keine aktiven Stufen	Nenhum estágio ativo	Nessuno stadio attivo	Нет активных ступеней	사용 중인 단이 없습니다.
+SimulationAbort.noConfiguredIgnition	打ち上げ時に点火するモーターがありません	没有设置在起飞时点火的发动机	Ningún motor está configurado para encenderse en el despegue	Aucun moteur n’est configuré pour s’allumer au décollage	Kein Motor ist für die Zündung beim Start eingestellt	Nenhum motor está configurado para acender na decolagem	Nessun motore è impostato per accendersi al decollo	Ни один двигатель не настроен на запуск при старте	발사할 때 점화되는 모터가 없습니다.
 SimulationAbort.noCP	圧力中心を計算できません	无法计算压心	No se puede calcular el centro de presiones	Impossible de calculer le centre de poussée	Der Druckpunkt kann nicht berechnet werden	Não é possível calcular o centro de pressão	Impossibile calcolare il centro di pressione	Невозможно рассчитать центр давления	
-SimulationAbort.noIgnition	点火したモーターがありません	没有发动机点火	No se encendió ningún motor	Aucun moteur ne s’est allumé	Kein Motor hat gezündet	Nenhum motor acendeu	Nessun motore si è acceso	Ни один двигатель не запустился	
-SimulationAbort.noLiftOff	離陸せずにモーターの燃焼が終わりました。より強力なモーターを使うか、ロケットを軽くしてください。	发动机烧尽但未能起飞。请使用推力更大的发动机或减轻火箭质量。	El motor se apagó sin despegar. Usa motores más potentes o reduce la masa del cohete.	Fin de combustion sans décollage. Utilisez des moteurs plus puissants ou allégez la fusée.	Motorbrennschluss ohne Abheben. Stärkere Motoren verwenden oder die Rakete leichter machen.	O motor queimou sem decolar. Use motores mais potentes ou reduza a massa do foguete.	Il motore si è spento senza decollo. Usa motori più potenti o riduci la massa del razzo.	Двигатель выгорел без отрыва от земли. Используйте более мощный двигатель или облегчите ракету.	
-SimulationAbort.noMotorsDefined	モーターが設定されていません	模拟中未设置发动机	No hay motores definidos en la simulación	Aucun moteur défini dans la simulation	In der Simulation sind keine Motoren festgelegt	Nenhum motor definido na simulação	Nessun motore definito nella simulazione	В расчёте не заданы двигатели	
-SimulationAbort.tumbleUnderThrust	推力発生中に機体が回転し始めました。		La etapa empezó a dar vueltas durante el empuje.	L’étage s’est mis à culbuter pendant la poussée.	Die Stufe begann während des Schubs zu taumeln.	O estágio começou a tombar durante o empuxo.	Lo stadio ha iniziato a ruzzolare durante la spinta.		
-TCMotorSelPan.checkbox.limitdiameter	モーター直径をマウント直径以下に制限				Motordurchmesser auf Halterung begrenzen	Limitar o diâmetro do motor ao do suporte	Limita il diametro del motore a quello del supporto		
-TCMotorSelPan.lbl.Ejectionchargedelay	放出薬の遅延時間：								
+SimulationAbort.noIgnition	点火したモーターがありません	没有发动机点火	No se encendió ningún motor	Aucun moteur ne s’est allumé	Kein Motor hat gezündet	Nenhum motor acendeu	Nessun motore si è acceso	Ни один двигатель не запустился	점화된 모터가 없습니다.
+SimulationAbort.noLiftOff	離陸せずにモーターの燃焼が終わりました。より強力なモーターを使うか、ロケットを軽くしてください。	发动机烧尽但未能起飞。请使用推力更大的发动机或减轻火箭质量。	El motor se apagó sin despegar. Usa motores más potentes o reduce la masa del cohete.	Fin de combustion sans décollage. Utilisez des moteurs plus puissants ou allégez la fusée.	Motorbrennschluss ohne Abheben. Stärkere Motoren verwenden oder die Rakete leichter machen.	O motor queimou sem decolar. Use motores mais potentes ou reduza a massa do foguete.	Il motore si è spento senza decollo. Usa motori più potenti o riduci la massa del razzo.	Двигатель выгорел без отрыва от земли. Используйте более мощный двигатель или облегчите ракету.	로켓이 이륙하지 못하고 모터 연소가 끝났습니다. 더 강한 모터를 쓰거나 로켓 무게를 줄이세요.
+SimulationAbort.noMotorsDefined	モーターが設定されていません	模拟中未设置发动机	No hay motores definidos en la simulación	Aucun moteur défini dans la simulation	In der Simulation sind keine Motoren festgelegt	Nenhum motor definido na simulação	Nessun motore definito nella simulazione	В расчёте не заданы двигатели	장착된 모터가 없습니다.
+SimulationAbort.tumbleUnderThrust	推力発生中に機体が回転し始めました。		La etapa empezó a dar vueltas durante el empuje.	L’étage s’est mis à culbuter pendant la poussée.	Die Stufe begann während des Schubs zu taumeln.	O estágio começou a tombar durante o empuxo.	Lo stadio ha iniziato a ruzzolare durante la spinta.		모터가 타는 동안 로켓이 자세를 잃고 회전했습니다.
+TCMotorSelPan.checkbox.limitdiameter	モーター直径をマウント直径以下に制限				Motordurchmesser auf Halterung begrenzen	Limitar o diâmetro do motor ao do suporte	Limita il diametro del motore a quello del supporto		마운트에 맞는 모터만 보기
+TCMotorSelPan.lbl.Ejectionchargedelay	放出薬の遅延時間：								사출 지연 시간
 TCMotorSelPan.lbl.Motortype	モーターの種類：	发动机类型:	Tipo de motor:	Type de moteur :	Motortyp:	Tipo de motor:	Tipo di motore:	Тип двигателя:	
 TCMotorSelPan.lbl.nrOfMotors	モーター数：	发动机数量:	Número de motores:	Nombre de moteurs :	Anzahl der Motoren:	Número de motores:	Numero di motori:		
 TCMotorSelPan.lbl.Propinfo	推進薬：	推进剂:	Propelente:	Propergol :	Treibstoff:	Propelente:	Propellente:		
-TCMotorSelPan.MotorMountDimensions	モーターマウント寸法：				Maße der Motorhalterung:	Dimensões do suporte do motor:	Dimensioni del supporto motore:		
+TCMotorSelPan.MotorMountDimensions	モーターマウント寸法：				Maße der Motorhalterung:	Dimensões do suporte do motor:	Dimensioni del supporto motore:		모터 마운트 크기
 TCurveMotorCol.TOTAL_IMPULSE	全力積				Gesamtimpuls	Impulso total	Impulso totale		
-TransitionCfg.checkbox.Clipped	切り詰める								
+TransitionCfg.checkbox.Clipped	切り詰める								끝을 잘라 맞춘 모양
 TubeFinSetCfg.lbl.Finrotation	フィンの回転角：		Rotación de las aletas:	Rotation des ailerons :	Drehung des Leitwerks:	Rotação das aletas:	Rotazione delle pinne:		
 TubeFinSetCfg.lbl.Innerdiam	内径：		Diámetro interior:	Diamètre intérieur :	Innendurchmesser:	Diâmetro interno:	Diametro interno:		
 TubeFinSetCfg.lbl.Length	長さ：		Longitud:	Longueur :	Länge:	Comprimento:	Lunghezza:		
 TubeFinSetCfg.lbl.Nbroffins	フィンの枚数：		Número de aletas:	Nombre d’ailerons :	Anzahl der Leitwerke:	Número de aletas:	Numero di pinne:		
 TubeFinSetCfg.lbl.Outerdiam	外径：		Diámetro exterior:	Diamètre extérieur :	Außendurchmesser:	Diâmetro externo:	Diametro esterno:		
 TubeFinSetCfg.lbl.Thickness	厚さ：		Espesor:	Épaisseur :	Wandstärke:	Espessura:	Spessore:		
-Warning.AIRFRAME_GAP	機体に隙間があります	箭体存在间隙	Hay un hueco en el fuselaje	Le fuselage présente un espace vide	Lücke im Rumpf	Há um vão na fuselagem	C’è uno spazio vuoto nella fusoliera	Разрыв в корпусе ракеты	
-Warning.AIRFRAME_OVERLAP	機体部品が重なっています	箭体部件重叠	Hay componentes del fuselaje superpuestos	Des éléments du fuselage se chevauchent	Rumpfbauteile überlappen sich	Há componentes da fuselagem sobrepostos	I componenti della fusoliera si sovrappongono	Детали корпуса перекрываются	
-Warning.EVENT_AFTER_LANDING	着地後に飛行イベントが発生しました:	着陆后发生飞行事件:	Evento de vuelo después del aterrizaje:	Événement de vol après l’atterrissage :	Flugereignis nach der Landung:	Evento de voo após o pouso:	Evento di volo dopo l’atterraggio:		
-Warning.NO_RECOVERY_DEVICE	回収装置が設定されていません。	模拟中未设置回收装置。	No hay ningún sistema de recuperación en la simulación.	Aucun dispositif de récupération défini dans la simulation.	In der Simulation ist kein Bergungssystem festgelegt.	Nenhum dispositivo de recuperação definido na simulação.	Nessun dispositivo di recupero definito nella simulazione.		
-Warning.OPEN_AIRFRAME_FORWARD	機体の前端が開いています（直径 > 0）	箭体前端敞开（直径 > 0）	El extremo delantero está abierto (diámetro > 0)	L’avant du fuselage est ouvert (diamètre > 0)	Der Rumpf ist vorn offen (Durchmesser > 0)	A frente da fuselagem está aberta (diâmetro > 0)	La fusoliera è aperta davanti (diametro > 0)	Корпус открыт спереди (диаметр > 0)	
-Warning.PARALLEL_FINS					Zu viele parallele Leitwerke		Troppe pinne parallele		
-Warning.PODSET_FORWARD	同軸ポッドが親の機体部品より前にあります	同轴吊舱位于父箭体部件之前	Los módulos en línea están por delante del fuselaje principal	Les nacelles en ligne sont en avant du fuselage parent	Koaxialer Außenkörper liegt vor dem übergeordneten Rumpfbauteil	Os módulos em linha estão à frente da fuselagem principal	I moduli in linea sono davanti alla fusoliera principale	Соосный блок находится впереди родительской детали корпуса	
-Warning.PODSET_OVERLAP	同軸ポッドが親の機体部品と重なっています	同轴吊舱与父箭体部件重叠	Los módulos en línea se superponen al fuselaje principal	Les nacelles en ligne chevauchent le fuselage parent	Koaxialer Außenkörper überlappt das übergeordnete Rumpfbauteil	Os módulos em linha se sobrepõem à fuselagem principal	I moduli in linea si sovrappongono alla fusoliera principale	Соосный блок перекрывает родительскую деталь корпуса	
-Warning.RECOVERY_HIGH_SPEED					Bergungssystem bei hoher Geschwindigkeit ausgelöst		Apertura del dispositivo di recupero ad alta velocità		
-Warning.RECOVERY_LAUNCH_ROD					Bergungssystem noch auf der Startführung ausgelöst.		Dispositivo di recupero aperto ancora sulla rampa.		
-Warning.SUPERSONIC					Rumpfberechnungen sind bei Überschall möglicherweise ungenau.		I calcoli sul corpo potrebbero non essere precisi a velocità supersoniche.		
-Warning.TUBE_ISOLATED	離れたチューブフィンは正確に計算できない場合があります	孤立的管状稳定翼可能无法准确模拟	Las aletas tubulares aisladas podrían no simularse con precisión	Les ailerons tubulaires isolés peuvent être mal simulés	Einzelne Rohrleitwerke werden eventuell ungenau simuliert	Aletas tubulares isoladas podem não ser simuladas com precisão	Le pinne tubolari isolate potrebbero non essere simulate con precisione	Отдельные трубчатые стабилизаторы могут рассчитываться неточно	
-Warning.TUBE_OVERLAP	重なったチューブフィンは正確に計算できない場合があります	重叠的管状稳定翼可能无法准确模拟	Las aletas tubulares superpuestas podrían no simularse con precisión	Les ailerons tubulaires qui se chevauchent peuvent être mal simulés	Überlappende Rohrleitwerke werden eventuell ungenau simuliert	Aletas tubulares sobrepostas podem não ser simuladas com precisão	Le pinne tubolari sovrapposte potrebbero non essere simulate con precisione		
-Warning.TUBE_SEPARATION	チューブフィンの間に隙間があると正確に計算できない場合があります	管状稳定翼之间有间隙，可能无法准确模拟	El espacio entre aletas tubulares podría no simularse con precisión	L’espace entre les ailerons tubulaires peut être mal simulé	Abstände zwischen Rohrleitwerken werden eventuell ungenau simuliert	O espaço entre aletas tubulares pode não ser simulado com precisão	Lo spazio tra le pinne tubolari potrebbe non essere simulato con precisione		
-Warning.TUMBLE_UNDER_THRUST	推力発生中に機体が回転し始めました。		La etapa empezó a dar vueltas durante el empuje.	L’étage s’est mis à culbuter pendant la poussée.	Die Stufe begann während des Schubs zu taumeln.	O estágio começou a tombar durante o empuxo.	Lo stadio ha iniziato a ruzzolare durante la spinta.		
-Warning.ZERO_AREA_FIN	面積が0のフィンは空力計算に影響しません	面积为零的稳定翼不影响空气动力	Las aletas sin superficie no afectan a la aerodinámica	Les ailerons de surface nulle n’influencent pas l’aérodynamique	Leitwerke ohne Fläche haben keine aerodynamische Wirkung	Aletas com área zero não afetam a aerodinâmica	Le pinne con area zero non influiscono sull’aerodinamica	Стабилизаторы нулевой площади не влияют на аэродинамику	
-Warning.ZERO_VOLUME_BODY	体積が0の部品は正確に計算できない場合があります	零体积箭体可能无法准确模拟	Los cuerpos sin volumen podrían no simularse con precisión	Les corps de volume nul peuvent être mal simulés	Körper ohne Volumen werden eventuell ungenau simuliert	Corpos com volume zero podem não ser simulados com precisão	I corpi con volume zero potrebbero non essere simulati con precisione		
+Warning.AIRFRAME_GAP	機体に隙間があります	箭体存在间隙	Hay un hueco en el fuselaje	Le fuselage présente un espace vide	Lücke im Rumpf	Há um vão na fuselagem	C’è uno spazio vuoto nella fusoliera	Разрыв в корпусе ракеты	동체 사이에 틈이 있습니다
+Warning.AIRFRAME_OVERLAP	機体部品が重なっています	箭体部件重叠	Hay componentes del fuselaje superpuestos	Des éléments du fuselage se chevauchent	Rumpfbauteile überlappen sich	Há componentes da fuselagem sobrepostos	I componenti della fusoliera si sovrappongono	Детали корпуса перекрываются	동체 부품이 서로 겹칩니다
+Warning.EVENT_AFTER_LANDING	着地後に飛行イベントが発生しました:	着陆后发生飞行事件:	Evento de vuelo después del aterrizaje:	Événement de vol après l’atterrissage :	Flugereignis nach der Landung:	Evento de voo após o pouso:	Evento di volo dopo l’atterraggio:		착지한 뒤에 일어난 일:
+Warning.NO_RECOVERY_DEVICE	回収装置が設定されていません。	模拟中未设置回收装置。	No hay ningún sistema de recuperación en la simulación.	Aucun dispositif de récupération défini dans la simulation.	In der Simulation ist kein Bergungssystem festgelegt.	Nenhum dispositivo de recuperação definido na simulação.	Nessun dispositivo di recupero definito nella simulazione.		회수 장치가 없습니다
+Warning.OPEN_AIRFRAME_FORWARD	機体の前端が開いています（直径 > 0）	箭体前端敞开（直径 > 0）	El extremo delantero está abierto (diámetro > 0)	L’avant du fuselage est ouvert (diamètre > 0)	Der Rumpf ist vorn offen (Durchmesser > 0)	A frente da fuselagem está aberta (diâmetro > 0)	La fusoliera è aperta davanti (diametro > 0)	Корпус открыт спереди (диаметр > 0)	로켓 앞쪽이 막혀 있지 않습니다
+Warning.PARALLEL_FINS					Zu viele parallele Leitwerke		Troppe pinne parallele		나란한 날개가 너무 많습니다
+Warning.PODSET_FORWARD	同軸ポッドが親の機体部品より前にあります	同轴吊舱位于父箭体部件之前	Los módulos en línea están por delante del fuselaje principal	Les nacelles en ligne sont en avant du fuselage parent	Koaxialer Außenkörper liegt vor dem übergeordneten Rumpfbauteil	Os módulos em linha estão à frente da fuselagem principal	I moduli in linea sono davanti alla fusoliera principale	Соосный блок находится впереди родительской детали корпуса	포드가 상위 동체보다 앞에 있습니다
+Warning.PODSET_OVERLAP	同軸ポッドが親の機体部品と重なっています	同轴吊舱与父箭体部件重叠	Los módulos en línea se superponen al fuselaje principal	Les nacelles en ligne chevauchent le fuselage parent	Koaxialer Außenkörper überlappt das übergeordnete Rumpfbauteil	Os módulos em linha se sobrepõem à fuselagem principal	I moduli in linea si sovrappongono alla fusoliera principale	Соосный блок перекрывает родительскую деталь корпуса	포드가 상위 동체와 겹칩니다
+Warning.RECOVERY_HIGH_SPEED					Bergungssystem bei hoher Geschwindigkeit ausgelöst		Apertura del dispositivo di recupero ad alta velocità		회수 장치가 빠른 속도에서 펴졌습니다
+Warning.RECOVERY_LAUNCH_ROD					Bergungssystem noch auf der Startführung ausgelöst.		Dispositivo di recupero aperto ancora sulla rampa.		발사봉을 벗어나기 전에 회수 장치가 펴졌습니다
+Warning.SUPERSONIC					Rumpfberechnungen sind bei Überschall möglicherweise ungenau.		I calcoli sul corpo potrebbero non essere precisi a velocità supersoniche.		초음속에서는 동체 계산이 정확하지 않을 수 있습니다
+Warning.TUBE_ISOLATED	離れたチューブフィンは正確に計算できない場合があります	孤立的管状稳定翼可能无法准确模拟	Las aletas tubulares aisladas podrían no simularse con precisión	Les ailerons tubulaires isolés peuvent être mal simulés	Einzelne Rohrleitwerke werden eventuell ungenau simuliert	Aletas tubulares isoladas podem não ser simuladas com precisão	Le pinne tubolari isolate potrebbero non essere simulate con precisione	Отдельные трубчатые стабилизаторы могут рассчитываться неточно	서로 떨어진 튜브 날개는 계산이 정확하지 않을 수 있습니다
+Warning.TUBE_OVERLAP	重なったチューブフィンは正確に計算できない場合があります	重叠的管状稳定翼可能无法准确模拟	Las aletas tubulares superpuestas podrían no simularse con precisión	Les ailerons tubulaires qui se chevauchent peuvent être mal simulés	Überlappende Rohrleitwerke werden eventuell ungenau simuliert	Aletas tubulares sobrepostas podem não ser simuladas com precisão	Le pinne tubolari sovrapposte potrebbero non essere simulate con precisione		서로 겹친 튜브 날개는 계산이 정확하지 않을 수 있습니다
+Warning.TUBE_SEPARATION	チューブフィンの間に隙間があると正確に計算できない場合があります	管状稳定翼之间有间隙，可能无法准确模拟	El espacio entre aletas tubulares podría no simularse con precisión	L’espace entre les ailerons tubulaires peut être mal simulé	Abstände zwischen Rohrleitwerken werden eventuell ungenau simuliert	O espaço entre aletas tubulares pode não ser simulado com precisão	Lo spazio tra le pinne tubolari potrebbe non essere simulato con precisione		튜브 날개 사이에 틈이 있으면 계산이 정확하지 않을 수 있습니다
+Warning.TUMBLE_UNDER_THRUST	推力発生中に機体が回転し始めました。		La etapa empezó a dar vueltas durante el empuje.	L’étage s’est mis à culbuter pendant la poussée.	Die Stufe begann während des Schubs zu taumeln.	O estágio começou a tombar durante o empuxo.	Lo stadio ha iniziato a ruzzolare durante la spinta.		모터가 타는 동안 로켓이 자세를 잃고 회전했습니다
+Warning.ZERO_AREA_FIN	面積が0のフィンは空力計算に影響しません	面积为零的稳定翼不影响空气动力	Las aletas sin superficie no afectan a la aerodinámica	Les ailerons de surface nulle n’influencent pas l’aérodynamique	Leitwerke ohne Fläche haben keine aerodynamische Wirkung	Aletas com área zero não afetam a aerodinâmica	Le pinne con area zero non influiscono sull’aerodinamica	Стабилизаторы нулевой площади не влияют на аэродинамику	넓이가 0인 날개는 공기 저항과 안정성에 영향을 주지 않습니다
+Warning.ZERO_VOLUME_BODY	体積が0の部品は正確に計算できない場合があります	零体积箭体可能无法准确模拟	Los cuerpos sin volumen podrían no simularse con precisión	Les corps de volume nul peuvent être mal simulés	Körper ohne Volumen werden eventuell ungenau simuliert	Corpos com volume zero podem não ser simulados com precisão	I corpi con volume zero potrebbero non essere simulati con precisione		부피가 없는 동체는 계산이 정확하지 않을 수 있습니다
 Add a body tube first.	先にボディチューブを追加してください。	请先添加箭体。	Primero añade un cuerpo.	Ajoutez d’abord un tube.	Zuerst ein Körperrohr hinzufügen.	Primeiro adicione um tubo do corpo.	Aggiungi prima un corpo.	Сначала добавьте корпусную трубу.	
 Add a part	部品を追加	添加部件	Añadir una pieza	Ajouter une pièce	Bauteil hinzufügen	Adicionar uma peça	Aggiungi una parte	Добавить деталь	
 Added:	追加しました:	已添加:	Añadido:	Ajouté :	Hinzugefügt:	Adicionado:	Aggiunto:	Добавлено:	
@@ -311,7 +311,7 @@ RocketCompCfg.lbl.Componentmass									계산한 무게
 RocketCompCfg.checkbox.Overridemass									무게 직접 입력 (Override)
 RocketCompCfg.lbl.Mass									무게
 RocketCompCfg.checkbox.OverrideSubcomponents					Alle Unterkomponenten einschließen				안에 든 부품까지 함께 적용
-RocketCompCfg.lbl.MassOverriddenBy	質量は%sの設定に含まれます	质量已包含在%s的设定值中	Masa incluida en la de %s	Masse comprise dans celle de %s	Masse ist in der von %s enthalten				%s의 입력 중량에 포함됨
+RocketCompCfg.lbl.MassOverriddenBy	質量は%sの設定に含まれます	质量已包含在%s的设定值中	Masa incluida en la de %s	Masse comprise dans celle de %s	Masse ist in der von %s enthalten				%s의 무게 입력값에 포함됨
 OpenRocket example designs	OpenRocketのサンプル設計	OpenRocket 示例设计	Diseños de ejemplo de OpenRocket	Exemples de fusées OpenRocket	OpenRocket-Beispielentwürfe				
 Rockets for the Estes A3-4T	Estes A3-4T用ロケット	适用于 Estes A3-4T 的火箭	Cohetes para el Estes A3-4T	Fusées pour l’Estes A3-4T	Raketen für den Estes A3-4T				
 See all	すべて見る	查看全部	Ver todos	Tout voir	Alle ansehen				
@@ -373,3 +373,94 @@ All makers	すべてのメーカー	所有制造商	Todos los fabricantes	Tous l
 Tap a motor in the list.	リストのモーターをタップしてください。	请点按列表中的发动机。	Toca un motor de la lista.	Touchez un moteur dans la liste.	Einen Motor in der Liste antippen.				
 Use %s	%sを使用	使用 %s	Usar %s	Utiliser %s	%s verwenden				
 New design	新しい設計	新建设计	Diseño nuevo	Nouvelle conception	Neuer Entwurf				
+BodyTube.BodyTube									동체
+compaddbuttons.Bodytube									동체
+compaddbuttons.Centeringring									Centering Ring
+BodyTubecfg.checkbox.Filled									속이 찬 형태
+NoseConeCfg.checkbox.Filled									속이 찬 형태
+TransitionCfg.checkbox.Filled									속이 찬 형태
+TransitionCfg.lbl.Aftdiam									뒤쪽 지름
+TransitionCfg.lbl.Forediam									앞쪽 지름
+TransitionCfg.lbl.Shapeparam									모양 조절값
+TransitionCfg.lbl.Transitionshape									Transition 모양
+NoseConeCfg.lbl.Basediam									밑면 지름
+NoseConeCfg.lbl.Shapeparam									모양 조절값
+EllipticalFinSetCfg.Fincant									날개 기울기
+TrapezoidFinSetCfg.lbl.Fincant									날개 기울기
+EllipticalFinSetCfg.Rootchord									동체 쪽 길이
+TrapezoidFinSetCfg.lbl.Rootchord									동체 쪽 길이
+TrapezoidFinSetCfg.lbl.Tipchord									바깥쪽 길이
+FinSet.CrossSection.ROUNDED									둥근 모양
+FinSet.CrossSection.SQUARE									각진 모양
+FinSet.CrossSection.AIRFOIL									유선형(에어포일)
+FlightDataType.TYPE_UPWIND									바람 불어오는 쪽으로 간 거리
+FlightDataType.TYPE_DRAG_COEFF									항력 계수
+FlightDataType.TYPE_AIR_PRESSURE									기압
+FlightDataType.TYPE_MASS									무게
+FlightDataType.TYPE_SPEED_OF_SOUND									음속
+FlightDataType.TYPE_TIME_STEP									계산 시간 간격
+FlightEvent.Type.LAUNCHROD									발사봉 이탈
+FlightEvent.Type.ALTITUDE									설정 고도 도달
+MassComponentCfg.lbl.Density									예상 밀도
+MassComponentCfg.lbl.Diameter									지름
+MassComponentCfg.lbl.Mass									무게
+MassComponentCfg.lbl.Radialdirection									중심 둘레 각도
+MassComponentCfg.lbl.Radialdistance									중심에서의 거리
+ParachuteCfg.lbl.Radialdirection									중심 둘레 각도
+ParachuteCfg.lbl.Radialdistance									중심에서의 거리
+StreamerCfg.lbl.Radialdirection									중심 둘레 각도
+StreamerCfg.lbl.Radialdistance									중심에서의 거리
+MaterialPanel.lbl.ComponentMaterial									재질
+MotorCfg.checkbox.compmotormount									모터 마운트로 사용
+MotorCfg.lbl.Motoroverhang									모터가 튀어나온 길이
+ParachuteCfg.lbl.Diameter									지름
+ParachuteCfg.lbl.Numberoflines									줄 수
+ParachuteCfg.lbl.Packeddiam									접었을 때 지름
+ParachuteCfg.lbl.Altitude									전개 고도
+ParachuteCfg.lbl.Deploysat									전개 시점
+ParachuteCfg.lbl.plusdelay									지연 시간
+StreamerCfg.lbl.Packeddiam									접었을 때 지름
+StreamerCfg.lbl.Altitude									전개 고도
+StreamerCfg.lbl.Deploysat									전개 시점
+StreamerCfg.lbl.plusdelay									지연 시간
+StreamerCfg.lbl.Striplength									띠 길이
+StreamerCfg.lbl.Stripwidth									띠 폭
+ShockCordCfg.lbl.Packeddiam									접었을 때 지름
+ShockCordCfg.lbl.Shockcordlength									Shock Cord 길이
+PlacementPanel.lbl.plus									기준점에서의 거리
+RecoveryDevice.DeployEvent.ALTITUDE									내려오다가 설정 고도에서
+RecoveryDevice.DeployEvent.APOGEE									최고점에서
+RecoveryDevice.DeployEvent.EJECTION									모터 사출 시
+RecoveryDevice.DeployEvent.LAUNCH									발사 후
+RecoveryDevice.DeployEvent.LOWER_STAGE_SEPARATION									아랫단 분리 시
+RecoveryDevice.DeployEvent.CURRENT_STAGE_SEPARATION									이 단 분리 시
+TCMotorSelPan.lbl.Emptymass									연소 후 무게
+TCMotorSelPan.lbl.Launchmass									발사 전 무게
+TCurveMotorCol.DIAMETER									지름
+TCurveMotorCol.MANUFACTURER									제조사
+Warning.DISCONTINUITY									동체 지름이 갑자기 달라지는 곳이 있습니다
+Warning.FILE_INVALID_PARAMETER									잘못된 값이 있어 무시했습니다
+Warning.JAGGED_EDGED_FIN									가장자리가 들쭉날쭉한 날개는 계산이 정확하지 않을 수 있습니다
+Warning.LargeAOA.str1									받음각이 너무 커졌습니다
+Warning.LargeAOA.str2									받음각이 너무 커졌습니다 (
+Warning.THICK_FIN									두꺼운 날개는 계산이 정확하지 않을 수 있습니다
+ExternalComponent.Finishedpolished									마감하고 광택을 낸 면
+ExternalComponent.Mirror									거울처럼 매끄러운 면
+ExternalComponent.Polished									항공기용 금속판
+ExternalComponent.Roughunfinished									다듬지 않은 거친 면
+ExternalComponent.Unfinished									다듬지 않은 면
+material.blue_tube									Blue Tube
+material.quantum_tubing									Quantum Tubing
+material.crepe_paper									크레이프 종이
+material.elastic_cord_flat_12_mm_1_2_in									고무줄(납작한 12mm, 1/2인치)
+material.elastic_cord_flat_19_mm_3_4_in									고무줄(납작한 19mm, 3/4인치)
+material.elastic_cord_flat_25_mm_1_in									고무줄(납작한 25mm, 1인치)
+material.elastic_cord_flat_6_mm_1_4_in									고무줄(납작한 6mm, 1/4인치)
+material.elastic_cord_round_2_mm_1_16_in									고무줄(둥근 2mm, 1/16인치)
+simedtdlg.lbl.Pressure									기압
+simedtdlg.lbl.Temperature									기온
+BodyTubecfg.checkbox.Automatic									지름 자동 맞춤
+NoseConeCfg.checkbox.Automatic									지름 자동 맞춤
+TransitionCfg.checkbox.Automatic									지름 자동 맞춤
+ringcompcfg.Automatic									지름 자동 맞춤
+Average wind	平均風	平均风	Viento medio	Vent moyen	Mittlerer Wind	Vento médio	Vento medio	Средний ветер	

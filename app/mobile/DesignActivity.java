@@ -422,7 +422,7 @@ public final class DesignActivity extends Activity {
         box.addView(bar, size);
         Ui.text(box, !judged ? tr("Shown once there are fins and a motor.", "날개와 모터를 추가하면 표시됩니다.")
                 : s.stabilityCalibers() < 1 ? tr("Margin is below 1 caliber: consider larger fins or more nose weight.",
-                "안정성 여유가 1 cal 미만입니다. 날개를 키우거나 노즈 쪽 무게를 늘리는 것을 검토하세요.")
+                "안정성이 1 cal보다 낮습니다. 날개를 키우거나 노즈콘 쪽을 더 무겁게 해 보세요.")
                 : tr("1 cal or more is the usual rule for a stable flight.", "보통 1 cal 이상이면 안정적으로 난다고 봅니다."), 14, Ui.DIM);
         if (judged) {
             Ui.text(box, String.format(Locale.ROOT, tr("%.1f %% of length  ·  at Mach %.2f", "길이의 %.1f %%  ·  Mach %.2f 기준"),
@@ -604,8 +604,8 @@ public final class DesignActivity extends Activity {
                 12, Ui.DIM).setPadding(0, dp(2), 0, dp(6));
         enlarge = Ui.button(resultsBox, tr("Full-screen plot", "그래프 크게 보기"), "ic_expand", Ui.TONAL, this::showFullPlot);
         ((LinearLayout.LayoutParams) enlarge.getLayoutParams()).bottomMargin = dp(8);
-        String[] names = {tr("Peak speed", "최고 속력"), tr("Landing speed", "지면 도달 속력"), tr("Flight time", "비행 시간"),
-                tr("Speed leaving the rod", "발사봉 이탈 속력"), tr("Best delay", "권장 지연 시간")};
+        String[] names = {tr("Peak speed", "최대 속도"), tr("Landing speed", "착지 속도"), tr("Flight time", "비행 시간"),
+                tr("Speed leaving the rod", "발사봉 이탈 속도"), tr("Best delay", "권장 지연 시간")};
         for (int i = 0; i < names.length; i++) headline[i + 1] = Ui.Metric.line(resultsBox, names[i]);
         resultsBox.setVisibility(View.GONE);
     }
@@ -856,9 +856,9 @@ public final class DesignActivity extends Activity {
         boolean pending = commitPendingSetting(); // its edit has not come back from the engine yet
         if (!dirty && !pending) { action.run(); return; }
         Ui.show(new AlertDialog.Builder(this)
-                .setTitle(tr("Discard unsaved changes?", "저장하지 않은 변경을 버릴까요?"))
+                .setTitle(tr("Discard unsaved changes?", "저장하지 않은 변경 사항을 버릴까요?"))
                 .setMessage(tr("The current design has changes that are not saved to an ORK file.",
-                        "현재 설계에 ORK 파일로 저장하지 않은 변경이 있습니다."))
+                        "현재 설계에 ORK 파일로 저장하지 않은 변경 사항이 있습니다."))
                 .setPositiveButton(tr("Discard", "버리기"), (dialog, which) -> action.run())
                 .setNegativeButton(android.R.string.cancel, null).create());
     }
@@ -1017,7 +1017,7 @@ public final class DesignActivity extends Activity {
         nextStep = null;
         Map<String, String[]> texts = Map.of(
                 "nose", new String[]{tr("Nose cone", "노즈콘"), tr("The front of the rocket", "로켓의 맨 앞부분"), "part_nosecone"},
-                "body", new String[]{tr("Body tube", "동체"), tr("Holds all the other parts", "다른 부품이 들어가는 몸통"), "part_bodytube"},
+                "body", new String[]{tr("Body tube", "동체"), tr("Holds all the other parts", "다른 부품이 들어가는 부분"), "part_bodytube"},
                 "fins", new String[]{tr("Fins", "날개"), tr("Keep the rocket flying straight", "로켓이 똑바로 날게 함"), "part_trapezoidfin"},
                 "motor", new String[]{tr("Motor", "모터"), tr("Choose one (default: Estes A3-4T)", "모터 고르기 (기본: Estes A3-4T)"), "ic_motor"},
                 "recovery", new String[]{tr("Recovery", "회수 장치"), tr("Parachute or streamer", "낙하산 또는 스트리머"), "part_parachute"});
@@ -1335,7 +1335,7 @@ public final class DesignActivity extends Activity {
                 binding = false;
             }
             if (error != null && views.containsKey(error.split(":", 2)[0])) {
-                String message = tr("Not applied: ", "적용하지 않음: ") + fieldMessage(error);
+                String message = tr("Not applied: ", "적용되지 않았습니다: ") + fieldMessage(error);
                 if (views.get(error.split(":", 2)[0]) instanceof EditText input) {
                     input.setError(message);
                     input.requestFocus();

@@ -91,7 +91,7 @@ public final class OfflineFlight {
             throws Exception {
         var document = load(ork);
         if (document.getSimulationCount() == 0) {
-            throw new IOException(Lang.tr("This design has no flight to calculate.", "이 설계에는 계산할 비행이 없습니다."));
+            throw new IOException(Lang.tr("This design has no flight to calculate.", "시뮬레이션할 비행 설정이 없는 설계입니다."));
         }
         for (int i = 0; i < document.getSimulationCount(); i++) {
             if (!document.getSimulation(i).getSimulationExtensions().isEmpty()) {
@@ -123,7 +123,7 @@ public final class OfflineFlight {
         simulation.simulate();
         FlightData flight = simulation.getSimulatedData();
         if (flight == null || flight.getBranchCount() != 1) {
-            throw new IOException(Lang.tr("Only single-stage flights are supported: ", "단일 단 비행만 지원합니다: ")
+            throw new IOException(Lang.tr("Only single-stage flights are supported: ", "1단 로켓만 지원합니다: ")
                     + (flight == null ? "no flight data" : flight.getBranchCount() + " branches"));
         }
         var abort = flight.getBranch(0).getFirstEvent(FlightEvent.Type.SIM_ABORT);

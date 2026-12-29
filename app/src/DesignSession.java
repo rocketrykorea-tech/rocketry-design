@@ -311,7 +311,7 @@ public final class DesignSession {
                 case "Bodycompandfinsets" -> Lang.tr("Outside parts", "바깥 부품");
                 case "Fins" -> Lang.tr("Fins", "날개");
                 case "InnerComponent" -> Lang.tr("Inside parts", "안쪽 부품");
-                default -> Lang.tr("Recovery and mass", "회수 장치와 질량");
+                default -> Lang.tr("Recovery and mass", "회수 장치와 질량 부품");
             };
             options.add(new AddOption(kind.key, group,
                     text("compaddbuttons." + kind.key), addable(kind, selected), icon(kind.create.get()),

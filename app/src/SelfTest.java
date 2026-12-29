@@ -318,6 +318,16 @@ public final class SelfTest {
                 throw new IllegalStateException(language.tag() + ": only " + extra.size() + " app texts");
             }
         }
+        for (var type : java.util.List.of(info.openrocket.core.material.Material.Type.BULK,
+                info.openrocket.core.material.Material.Type.SURFACE, info.openrocket.core.material.Material.Type.LINE)) {
+            for (var material : info.openrocket.core.database.Databases.getDatabase(type)) {
+                String shown = ComponentFields.korean(material.getName());
+                if (shown.isBlank() || shown.matches(".*(infill|Elastic braided|rubber|Kevlar|webbing| mm, .* in\\)).*")
+                        && !shown.startsWith("Elastic cord") && !shown.matches("(Braided|Tubular) nylon.*")) {
+                    throw new IllegalStateException("Korean material name: " + shown);
+                }
+            }
+        }
         if (bodyTubes.size() != Lang.ALL.size() || !bodyTubes.contains("Körperrohr")) {
             throw new IllegalStateException("Languages: " + bodyTubes);
         }
@@ -506,6 +516,7 @@ public final class SelfTest {
         var s = session.snapshot();
         require(s.conditions().stream().filter(f -> f.kind() == ComponentFields.Kind.HEADER).count() == 4, "condition sections");
         require(s.conditions().stream().noneMatch(f -> f.label().contains("simedtdlg.")), "condition labels");
+        require(s.conditions().stream().flatMap(f -> f.choices().stream()).noneMatch(c -> c.matches("[A-Z_]{4,}")), "condition choices are names, not code");
         require(condition(s, "LaunchRodLength").value().equals("1") && condition(s, "LaunchRodLength").unit().equals("m")
                 && condition(s, "Average").value().equals("0") && condition(s, "Average").unit().equals("m/s"), "starter conditions");
         require(!session.setCondition("LaunchRodLength", "-1") && session.fieldError() != null, "negative rod refused");

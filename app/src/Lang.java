@@ -79,7 +79,7 @@ public final class Lang {
             int column = List.of(reader.readLine().split("\t")).indexOf(language.file());
             for (String line; column > 0 && (line = reader.readLine()) != null; ) {
                 String[] cells = line.split("\t");
-                if (cells.length > column && !cells[column].isBlank()) texts.put(cells[0].strip(), cells[column].strip());
+                if (cells.length > column && !cells[column].isBlank()) texts.put(cells[0].strip(), cells[column].strip() + (cells[0].equals("Warning.EVENT_AFTER_LANDING") ? " " : ""));
             }
         }
         return texts;

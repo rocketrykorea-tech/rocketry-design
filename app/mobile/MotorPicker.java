@@ -178,7 +178,7 @@ final class MotorPicker {
         for (String c : classes) Ui.chip(classChips, c, () -> only(c)).setSelected(c.equals(impulseClass));
         count.setText(label("TCMotorSelPan.lbl.nrOfMotors") + " " + shown.size()
                 + (shown.size() > LIMIT ? "  ·  " + String.format(Locale.ROOT,
-                tr("First %d shown, narrow the filters", "처음 %d개만 표시, 필터를 좁히세요"), LIMIT) : ""));
+                tr("First %d shown, narrow the filters", "%d개까지만 표시합니다. 조건을 좁혀 보세요"), LIMIT) : ""));
         fill();
     }
 

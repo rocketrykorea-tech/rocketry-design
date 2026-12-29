@@ -213,7 +213,7 @@ final class ExamplesScreen {
         String wait = tr("Calculating…", "계산 중…");
         String[][] values = {
                 {tr("Apogee", "최고 고도"), item.flight == null ? wait : String.format(Locale.ROOT, "%.1f m", item.flight.apogeeMeters())},
-                {tr("Landing speed", "지면 도달 속력"), item.flight == null ? wait
+                {tr("Landing speed", "착지 속도"), item.flight == null ? wait
                         : String.format(Locale.ROOT, "%.2f m/s", item.flight.landingSpeedMetersPerSecond())},
                 {tr("Stability", "안정성"), String.format(Locale.ROOT, "%.2f cal", s.stabilityCalibers())},
                 {tr("Motor", "모터"), s.motors()},

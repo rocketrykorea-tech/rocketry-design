@@ -3,6 +3,7 @@ package rocketry.offline;
 
 import info.openrocket.core.database.Databases;
 import info.openrocket.core.material.Material;
+import info.openrocket.core.models.wind.WindModelType;
 import info.openrocket.core.rocketcomponent.*;
 import info.openrocket.core.rocketcomponent.position.AxialMethod;
 import info.openrocket.core.simulation.SimulationOptions;
@@ -371,13 +372,13 @@ public final class ComponentFields {
             int index = -1;
             for (Material m : materials(current.getType())) {
                 if (m.equals(current)) index = names.size();
-                names.add(m.getName());
+                names.add(shown(m.getName()));
             }
             if (index < 0) {
                 index = names.size();
                 // A material from the file, or one with a typed density, is not in the bundled list.
                 U unit = densityUnit(current);
-                names.add(current.getName() + " · " + format(unit.unit().toUnit(current.getDensity())) + " " + unit.name);
+                names.add(shown(current.getName()) + " · " + format(unit.unit().toUnit(current.getDensity())) + " " + unit.name);
             }
             return new Field(spec.prop, label, Kind.CHOICE, "", current.getName(), List.copyOf(names), index);
         }
@@ -402,7 +403,8 @@ public final class ComponentFields {
             Object[] constants = type.getEnumConstants();
             for (int i = 0; i < constants.length; i++) {
                 if (constants[i] == value) index = i;
-                names.add(constants[i].toString());
+                names.add(constants[i] instanceof WindModelType wind ? wind == WindModelType.AVERAGE
+                        ? Lang.tr("Average wind", "평균 바람") : Lang.tr("Wind by altitude", "고도별 바람") : constants[i].toString());
             }
             return new Field(spec.prop, label, Kind.CHOICE, "", String.valueOf(value), List.copyOf(names), index);
         }
@@ -425,6 +427,21 @@ public final class ComponentFields {
                     format(shown), List.of(), 0);
         }
         return null;
+    }
+
+    /** OpenRocket has no Korean names for these materials. Only the list shows them: ORK files keep the English names. */
+    static String shown(String material) {
+        return Lang.current().tag().equals("ko") ? korean(material) : material;
+    }
+
+    static String korean(String material) {
+        return material.replace("Thread (heavy-duty)", "튼튼한 실").replace(" - 100% infill", " (속 채움 100%)")
+                .replace("Elastic braided cord", "땋은 고무줄").replace("Elastic rubber band", "고무 밴드")
+                .replaceAll("Kevlar thread (\\d+) +", "케블라 실 $1 ").replace("Kevlar 12-strand", "케블라 12가닥 끈")
+                .replace("Nylon flat webbing md.", "납작한 나일론 끈 중간형").replace("Nylon flat webbing lg.", "납작한 나일론 끈 대형")
+                .replace("Paraline small IIIA", "Paraline 끈 소형 IIIA")
+                .replaceAll(" mm, ([0-9./]+) +in\\)", "mm, $1인치)")
+                .replaceAll(" +\\((?=[0-9.]+mm)", "(").replace(" (flat ", "(납작한 ").replace(" (round ", "(둥근 ");
     }
 
     private static Material materialOf(Object c, Spec density) throws ReflectiveOperationException {
